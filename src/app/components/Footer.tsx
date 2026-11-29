@@ -66,11 +66,18 @@ const SocialLinks = ({
             </a>
           </h5>
         </div>
-        <h5 className="text-center">
-          <Link className="hover-underline-animation" href="/games-and-toys">
-            <strong>lil&apos; games & toys</strong>
-          </Link>
-        </h5>
+        <div className="flex flex-row gap-10 items-center">
+          <h5 className="text-center">
+            <Link className="hover-underline-animation" href="/games-and-toys">
+              <strong>lil&apos; games & toys</strong>
+            </Link>
+          </h5>
+          <h5>
+            <a className="hover-underline-animation" href="https://oddball.curtisahuang.com">
+              <strong>oddball</strong>
+            </a>
+          </h5>
+        </div>
         <div className="flex flex-row gap-10 items-center">
           <h6>
             <strong>other stuff:</strong>
