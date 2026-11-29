@@ -73,9 +73,9 @@ const SocialLinks = ({
             </Link>
           </h5>
           <h5>
-            <a className="hover-underline-animation" href="https://oddball.curtisahuang.com">
+            <Link className="hover-underline-animation" href="https://oddball.curtisahuang.com">
               <strong>oddball</strong>
-            </a>
+            </Link>
           </h5>
         </div>
         <div className="flex flex-row gap-10 items-center">
