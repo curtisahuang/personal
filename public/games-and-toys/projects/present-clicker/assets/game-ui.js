@@ -909,6 +909,12 @@
     gameLoop();
     initialized = true;
 
+    // Let the restored look paint before enabling palette transitions.
+    // (A timeout, not rAF: rAF never fires in a background tab.)
+    window.setTimeout(function () {
+      document.body.classList.remove("preload");
+    }, 80);
+
     if (PC.save) PC.save.startAutosave();
   }
 

@@ -225,6 +225,7 @@
     ["#upgrades-hint", "Tweaks, exploits, and reality violations to boost productivity.",
       "Tweaks, pacts, and long-overdue labor reforms. All contracts proofread."],
     ["#log-title", "Workshop Rumors", "Whispers from Below"],
+    ["#header-kicker", "North Pole Fulfillment \u00B7 Night Shift", "Hell's Fulfillment \u00B7 Eternal Night Shift"],
     ["#story-kicker", "Orientation packet", "Orientation packet (revised, from Below)"]
   ];
 
