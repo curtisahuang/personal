@@ -306,12 +306,11 @@ body {
 }
 
 /* ---------- Backgrounds ---------- */
+/* backgrounds hold still (the old slow zoom read as the picture swimming behind the cast) */
 #bgWrap {
   position: absolute;
-  inset: -2%;
+  inset: -2%; /* a little bleed so the quake never shows an edge */
   overflow: hidden;
-  animation: kenBurns 28s ease-in-out infinite alternate;
-  will-change: transform;
 }
 #background, #bgNext {
   position: absolute;
@@ -326,10 +325,6 @@ body {
   transition: opacity 750ms ease;
 }
 #bgNext.show { opacity: 1; }
-@keyframes kenBurns {
-  from { transform: scale(1) translate3d(0, 0, 0); }
-  to   { transform: scale(1.045) translate3d(-0.6%, -0.4%, 0); }
-}
 
 /* Small "you are here" tag for in-day location changes */
 #locationTag {

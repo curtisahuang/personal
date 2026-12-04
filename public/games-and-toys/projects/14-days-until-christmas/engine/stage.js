@@ -200,6 +200,7 @@ export function createStage(config, audio, flags) {
       }
       if (list.includes("quake")) {
         scene.classList.remove("quake"); void scene.offsetWidth; scene.classList.add("quake");
+        setTimeout(() => scene.classList.remove("quake"), 450);
       }
     },
 
