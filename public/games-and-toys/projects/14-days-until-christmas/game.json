@@ -2,14 +2,19 @@
   "title": {
     "background": "title",
     "music": "title",
-    "continueLabel": { "if": "day < 14", "text": "Continue ({day} {day == 1 ? 'day' : 'days'} left)" },
+    "continueLabel": { "text": "Continue ({day <= 0 ? 'Christmas Eve' : day + (day == 1 ? ' day' : ' days') + ' left'})" },
+    "confirmNew": {
+      "text": "Start a new game? Your saved game ({day <= 0 ? 'Christmas Eve' : day + (day == 1 ? ' day' : ' days') + ' left'}) will be lost.",
+      "yes": "Start over",
+      "no": "Keep my game"
+    },
     "toggle": {
       "var": "hard",
-      "when": "day == 14",
       "key": "h",
       "hint": ".title-hardmode-hint",
       "on": "Hard Mode enabled",
-      "off": "Hard Mode disabled"
+      "off": "Hard Mode disabled",
+      "nextGame": "for your next new game"
     }
   },
   "story": [
@@ -26,7 +31,7 @@
     "story/dev.json"
   ],
   "rules": "rules.js",
-  "start": { "new": "prologue", "resume": "morning", "resumeIf": "day < 14" },
+  "start": { "new": "prologue", "resume": "resume", "resumeIf": "day < 14" },
   "vars": {
     "day": 14,
     "love": { "ryu": 0, "haruto": 0, "kaoru": 0 },

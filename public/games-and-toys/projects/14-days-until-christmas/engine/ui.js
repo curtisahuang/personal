@@ -54,28 +54,66 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
   }
 
   // ---------- Title screen ----------
+  // A game is in progress when there's a save that Continue would resume (start.resumeIf)
+  const start = config.start || {};
+  const inProgress = () => store.hasSave() && (start.resumeIf === undefined || !!runner.ev(start.resumeIf));
+
+  // The title-screen switch (here: Hard Mode) is a setting for the next new game, kept outside the save,
+  // so flipping it never changes a game already in progress
+  let nextToggle = toggleCfg ? !!store.getPref(toggleCfg.var, !!store.get(toggleCfg.var)) : false;
+
   function refreshTitle() {
     const btn = byId("btnContinue");
-    const label = titleCfg.continueLabel;
-    if (btn && label) {
-      btn.textContent = label.if === undefined || runner.ev(label.if) ? runner.tpl(label.text) : (titleCfg.continueText || "Continue Game");
+    if (btn) {
+      btn.hidden = !store.hasSave();
+      const label = titleCfg.continueLabel;
+      if (label) btn.textContent = inProgress() ? runner.tpl(label.text) : (titleCfg.continueText || "Continue Game");
     }
     if (toggleCfg?.hint) {
       const hint = qs(toggleCfg.hint);
-      const on = !!store.get(toggleCfg.var);
-      hint?.classList.toggle("active", on);
-      hint?.setAttribute("aria-hidden", String(!on));
+      hint?.classList.toggle("active", nextToggle);
+      hint?.setAttribute("aria-hidden", String(!nextToggle));
     }
   }
 
-  // An optional on/off switch on the title screen (here: Hard Mode)
   function toggleOption() {
-    if (!toggleCfg) return;
-    if (toggleCfg.when && !runner.ev(toggleCfg.when)) return;
-    const on = !store.get(toggleCfg.var);
-    store.set(toggleCfg.var, on);
-    toast(on ? toggleCfg.on : toggleCfg.off);
+    if (!toggleCfg || confirming) return;
+    nextToggle = !nextToggle;
+    store.setPref(toggleCfg.var, nextToggle);
+    const msg = nextToggle ? toggleCfg.on : toggleCfg.off;
+    toast(inProgress() ? `${msg} ${toggleCfg.nextGame || "for your next new game"}` : msg);
     refreshTitle();
+  }
+
+  // "Start over?" in place of the title buttons, before New Game overwrites a game in progress
+  let confirming = false;
+  function confirmNewGame() {
+    const actions = qs(".title-actions");
+    if (!actions) return startGame(true);
+    confirming = true;
+    const buttons = [...actions.children];
+    buttons.forEach((b) => (b.hidden = true));
+    const box = document.createElement("div");
+    box.className = "title-confirm";
+    box.innerHTML = `<p></p><div class="title-confirm-buttons">
+      <button class="primary" data-act="yes"></button><button class="secondary" data-act="no"></button></div>`;
+    box.querySelector("p").textContent = runner.tpl(titleCfg.confirmNew?.text || "Start a new game? Your saved game will be lost.");
+    box.querySelector('[data-act="yes"]').textContent = titleCfg.confirmNew?.yes || "Start over";
+    box.querySelector('[data-act="no"]').textContent = titleCfg.confirmNew?.no || "Keep my game";
+    const close = () => {
+      confirming = false;
+      box.remove();
+      buttons.forEach((b) => (b.hidden = false));
+      refreshTitle();
+    };
+    box.addEventListener("click", (e) => {
+      const act = e.target.closest("button")?.dataset.act;
+      if (act === "no") { close(); byId("btnNewGame")?.focus(); }
+      if (act === "yes") { close(); startGame(true); }
+    });
+    box.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    actions.appendChild(box);
+    box.querySelector('[data-act="no"]').focus();
   }
 
   function addSparkles(titleEl) {
@@ -115,24 +153,27 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
         if (now - last < 320) { toggleOption(); last = 0; } else last = now;
       });
     }
-    byId("btnContinue")?.addEventListener("click", () => startGame(!store.hasSave()));
-    byId("btnNewGame")?.addEventListener("click", () => startGame(true));
+    // Continue resumes a game in progress; a save that hasn't really started yet just starts fresh
+    byId("btnContinue")?.addEventListener("click", () => startGame(!inProgress()));
+    byId("btnNewGame")?.addEventListener("click", () => (inProgress() ? confirmNewGame() : startGame(true)));
     showTitle();
   }
 
+  // Starting values for a new game (plus the title switch), saved straight away
+  function freshVars() {
+    store.clearSave();
+    store.reset(toggleCfg ? { [toggleCfg.var]: nextToggle } : {});
+    store.save();
+  }
+
   function startGame(fresh) {
-    const start = config.start || {};
-    if (fresh) {
-      store.clearSave();
-      store.reset(toggleCfg ? [toggleCfg.var] : []);
-    }
+    if (fresh) freshVars();
     if (titleScreen) {
       titleScreen.classList.add("fade-out");
       setTimeout(() => titleScreen.classList.add("hidden"), 320);
       setTimeout(() => titleScreen.classList.remove("fade-out"), 340);
     }
-    const resume = !fresh && start.resume && (start.resumeIf === undefined || runner.ev(start.resumeIf));
-    runner.run(resume ? start.resume : start.new);
+    runner.run(!fresh && start.resume ? start.resume : start.new);
   }
 
   // ---------- Developer panel ----------
@@ -158,6 +199,7 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
         devPanel.querySelectorAll("input[data-field]").forEach((input) => {
           store.set(fields[input.dataset.field].var, parseInt(input.value || "0", 10));
         });
+        store.save();
       } else if (act === "reset") {
         resetGame();
       } else {
@@ -191,7 +233,7 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
   function resetGame() {
     runner.stop();
     stage.reset();
-    store.reset(toggleCfg ? [toggleCfg.var] : []);
+    freshVars();
     setUiHidden(false);
     showTitle();
   }
@@ -219,8 +261,9 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
       if (e.target.closest?.("input, textarea")) return;
 
       if (titleVisible()) {
-        // Space/Enter don't start the game from the title; pick a button
-        if (key === " " || key === "Enter") return e.preventDefault();
+        // Space/Enter don't start the game from the title, except on a focused button
+        if ((key === " " || key === "Enter") && document.activeElement?.tagName !== "BUTTON") return e.preventDefault();
+        if (key === " " || key === "Enter") return;
         if (toggleCfg?.key && lower === toggleCfg.key && plain) toggleOption();
       } else {
         if (lower === "h" && plain) return setUiHidden(!flags.uiHidden);

@@ -1,6 +1,7 @@
 {
   "scenes": {
     "ending": [
+      { "save": true },
       { "run": "pickWinner" },
       { "set": { "eve": true } },
       {

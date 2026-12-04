@@ -1,6 +1,11 @@
 {
   "scenes": {
+    "resume": [
+      { "if": "day <= 0", "then": [{ "goto": "ending" }] },
+      { "goto": "morning" }
+    ],
     "morning": [
+      { "save": true },
       {
         "eval": {
           "special": "pick(data.lunch.menu)",

@@ -1,5 +1,7 @@
 // Story variables: the game's starting values come from game.json "vars".
-// Only the names listed in game.json "save.vars" are written to localStorage.
+// Only the names listed in game.json "save.vars" are written to localStorage, and only at checkpoints
+// (a { "save": true } step, New Game, and a few UI actions), so Continue resumes exactly from the last
+// checkpoint instead of keeping half a day's progress.
 import { getPath, setPath, isPlainObject, mulberry32 } from "./util.js";
 
 export function createStore(config) {
@@ -22,12 +24,25 @@ export function createStore(config) {
     },
     onChange(fn) { listeners.add(fn); },
 
-    // Back to the starting values; `keep` lists vars that survive (e.g. a difficulty toggle)
-    reset(keep = []) {
-      const kept = keep.map((k) => [k, getPath(vars, k)]);
+    // Back to the starting values, with `overrides` ({ path: value }) applied on top
+    reset(overrides = {}) {
       vars = structuredClone(initial);
-      for (const [k, v] of kept) setPath(vars, k, v);
+      for (const [k, v] of Object.entries(overrides)) setPath(vars, k, v);
       changed();
+    },
+
+    // Write a checkpoint
+    save() { persist(); },
+
+    // Small settings kept outside the save (e.g. "Hard Mode for the next new game")
+    getPref(name, fallback) {
+      try {
+        const raw = localStorage.getItem(`${save.key}:${name}`);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch { return fallback; }
+    },
+    setPref(name, value) {
+      try { localStorage.setItem(`${save.key}:${name}`, JSON.stringify(value)); } catch {}
     },
 
     hasSave() {
@@ -45,7 +60,7 @@ export function createStore(config) {
           if (k in parsed) setPath(vars, k, sanitize(getPath(initial, k), parsed[k]));
         }
       } catch {}
-      changed(false);
+      changed();
     },
   };
 
@@ -58,8 +73,7 @@ export function createStore(config) {
     } catch {}
   }
 
-  function changed(write = true) {
-    if (write) persist();
+  function changed() {
     for (const fn of listeners) fn(vars);
   }
 

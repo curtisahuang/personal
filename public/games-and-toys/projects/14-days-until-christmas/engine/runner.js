@@ -155,6 +155,7 @@ export function createRunner({ store, text, stage, choice, audio, rules = {}, on
       if ("show" in s) return stage.swap(ctx.tplDeep(s.show));
       if (s.music) return audio.play(ctx.tpl(s.music));
       if (s.wait) { await wait(Number(s.wait)); return live(); }
+      if (s.save) return store.save();
       if (s.theEnd) return onTheEnd(ctx.tplDeep(s.theEnd));
       throw new Error(`Don't know how to run step ${JSON.stringify(s)}`);
     }

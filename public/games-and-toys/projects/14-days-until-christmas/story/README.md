@@ -78,6 +78,7 @@ A scene is a list of steps, run top to bottom.
 | `{ "run": "pickQuiz" }` | Call a function from `rules.js` (`"args": { … }` passes values) |
 | `{ "music": "christmas" }` | Change the music |
 | `{ "wait": 500 }` | Pause (ms) |
+| `{ "save": true }` | Save a checkpoint. Continue resumes from the `resume` scene with the variables as they were here (this game saves at the start of each morning and of the ending) |
 | `{ "theEnd": { "kicker", "title", "sub", "after": { "title", "sub" } } }` | "The End" card, the credits from `game.json`, and a Return to Title button |
 
 ### Choices
@@ -102,7 +103,8 @@ A scene is a list of steps, run top to bottom.
 
 ## Variables and expressions
 
-Starting values are in `vars` in `game.json`. The ones listed in `save.vars` are kept between visits.
+Starting values are in `vars` in `game.json`. The ones listed in `save.vars` are written to the save at each
+`{ "save": true }` checkpoint, so anything earned after the last checkpoint is replayed, not kept, if the player reloads.
 This game uses:
 
 | Variable | Meaning |

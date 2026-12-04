@@ -290,6 +290,25 @@ body {
   box-shadow: 0 8px 22px rgba(0,0,0,0.35);
   transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease, border-color 120ms ease;
 }
+#titleScreen .title-actions button[hidden] { display: none; }
+/* "Start over?" check before New Game overwrites a game in progress */
+#titleScreen .title-confirm {
+  max-width: min(560px, 92vw);
+  padding: 16px 20px 20px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.55);
+  text-align: center;
+  color: #fff;
+}
+#titleScreen .title-confirm p {
+  margin: 0 0 14px;
+  font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(16px, 2.6vw, 20px);
+  line-height: 1.45;
+}
+#titleScreen .title-confirm-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#titleScreen .title-confirm-buttons button { font-size: clamp(16px, 3vw, 22px); padding: 12px 20px; }
 #titleScreen .title-actions button:hover {
   transform: translateY(-1px);
   box-shadow: 0 10px 28px rgba(0,0,0,0.4);
