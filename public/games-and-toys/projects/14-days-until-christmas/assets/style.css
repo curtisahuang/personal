@@ -655,7 +655,7 @@ body {
   color: #fff;
   font-family: "Fuzzy Bubbles", cursive;
   font-weight: 700;
-  font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.35rem);
+  font-size: clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem);
   letter-spacing: 0.03em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
@@ -677,8 +677,9 @@ body {
   overflow: hidden;
   font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
   font-weight: 500;
-  font-size: clamp(1.35rem, 1.05rem + 1vw, 2rem);
-  line-height: 1.5;
+  /* sized from the window itself: a full box holds ~3 lines, like the classics */
+  font-size: clamp(1.6rem, calc(var(--dlg-h) * 0.17), 2.75rem);
+  line-height: 1.42;
   letter-spacing: 0.01em;
   color: #f7f3ec;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
@@ -934,7 +935,7 @@ body {
   #scene { --dlg-h: clamp(170px, 25vh, 210px); }
   #dialogueBox { padding: 26px 18px 18px; bottom: 10px; width: calc(100% - 16px); }
   #speaker { left: 16px; }
-  #text { font-size: 1.3rem; line-height: 1.45; }
+  #text { font-size: 1.6rem; line-height: 1.38; }
   #advanceHint { left: 20px; }
   #devPanel { width: calc(100% - 24px); right: 12px; left: 12px; }
   #locationTag { top: 58px; font-size: 0.9rem; }
