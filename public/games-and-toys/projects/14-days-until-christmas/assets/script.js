@@ -159,6 +159,12 @@
         { speaker: "Narrator", text: "Ten minutes ago, your best friend Mei texted you three words and forty-one heart emojis." },
         { speaker: "Narrator", text: "*I have a boyfriend.*", fx: "quake" },
         { speaker: "Yui", text: "...Which makes me the last single person in the friend group. |At Christmas." },
+        { speaker: "Kaito", text: "Who are you *talking* to?", show: ["yui", "kaito"] },
+        { speaker: "Narrator", text: "Kaito, your little brother, is leaning in the doorway, eating your last rice cracker." },
+        { speaker: "Kaito", text: "Is this about Mei's boyfriend? She posted him. Forty-one times." },
+        { speaker: "Yui", text: "Out. |*Now.*" },
+        { speaker: "Kaito", text: "Good luck, ~single~." },
+        { speaker: "Narrator", text: "He's gone before the pillow lands. The rice cracker is not.", show: ["yui"] },
         { speaker: "Yui", text: "Nope. ^Absolutely not.^ Fourteen days is plenty of time to find someone special." },
         { speaker: "Narrator", text: "Hearts are mostly made of small things, noticed." },
         { speaker: "Yui", text: "Okay, Yui. Deep breath. |~Let's do this.~" },
@@ -659,8 +665,62 @@
       return low[key];
     }
 
+    // Kaito's thread: on set nights your little brother gets in the way. Annoying first, then less so,
+    // building toward the cocoa-and-blankets ending.
+    const kaitoNights = {
+      14: [
+        { speaker: "Narrator", text: "Kaito has claimed the entire kotatsu like he pays rent." },
+        { speaker: "Kaito", text: "You're home late. Detention or a *boyfriend*?" },
+        { speaker: "Yui", text: "Neither. Move your feet." },
+        { speaker: "Kaito", text: "Can't. They're load-bearing." },
+        { speaker: "Narrator", text: "You shove your feet under anyway. They are freezing. He yelps. Justice." },
+      ],
+      12: [
+        { speaker: "Kaito", text: "Yui. Yui. Yui. |Yui." },
+        { speaker: "Yui", text: "*What.*" },
+        { speaker: "Kaito", text: "Nothing. Just checking you still work." },
+        { speaker: "Yui", text: "I'm selling you to the neighbors." },
+        { speaker: "Kaito", text: "They already said no." },
+      ],
+      10: [
+        { speaker: "Narrator", text: "Your last pudding cup sits on the counter, licked clean. A sticky note: *IOU. —K*" },
+        { speaker: "Yui", text: "Kaito! That was *mine!*" },
+        { speaker: "Kaito", text: "It was a gift from future you!" },
+        { speaker: "Yui", text: "Future me is pressing charges." },
+        { speaker: "Narrator", text: "Later, two new pudding cups appear in the fridge. One has YUI on it in truly terrible handwriting." },
+      ],
+      7: [
+        { speaker: "Kaito", text: "So which one is it? Running guy? Library guy? Angry guitar guy?" },
+        { speaker: "Yui", text: "How do you even— |Stay out of my life." },
+        { speaker: "Kaito", text: "Your life is very loud. The walls are thin." },
+        { speaker: "Kaito", text: "...Whoever it is, they'd better be nice to you. Or I'll be ^extremely annoying^ at them." },
+        { speaker: "Yui", text: "You're extremely annoying at *everyone*." },
+        { speaker: "Kaito", text: "Exactly. Imagine me on purpose." },
+      ],
+      4: [
+        { speaker: "Narrator", text: "A sniffle comes from under the kotatsu, buried to the chin. One hand pokes out holding a game controller." },
+        { speaker: "Kaito", text: "I'm dying." },
+        { speaker: "Yui", text: "You have a cold." },
+        { speaker: "Kaito", text: "A ^fatal^ cold. I want the good mugs at my funeral." },
+        { speaker: "Narrator", text: "You make him ginger tea anyway. In the good mug. He sniffles, and blames the cold." },
+        { speaker: "Kaito", text: "...Thanks, Yui." },
+        { speaker: "Yui", text: "Don't get used to it." },
+      ],
+      2: [
+        { speaker: "Kaito", text: "Hey. Are you doing something on Christmas Eve? Like a *date* thing?" },
+        { speaker: "Yui", text: "Why? Worried?" },
+        { speaker: "Kaito", text: "No. |It's whatever. The house is just really quiet when you're out." },
+        { speaker: "Narrator", text: "He says it to the TV, not to you." },
+        { speaker: "Yui", text: "If I'm home, you're making the cocoa." },
+        { speaker: "Kaito", text: "Only if I get extra marshmallows." },
+        { speaker: "Narrator", text: "Annoying. Sniffly. Eats your pudding. |Still your little brother." },
+      ],
+    };
+    const kaitoNight = kaitoNights[state.day];
+
     const lines = [];
-    lines.push({ speaker: "Narrator", text: pickOne(opens) });
+    if (kaitoNight) lines.push(...kaitoNight);
+    else lines.push({ speaker: "Narrator", text: pickOne(opens) });
 
     // Add up to 3 boy reflections if love > 0, in descending order
     const entries = [
@@ -687,7 +747,7 @@
 
     lines.push({ speaker: "Yui", text: pickOne(closes) });
 
-    sceneTransition({ bg: "home", style: "cross", tag: "Home <span class=\"dim\">· evening</span>" }, () => {
+    sceneTransition({ bg: "home", style: "cross", chars: kaitoNight ? ["kaito"] : [], tag: "Home <span class=\"dim\">· evening</span>" }, () => {
       // After reflection, decrement day and decide whether to start next day or end
       queueScene(lines, () => {
         state.day -= 1;
@@ -748,7 +808,7 @@
       if (!roll) return returnToTitlePrompt();
       const credits = [
         ["Director", "Curtis"],
-        ["Programming", "Cosine"],
+        ["Programming", "Claude"],
         ["Music", "Suno"],
         ["Art", "Midjourney"],
         ["Starring", "Yui · Ryu · Haruto · Kaoru"],
@@ -1097,7 +1157,7 @@
     };
     queueEnding([
       { speaker: "Narrator", text: "Christmas Eve arrives anyway, gentle and bright." },
-      { speaker: "Yui", text: "Kaito. Couch. Blankets. I claim the big pillow." },
+      { speaker: "Yui", text: "Kaito. Kotatsu. Blankets. I claim the big pillow." },
       { speaker: "Kaito", text: "Only if I get extra marshmallows." },
       { speaker: "Yui", text: "Deal. But you’re making the cocoa." },
       { speaker: "Narrator", text: "He shuffles in socks that don’t match, triumphant with a mug like a trophy." },
@@ -1829,6 +1889,7 @@
     cont.className = "choiceOptions";
 
     const opts = options.map(o => (typeof o === "string" ? { label: o, value: o } : o));
+    cont.style.setProperty("--n", String(opts.length));
     const buttons = [];
     let chosen = false;
 
@@ -2610,7 +2671,16 @@
   }
 
   function bindEvents() {
-    el.dialogueBox.addEventListener("click", advanceScene);
+    // Clicking anywhere on the scene advances the text; buttons, choices and title/end cards handle their own clicks.
+    // While the text is hidden, a click just brings it back.
+    byId("scene")?.addEventListener("click", (e) => {
+      if (e.target.closest("button, a, input, label, select, #choiceOverlay, #veil")) return;
+      if (state.uiHidden) {
+        setUiHidden(false);
+        return;
+      }
+      advanceScene();
+    });
 
     document.addEventListener("keydown", (e) => {
       // Title screen controls:
@@ -2688,10 +2758,6 @@
         hideBtn.blur();
       });
     }
-    byId("scene")?.addEventListener("click", () => {
-      if (state.uiHidden) setUiHidden(false);
-    });
-
     el.devToggle.addEventListener("click", () => {
       if (state.hard && state.day === 14) {
         toast("Dev Console is disabled for Hard Mode!");
