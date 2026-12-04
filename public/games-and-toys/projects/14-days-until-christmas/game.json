@@ -2,6 +2,7 @@
   "title": {
     "background": "title",
     "music": "title",
+    "snow": { "density": 1, "speed": 1, "wind": 0.25 },
     "continueLabel": { "text": "Continue ({day <= 0 ? 'Christmas Eve' : day + (day == 1 ? ' day' : ' days') + ' left'})" },
     "confirmNew": {
       "text": "Start a new game? Your saved game ({day <= 0 ? 'Christmas Eve' : day + (day == 1 ? ' day' : ' days') + ' left'}) will be lost.",

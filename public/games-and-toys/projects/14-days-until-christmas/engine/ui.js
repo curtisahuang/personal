@@ -1,6 +1,7 @@
 // The chrome around the story: HUD, title screen, developer panel, keyboard/mouse input.
 // Everything game-specific here comes from game.json ("hud", "title", "dev", "start").
 import { byId, qs, toast } from "./util.js";
+import { createSnow } from "./snow.js";
 
 export function createUI({ config, store, audio, stage, text, choice, runner, flags }) {
   const titleCfg = config.title || {};
@@ -116,27 +117,12 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
     box.querySelector('[data-act="no"]').focus();
   }
 
-  function addSparkles(titleEl) {
-    const wrap = document.createElement("div");
-    wrap.className = "sparkles";
-    for (let i = 0; i < 14; i++) {
-      const s = document.createElement("span");
-      s.className = "sparkle";
-      s.style.left = Math.random() * 100 + "%";
-      s.style.top = Math.random() * 100 + "%";
-      s.style.animationDelay = `${Math.round(Math.random() * 2600)}ms, 0ms`;
-      s.style.animationDuration = `${Math.round(2000 + Math.random() * 1600)}ms, var(--spin, 3200ms)`;
-      const size = 12 + Math.round(Math.random() * 6);
-      s.style.width = s.style.height = `${size}px`;
-      s.style.setProperty("--spin", `${2800 + Math.round(Math.random() * 2200)}ms`);
-      s.style.animationDirection = `normal, ${Math.random() < 0.5 ? "normal" : "reverse"}`;
-      wrap.appendChild(s);
-    }
-    titleEl.parentElement?.insertBefore(wrap, titleEl);
-  }
+  // Light snowfall behind the title (game.json "title.snow"; false turns it off)
+  const snow = titleScreen && titleCfg.snow !== false ? createSnow(titleScreen, titleCfg.snow || {}) : null;
 
   function showTitle() {
     titleScreen?.classList.remove("hidden");
+    snow?.start();
     stage.setBackground(titleCfg.background || "title");
     if (titleCfg.music) audio.play(titleCfg.music);
     refreshTitle();
@@ -146,7 +132,6 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
     const titleEl = qs(".game-title");
     if (titleEl) {
       titleEl.classList.add("title-entrance");
-      addSparkles(titleEl);
       let last = 0;
       titleEl.addEventListener("click", () => {
         const now = performance.now();
@@ -170,7 +155,7 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
     if (fresh) freshVars();
     if (titleScreen) {
       titleScreen.classList.add("fade-out");
-      setTimeout(() => titleScreen.classList.add("hidden"), 320);
+      setTimeout(() => { titleScreen.classList.add("hidden"); snow?.stop(); }, 320);
       setTimeout(() => titleScreen.classList.remove("fade-out"), 340);
     }
     runner.run(!fresh && start.resume ? start.resume : start.new);

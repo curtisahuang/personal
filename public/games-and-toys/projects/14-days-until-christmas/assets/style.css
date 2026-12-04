@@ -149,7 +149,8 @@ body {
   text-shadow: 0 6px 24px rgba(0,0,0,0.65);
   padding: 24px;
   user-select: none;
-  position: relative; /* for sparkle container positioning */
+  position: relative;
+  z-index: 1; /* above the snowfall */
 }
 #titleScreen .game-title {
   font-family: "Fuzzy Bubbles", cursive;
@@ -161,7 +162,6 @@ body {
   position: relative;
   display: inline-block;
   filter: drop-shadow(0 8px 22px rgba(0,0,0,0.5));
-  z-index: 2; /* keep above sparkles */
 }
 
 /* Whole-title entrance animation (simple and compatible) */
@@ -177,53 +177,13 @@ body {
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Sparkles - anchor to title bounds for guaranteed visibility */
-.sparkles {
+/* Snowfall canvas behind the title (engine/snow.js) */
+#titleScreen .snowfall {
   position: absolute;
-  inset: -20% -6% -10% -6%; /* extend around the title box */
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  z-index: 1; /* below title text */
-  overflow: visible;
-}
-/* Four-point star sparkles with outline and rotation */
-.sparkle {
-  position: absolute;
-  width: 12px;  /* base size; JS may override for variety */
-  height: 12px;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.85) rotate(0deg);
-  animation: twinkle 2400ms ease-in-out infinite, spin var(--spin, 3200ms) linear infinite;
-  filter: drop-shadow(0 0 10px rgba(255,255,255,0.6));
-}
-.sparkle::before,
-.sparkle::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 74%;
-  height: 74%;
-  transform: translate(-50%, -50%) rotate(45deg);
-  /* Create a diamond (rotated square) */
-  background: #ffffff;
-  border: 1.25px solid #000000;
-  box-shadow: 0 0 7px rgba(255,255,255,0.5);
-  border-radius: 2px;
-}
-.sparkle::after {
-  /* second diamond for 4-point star */
-  transform: translate(-50%, -50%) rotate(135deg);
-}
-@keyframes twinkle {
-  0%, 90%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.7) rotate(0deg); }
-  10% { opacity: 1; transform: translate(-50%, -55%) scale(1.08) rotate(0deg); }
-  25% { opacity: 0.95; transform: translate(-50%, -48%) scale(0.96) rotate(0deg); }
-  40% { opacity: 1; transform: translate(-50%, -52%) scale(1.14) rotate(0deg); }
-  60% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.88) rotate(0deg); }
-}
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
 }
 
 /* subtle idle float after entrance (disabled for compatibility) */
