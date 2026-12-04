@@ -390,6 +390,35 @@ body {
 #veil.ending.credits::before { opacity: 1; }
 #veil.ending .snow { opacity: 0.5; }
 #veil.ending #sceneCard, #veil.ending #creditsRoll { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75); }
+/* the couple's ending illustration: centered behind the credits and the final card */
+#endingArt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(84vh, 92vw);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transform: translate(-50%, -48%) scale(0.97);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 1200ms ease, transform 1600ms cubic-bezier(0.22, 1, 0.36, 1), filter 1200ms ease;
+  pointer-events: none;
+}
+#endingArt.show { opacity: 1; transform: translate(-50%, -50%); }
+/* darker while white credit text scrolls over its snowy bottom half */
+#endingArt.dim { filter: brightness(0.55) saturate(0.9); }
+#veil.ending.on-art { place-items: end center; padding: 0 0 clamp(14px, 5vh, 48px); }
+#veil.on-art #sceneCard {
+  padding: 14px clamp(20px, 4vw, 36px) 16px;
+  border-radius: 20px;
+  background: rgba(10, 10, 26, 0.66);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+#veil.on-art .card-title { font-size: clamp(28px, 4.5vw, 46px); }
+#veil.on-art .card-sub { margin-top: 6px; }
+#veil.on-art .card-btn { margin-top: 12px; }
 
 .snow {
   position: absolute;

@@ -79,7 +79,7 @@ A scene is a list of steps, run top to bottom.
 | `{ "music": "christmas" }` | Change the music |
 | `{ "wait": 500 }` | Pause (ms) |
 | `{ "save": true }` | Save a checkpoint. Continue resumes from the `resume` scene with the variables as they were here (this game saves at the start of each morning and of the ending) |
-| `{ "theEnd": { "kicker", "title", "sub", "after": { "title", "sub" }, "cast": ["yui", "ryu"] } }` | "The End" card, the credits from `game.json`, and a Return to Title button. `cast` stands those characters side by side in the scene behind the cards (without it, the cards sit on a dark backdrop) |
+| `{ "theEnd": { "kicker", "title", "sub", "after": { "title", "sub" }, "cast": ["yui", "ryu"], "image": "images/char/ryu_c.png" } }` | "The End" card, the credits from `game.json`, and a Return to Title button. `cast` stands those characters side by side in the scene behind the cards (without it, the cards sit on a dark backdrop). `image` (a square picture) replaces them once the credits start, centered behind the credits and the final card |
 
 ### Choices
 

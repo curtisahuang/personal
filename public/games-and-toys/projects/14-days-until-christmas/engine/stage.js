@@ -160,7 +160,8 @@ export function createStage(config, audio, flags) {
   }
   function hideVeil() {
     byId("sceneCard")?.classList.remove("show");
-    byId("veil")?.classList.remove("show", "interactive", "ending", "credits");
+    byId("veil")?.classList.remove("show", "interactive", "ending", "credits", "on-art");
+    byId("endingArt")?.remove();
   }
 
   let tagTimer = null;
@@ -266,7 +267,8 @@ export function createStage(config, audio, flags) {
     // "The End" card -> rolling credits -> a final card with a Return to Title button.
     // cast: characters who stand side by side in the scene behind the cards (e.g. the couple);
     // without one, the cards sit on a warm full-screen backdrop instead.
-    async theEnd({ kicker = "", title = "The End", sub = "", after = {}, cast = [] }, credits = {}, onReturn) {
+    // image: a picture that replaces the cast once the credits start, centered behind them and the final card.
+    async theEnd({ kicker = "", title = "The End", sub = "", after = {}, cast = [], image = "" }, credits = {}, onReturn) {
       const mine = ++token;
       flags.transitioning = true;
       dialogueBox.classList.add("offstage");
@@ -278,6 +280,16 @@ export function createStage(config, audio, flags) {
         veil.classList.add("ending");
       } else {
         showVeil({ kicker, title, sub }, true);
+      }
+      let art = null;
+      if (image) {
+        byId("endingArt")?.remove();
+        art = document.createElement("img");
+        art.id = "endingArt";
+        art.alt = "";
+        art.decoding = "async";
+        art.src = image;
+        veil.insertBefore(art, byId("sceneCard"));
       }
       await wait(4200);
       if (mine !== token) return;
@@ -291,12 +303,17 @@ export function createStage(config, audio, flags) {
       await wait(700); // let "The End" fade fully before the roll starts
       if (mine !== token) return;
       veil.classList.add("credits"); // dim the scene a little more while text scrolls over it
+      if (art) {
+        showOnly([]);
+        art.classList.add("show", "dim");
+      }
       roll.classList.add("rolling");
       await new Promise((r) => roll.addEventListener("animationend", r, { once: true }));
       if (mine !== token) return;
 
       roll.classList.remove("rolling");
       veil.classList.remove("credits");
+      art?.classList.remove("dim");
       setCard({ title: after.title || "", sub: after.sub || "" });
       const cardNode = byId("sceneCard");
       const btn = document.createElement("button");
@@ -307,6 +324,8 @@ export function createStage(config, audio, flags) {
       subEl.appendChild(document.createElement("br"));
       subEl.appendChild(btn);
       byId("veil").classList.add("interactive");
+      // over a picture: a compact frosted panel at the bottom, clear of the faces
+      byId("veil").classList.toggle("on-art", !!art);
       cardNode.classList.add("show");
       btn.focus();
     },
