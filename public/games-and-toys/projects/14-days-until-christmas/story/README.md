@@ -35,7 +35,9 @@ trivia, numbers). All files are merged, so any scene can use any data.
 - `speaker` is shown in the name tab. Colors and typing speed come from `speakers` in `game.json`.
   `Narrator` is italic with no tab. A speaker not listed there gets a default style.
 - Markup inside `text`: `*emphasis*`, `~wavy~`, `^shaky^`, and `|` for a dramatic pause.
-- `"show": ["yui", "kaito"]` changes who is on screen before the line. Use `[]` to clear the stage.
+- `"show": ["kaito"]` changes who is on screen before the line: whoever leaves slides off to the left and
+  the new character slides in from the right. Keep it to one character at a time (sprites share the
+  center of the screen). Use `[]` to clear the stage.
 - `"fx": "quake"` or `"fx": "flash"` plays an effect with the line.
 - `{curly braces}` insert values: `"Today's special: *{special}.*"`.
 
@@ -63,7 +65,7 @@ A scene is a list of steps, run top to bottom.
 | Step | What it does |
 |---|---|
 | `{ "transition": { … } }` | Candy-cane wipe to a new place. `bg` (a name from `backgrounds` in `game.json`), `chars` (who's on screen after), `card` (`jp`, `kicker`, `title`, `sub` for a date-stamp card), `tag` (location label), `warm`, `hold` (ms the card stays), `music` |
-| `{ "show": ["ryu"] }` | Change who is on screen |
+| `{ "show": ["ryu"] }` | Change who is on screen (slides the old character off and the new one on) |
 | `{ "choice": { … } }` | A menu, see below |
 | `{ "set": { "eve": true } }` | Set variables |
 | `{ "add": { "love.ryu": 1 } }` | Add to number variables (the amount can be an expression: `"choice == special ? 2 : 1"`) |

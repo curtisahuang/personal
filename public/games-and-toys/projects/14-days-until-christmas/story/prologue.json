@@ -17,7 +17,7 @@
       { "speaker": "Narrator", "text": "Ten minutes ago, your best friend Mei texted you three words and forty-one heart emojis." },
       { "speaker": "Narrator", "text": "*I have a boyfriend.*", "fx": "quake" },
       { "speaker": "Yui", "text": "...Which makes me the last single person in the friend group. |At Christmas." },
-      { "speaker": "Kaito", "text": "Who are you *talking* to?", "show": ["yui", "kaito"] },
+      { "speaker": "Kaito", "text": "Who are you *talking* to?", "show": ["kaito"] },
       { "speaker": "Narrator", "text": "Kaito, your little brother, is leaning in the doorway, eating your last rice cracker." },
       { "speaker": "Kaito", "text": "Is this about Mei's boyfriend? She posted him. Forty-one times." },
       { "speaker": "Yui", "text": "Out. |*Now.*" },

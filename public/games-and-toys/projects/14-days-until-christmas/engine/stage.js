@@ -67,12 +67,48 @@ export function createStage(config, audio, flags) {
     if (gap > 0) charsWrap.style.setProperty("--dlg-top", `${Math.round(gap)}px`);
   }
 
+  // Fade the cast in/out in place (used under the wipe, where nobody sees them move)
   function showOnly(who = []) {
     const names = new Set(who);
     alignPortraits();
     for (const [key, node] of Object.entries(sprites)) {
+      node.classList.remove("exit", "enter", "slide-in");
       if (names.has(key)) node.classList.add("visible");
       else node.classList.remove("visible", "speaking", "listening");
+    }
+  }
+
+  // Jump a sprite to a new resting state without animating there
+  function snap(node, fn) {
+    node.style.transition = "none";
+    fn();
+    void node.offsetWidth;
+    node.style.transition = "";
+  }
+
+  // Change the cast mid-scene: whoever leaves slides off to the left, then whoever arrives slides in from the right
+  const SLIDE_OUT_MS = 480, SLIDE_GAP_MS = 260;
+  function swap(who = []) {
+    const names = new Set(who);
+    alignPortraits();
+    const visible = (k) => sprites[k].classList.contains("visible");
+    const leaving = Object.keys(sprites).filter((k) => visible(k) && !names.has(k));
+    const entering = [...names].filter((k) => sprites[k] && !visible(k));
+
+    for (const k of leaving) {
+      const node = sprites[k];
+      node.classList.remove("visible", "speaking", "listening", "slide-in");
+      node.classList.add("exit");
+      setTimeout(() => {
+        if (!node.classList.contains("visible")) snap(node, () => node.classList.remove("exit"));
+      }, SLIDE_OUT_MS + 40);
+    }
+    for (const k of entering) {
+      const node = sprites[k];
+      snap(node, () => { node.classList.remove("exit"); node.classList.add("enter"); });
+      node.style.setProperty("--enter-delay", `${leaving.length ? SLIDE_GAP_MS : 0}ms`);
+      node.classList.remove("enter");
+      node.classList.add("visible", "slide-in");
     }
   }
 
@@ -148,6 +184,7 @@ export function createStage(config, audio, flags) {
 
   return {
     showOnly,
+    swap,
     spotlight,
     alignPortraits,
     showVeil,

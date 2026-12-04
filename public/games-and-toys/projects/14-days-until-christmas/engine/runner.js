@@ -77,7 +77,7 @@ export function createRunner({ store, text, stage, choice, audio, rules = {}, on
     let where = name;
 
     async function say(step) {
-      if (step.show !== undefined) stage.showOnly(ctx.tplDeep(step.show));
+      if (step.show !== undefined) stage.swap(ctx.tplDeep(step.show));
       const p = text.say(ctx.tpl(step.speaker ?? ""), ctx.tpl(step.text ?? ""));
       stage.fx(step.fx);
       await p;
@@ -152,7 +152,7 @@ export function createRunner({ store, text, stage, choice, audio, rules = {}, on
         return live();
       }
       if (s.set || s.add || s.eval) return applyEffects(s, ctx);
-      if ("show" in s) return stage.showOnly(ctx.tplDeep(s.show));
+      if ("show" in s) return stage.swap(ctx.tplDeep(s.show));
       if (s.music) return audio.play(ctx.tpl(s.music));
       if (s.wait) { await wait(Number(s.wait)); return live(); }
       if (s.theEnd) return onTheEnd(ctx.tplDeep(s.theEnd));
