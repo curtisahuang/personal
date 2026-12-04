@@ -67,12 +67,19 @@ export function createStage(config, audio, flags) {
     if (gap > 0) charsWrap.style.setProperty("--dlg-top", `${Math.round(gap)}px`);
   }
 
-  // Fade the cast in/out in place (used under the wipe, where nobody sees them move)
-  function showOnly(who = []) {
+  // Fade the cast in/out in place (used under the wipe, where nobody sees them move).
+  // spread: stand them side by side in evenly spaced slots instead of all at center.
+  function showOnly(who = [], { spread = false } = {}) {
     const names = new Set(who);
     alignPortraits();
     for (const [key, node] of Object.entries(sprites)) {
       node.classList.remove("exit", "enter", "slide-in");
+      const slot = who.indexOf(key);
+      node.classList.toggle("spread", spread && slot >= 0);
+      // centered on 50%, slots up to 44% apart (two characters stand at 28% and 72%)
+      const gap = Math.min(44, 88 / who.length);
+      if (spread && slot >= 0) node.style.setProperty("--slot-x", `${50 + (slot - (who.length - 1) / 2) * gap}%`);
+      else node.style.removeProperty("--slot-x");
       if (names.has(key)) node.classList.add("visible");
       else node.classList.remove("visible", "speaking", "listening");
     }
@@ -153,7 +160,7 @@ export function createStage(config, audio, flags) {
   }
   function hideVeil() {
     byId("sceneCard")?.classList.remove("show");
-    byId("veil")?.classList.remove("show", "interactive");
+    byId("veil")?.classList.remove("show", "interactive", "ending", "credits");
   }
 
   let tagTimer = null;
@@ -256,12 +263,22 @@ export function createStage(config, audio, flags) {
       });
     },
 
-    // "The End" card -> rolling credits -> a final card with a Return to Title button
-    async theEnd({ kicker = "", title = "The End", sub = "", after = {} }, credits = {}, onReturn) {
+    // "The End" card -> rolling credits -> a final card with a Return to Title button.
+    // cast: characters who stand side by side in the scene behind the cards (e.g. the couple);
+    // without one, the cards sit on a warm full-screen backdrop instead.
+    async theEnd({ kicker = "", title = "The End", sub = "", after = {}, cast = [] }, credits = {}, onReturn) {
       const mine = ++token;
       flags.transitioning = true;
       dialogueBox.classList.add("offstage");
-      showVeil({ kicker, title, sub }, true);
+      const veil = byId("veil");
+      cast = cast.filter((k) => sprites[k]);
+      if (cast.length) {
+        showOnly(cast, { spread: true });
+        showVeil({ kicker, title, sub }, false, false);
+        veil.classList.add("ending");
+      } else {
+        showVeil({ kicker, title, sub }, true);
+      }
       await wait(4200);
       if (mine !== token) return;
 
@@ -273,11 +290,13 @@ export function createStage(config, audio, flags) {
       roll.style.setProperty("--roll", `${credits.seconds || 17}s`);
       await wait(700); // let "The End" fade fully before the roll starts
       if (mine !== token) return;
+      veil.classList.add("credits"); // dim the scene a little more while text scrolls over it
       roll.classList.add("rolling");
       await new Promise((r) => roll.addEventListener("animationend", r, { once: true }));
       if (mine !== token) return;
 
       roll.classList.remove("rolling");
+      veil.classList.remove("credits");
       setCard({ title: after.title || "", sub: after.sub || "" });
       const cardNode = byId("sceneCard");
       const btn = document.createElement("button");
