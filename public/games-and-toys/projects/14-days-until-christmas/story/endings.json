@@ -18,11 +18,10 @@
       {
         "theEnd": {
           "kicker": "{winner && hard ? 'Secret Ending' : ''}",
-          "title": "The End",
-          "sub": "Merry Christmas from Yui & {winner ? title(winner) : 'Kaito'}, and thank you so much for playing!",
+          "title": "Merry Christmas!",
           "after": {
-            "title": "Merry Christmas!",
-            "sub": "Fourteen days, one heart, zero regrets.",
+            "title": "Thank you for playing!",
+            "sub": "Love, Yui & {winner ? title(winner) : 'Kaito'} · Fourteen days, one heart, zero regrets.",
             "hint": "{hard ? '' : 'Psst… press H on the title screen (or double-click the title) to turn on Hard Mode and unlock the secret endings.'}"
           },
           "cast": ["yui", "{winner || 'kaito'}"],

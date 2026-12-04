@@ -264,7 +264,7 @@ export function createStage(config, audio, flags) {
       });
     },
 
-    // "The End" card -> rolling credits -> a final card with a Return to Title button.
+    // A beat on the cast, then the title card -> rolling credits -> a final card with a Return to Title button.
     // cast: characters who stand side by side in the scene behind the cards (e.g. the couple);
     // without one, the cards sit on a warm full-screen backdrop instead.
     // image: a picture that replaces the cast once the credits start, centered behind them and the final card.
@@ -275,7 +275,10 @@ export function createStage(config, audio, flags) {
       const veil = byId("veil");
       cast = cast.filter((k) => sprites[k]);
       if (cast.length) {
+        // a quiet beat on the couple alone before any text appears
         showOnly(cast, { spread: true });
+        await wait(1800);
+        if (mine !== token) return;
         showVeil({ kicker, title, sub }, false, false);
         veil.classList.add("ending");
       } else {
@@ -291,7 +294,7 @@ export function createStage(config, audio, flags) {
         art.src = image;
         veil.insertBefore(art, byId("sceneCard"));
       }
-      await wait(4200);
+      await wait(5200);
       if (mine !== token) return;
 
       byId("sceneCard").classList.remove("show");
@@ -299,8 +302,8 @@ export function createStage(config, audio, flags) {
       roll.innerHTML = `<div class="big">${credits.title || ""}</div>` +
         (credits.roles || []).map(([role, who]) => `<div class="role">${role}</div><div class="who">${who}</div>`).join("");
       roll.classList.remove("rolling");
-      roll.style.setProperty("--roll", `${credits.seconds || 17}s`);
-      await wait(700); // let "The End" fade fully before the roll starts
+      roll.style.setProperty("--roll", `${credits.seconds || 32}s`);
+      await wait(1200); // let the card fade fully before the roll starts
       if (mine !== token) return;
       veil.classList.add("credits"); // dim the scene a little more while text scrolls over it
       if (art) {

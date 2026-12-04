@@ -552,7 +552,8 @@ body {
 }
 #creditsRoll.rolling {
   display: block;
-  animation: creditsUp var(--roll, 16s) linear forwards;
+  will-change: transform;
+  animation: creditsUp var(--roll, 32s) linear forwards;
 }
 #creditsRoll .role {
   font-size: 0.8rem;
@@ -572,8 +573,8 @@ body {
   margin-bottom: 18px;
 }
 @keyframes creditsUp {
-  from { transform: translate(-50%, 0); }
-  to   { transform: translate(-50%, calc(-100% - 100vh)); }
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(-50%, calc(-100% - 100vh), 0); }
 }
 
 /* ---------- Characters ---------- */
