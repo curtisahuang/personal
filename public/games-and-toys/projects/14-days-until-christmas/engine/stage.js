@@ -323,6 +323,12 @@ export function createStage(config, audio, flags) {
       const subEl = cardNode.querySelector(".card-sub");
       subEl.appendChild(document.createElement("br"));
       subEl.appendChild(btn);
+      if (after.hint) {
+        const hint = document.createElement("span");
+        hint.className = "card-hint";
+        hint.textContent = after.hint;
+        subEl.appendChild(hint);
+      }
       byId("veil").classList.add("interactive");
       // over a picture: a compact frosted panel at the bottom, clear of the faces
       byId("veil").classList.toggle("on-art", !!art);

@@ -525,6 +525,19 @@ body {
   cursor: pointer;
   transition: background 150ms ease, transform 150ms ease;
 }
+#sceneCard .card-hint {
+  display: block;
+  width: fit-content;
+  max-width: min(30em, 86vw);
+  margin: 14px auto 0;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(10, 10, 26, 0.6);
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-style: normal;
+  line-height: 1.4;
+  color: #ffd27a;
+}
 #sceneCard .card-btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
 
 #creditsRoll {
