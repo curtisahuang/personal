@@ -9,13 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fuzzy+Bubbles:wght@700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261204">
 </head>
 <body>
   <div id="game">
     <div id="hud">
       <div id="dayCounter">Days until Christmas: 14</div>
       <div id="hardModeBadge" aria-live="polite" aria-hidden="true">Hard Mode</div>
+      <button id="hideUiToggle" class="icon-btn" title="Hide text (H)" aria-pressed="false" aria-label="Hide text to view the scene">
+        <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.3 1.7M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.3-1.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>
+      </button>
       <button id="muteToggle" title="Mute/Unmute (M)" aria-pressed="false" aria-label="Mute or unmute audio" class="icon-btn" data-icon="unmuted" aria-live="polite">
         <span class="icon" aria-hidden="true">🔊</span>
       </button>
@@ -78,7 +82,7 @@
     </div>
   </div>
 
-  <script src="assets/script.js"></script>
+  <script src="assets/script.js?v=20261204"></script>
 
   <!-- Title Screen -->
   <div id="titleScreen" aria-hidden="false">

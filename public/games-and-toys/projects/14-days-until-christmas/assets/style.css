@@ -54,7 +54,7 @@ body {
   backdrop-filter: blur(6px);
 }
 
-#devToggle, #muteToggle {
+#devToggle, #muteToggle, #hideUiToggle {
   background: rgba(255,255,255,0.85);
   border: 0;
   padding: 8px 10px;
@@ -65,13 +65,45 @@ body {
   box-shadow: 0 4px 12px rgba(0,0,0,0.18);
 }
 #devToggle { display: none; }
-#muteToggle.icon-btn {
+.icon-btn {
   width: 40px;
   height: 36px;
   display: grid;
   place-items: center;
   padding: 0;
 }
+#hideUiToggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#hideUiToggle .eye-off { display: none; }
+#game.ui-hidden #hideUiToggle .eye-open { display: none; }
+#game.ui-hidden #hideUiToggle .eye-off { display: block; }
+#game.ui-hidden #hideUiToggle { background: #ffd27a; }
+
+/* "View scene" mode: hide every bit of text so only the background + characters show */
+#dialogueBox, #choiceOverlay, #locationTag, #dayCounter, #hardModeBadge, #muteToggle {
+  transition: opacity 260ms ease, visibility 0s linear 0s;
+}
+#game.ui-hidden #dialogueBox,
+#game.ui-hidden #choiceOverlay,
+#game.ui-hidden #locationTag,
+#game.ui-hidden #dayCounter,
+#game.ui-hidden #hardModeBadge,
+#game.ui-hidden #muteToggle {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 260ms ease, visibility 0s linear 260ms;
+}
+#game.ui-hidden .char.listening { filter: drop-shadow(0 0 22px rgba(0, 0, 0, 0.22)); }
+#game.ui-hidden #scene { cursor: pointer; }
+
 #muteToggle .icon {
   font-size: 18px;
   line-height: 1;
@@ -555,7 +587,7 @@ body {
 .char.yui    { background-image: url("../images/char/yui_b.png"); }
 
 /* ---------- Dialogue window (classic ADV box, modern finish) ---------- */
-#scene { --dlg-h: clamp(210px, 30vh, 290px); }
+#scene { --dlg-h: clamp(170px, 24vh, 236px); }
 
 #dialogueBox {
   position: absolute;
@@ -567,7 +599,7 @@ body {
   height: var(--dlg-h);            /* fixed: never grows or shrinks */
   display: flex;
   flex-direction: column;
-  padding: 34px 36px 24px;
+  padding: 28px 34px 20px;
   background:
     linear-gradient(180deg, rgba(20, 28, 54, 0.82) 0%, rgba(9, 13, 28, 0.92) 100%);
   border: 1px solid rgba(255, 255, 255, 0.30);
@@ -612,13 +644,14 @@ body {
 
 #speaker {
   position: absolute;
+  z-index: 3; /* above the window's frame + accent line pseudo-elements */
   top: 0;
   left: 28px;
   transform: translateY(-50%);
   padding: 6px 20px 7px;
   border-radius: 8px;
   background: var(--accent);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 2px solid #fff;
   color: #fff;
   font-family: "Fuzzy Bubbles", cursive;
   font-weight: 700;
@@ -644,8 +677,8 @@ body {
   overflow: hidden;
   font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
   font-weight: 500;
-  font-size: clamp(1.2rem, 0.95rem + 0.8vw, 1.65rem);
-  line-height: 1.62;
+  font-size: clamp(1.35rem, 1.05rem + 1vw, 2rem);
+  line-height: 1.5;
   letter-spacing: 0.01em;
   color: #f7f3ec;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
@@ -898,10 +931,10 @@ body {
 .hidden { display: none; }
 
 @media (max-width: 720px) {
-  #scene { --dlg-h: clamp(200px, 31vh, 260px); }
-  #dialogueBox { padding: 30px 20px 22px; bottom: 10px; width: calc(100% - 16px); }
+  #scene { --dlg-h: clamp(170px, 25vh, 210px); }
+  #dialogueBox { padding: 26px 18px 18px; bottom: 10px; width: calc(100% - 16px); }
   #speaker { left: 16px; }
-  #text { font-size: 1.12rem; line-height: 1.55; }
+  #text { font-size: 1.3rem; line-height: 1.45; }
   #advanceHint { left: 20px; }
   #devPanel { width: calc(100% - 24px); right: 12px; left: 12px; }
   #locationTag { top: 58px; font-size: 0.9rem; }

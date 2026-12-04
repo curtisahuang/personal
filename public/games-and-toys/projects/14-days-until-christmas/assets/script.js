@@ -1335,7 +1335,7 @@
   }
 
   function advanceScene() {
-    if (state.awaitingChoice || state.transitioning) return;
+    if (state.uiHidden || state.awaitingChoice || state.transitioning) return;
 
     // If typing is active, complete current line first
     if (typing.active) {
@@ -1515,7 +1515,7 @@
     const t = el.text;
     t.style.fontSize = "";
     let size = parseFloat(getComputedStyle(t).fontSize) || 20;
-    const min = size * 0.72;
+    const min = size * 0.6;
     while (t.scrollHeight > t.clientHeight + 1 && size > min) {
       size -= 1;
       t.style.fontSize = `${size}px`;
@@ -2619,8 +2619,18 @@
         e.preventDefault();
         return;
       }
+      // View-scene mode: H toggles; any advance key just brings the text back
+      if (!titleVisible() && e.key && e.key.toLowerCase() === "h" && !e.metaKey && !e.ctrlKey) {
+        setUiHidden(!state.uiHidden);
+        return;
+      }
+      if (state.uiHidden && (e.key === " " || e.key === "Enter" || e.key === "Escape")) {
+        e.preventDefault();
+        setUiHidden(false);
+        return;
+      }
       // Number keys pick choice options
-      if (state.awaitingChoice && /^[1-9]$/.test(e.key) && typeof state.choiceKeys === "function") {
+      if (!state.uiHidden && state.awaitingChoice && /^[1-9]$/.test(e.key) && typeof state.choiceKeys === "function") {
         e.preventDefault();
         state.choiceKeys(Number(e.key));
         return;
@@ -2668,6 +2678,19 @@
     // });
 
     window.addEventListener("resize", () => { alignPortraits(); fitText(); });
+
+    // Hide-text toggle (top corner). While hidden, clicking the scene brings the text back.
+    const hideBtn = byId("hideUiToggle");
+    if (hideBtn) {
+      hideBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setUiHidden(!state.uiHidden);
+        hideBtn.blur();
+      });
+    }
+    byId("scene")?.addEventListener("click", () => {
+      if (state.uiHidden) setUiHidden(false);
+    });
 
     el.devToggle.addEventListener("click", () => {
       if (state.hard && state.day === 14) {
@@ -2723,6 +2746,16 @@
     });
 
     el.resetGame.addEventListener("click", resetGame);
+  }
+
+  function setUiHidden(hidden) {
+    state.uiHidden = !!hidden;
+    byId("game")?.classList.toggle("ui-hidden", state.uiHidden);
+    const btn = byId("hideUiToggle");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(state.uiHidden));
+      btn.title = state.uiHidden ? "Show text (H)" : "Hide text (H)";
+    }
   }
 
   function toggleDev() {
