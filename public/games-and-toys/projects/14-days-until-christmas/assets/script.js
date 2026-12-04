@@ -38,7 +38,7 @@
   // Trivia bank (normalized quotes to plain ASCII)
   const trivia = {
     architecture: [
-      { q: "Which shape is commonly used to distribute weight in arches?", options: ["Triangle", "Circle", "Square", "Hexagon"], answer: "Triangle" },
+      { q: "Which shape makes a roof truss rigid?", options: ["Triangle", "Circle", "Square", "Hexagon"], answer: "Triangle" },
       { q: "What do architects call a building's external face?", options: ["Facade", "Base", "Crown", "Void"], answer: "Facade" },
       { q: "Which material became popular for skyscrapers due to its strength-to-weight ratio?", options: ["Steel", "Brick", "Marble", "Wood"], answer: "Steel" },
       { q: "Which ancient civilization is famous for column orders like Doric and Ionic?", options: ["Greek", "Egyptian", "Mayan", "Chinese"], answer: "Greek" },
@@ -65,9 +65,9 @@
       { q: "Which country won the first FIFA World Cup (1930)?", options: ["Uruguay", "Brazil", "Germany", "Argentina"], answer: "Uruguay" },
       { q: "In golf, what is one stroke under par on a hole called?", options: ["Birdie", "Eagle", "Par", "Bogey"], answer: "Birdie" },
       { q: "How many rings are on the Olympic flag?", options: ["5", "4", "6", "7"], answer: "5" },
-      { q: "In baseball, what is it called when a batter strikes out three times in a game?", options: ["Hat trick", "Golden sombrero", "Triple K", "Turkey"], answer: "Hat trick" },
+      { q: "In bowling, what do you call three strikes in a row?", options: ["Turkey", "Hat trick", "Triple K", "Golden sombrero"], answer: "Turkey" },
       { q: "In basketball, what violation is moving without dribbling called?", options: ["Traveling", "Double dribble", "Carrying", "Charging"], answer: "Traveling" },
-      { q: "What sport uses the terms 'love' and 'deuce' besides tennis?", options: ["Badminton", "Squash", "Table tennis", "Pickleball"], answer: "Squash" },
+      { q: "In soccer, what is it called when one player scores three goals in a game?", options: ["Hat trick", "Triple double", "Turkey", "Grand slam"], answer: "Hat trick" },
       { q: "In cricket, how many balls are in an over?", options: ["6", "5", "8", "10"], answer: "6" },
       { q: "Which swimming stroke is swum on the back?", options: ["Backstroke", "Breaststroke", "Freestyle", "Butterfly"], answer: "Backstroke" },
     ],
@@ -75,7 +75,7 @@
       { q: "Which band wrote 'Stairway to Heaven'?", options: ["Led Zeppelin", "The Beatles", "The Who", "Queen"], answer: "Led Zeppelin" },
       { q: "Who is known as the 'King of Rock and Roll'?", options: ["Elvis Presley", "Mick Jagger", "Chuck Berry", "Eric Clapton"], answer: "Elvis Presley" },
       { q: "Which band's logo features a tongue and lips?", options: ["The Rolling Stones", "Pink Floyd", "AC/DC", "Aerosmith"], answer: "The Rolling Stones" },
-      { q: "Which instrument does a classic rock 'power trio' usually exclude?", options: ["Keyboard", "Guitar", "Bass", "Drums"], answer: "Keyboard" },
+      { q: "A classic rock 'power trio' is guitar, bass, and...?", options: ["Drums", "Keyboard", "Saxophone", "Violin"], answer: "Drums" },
       { q: "Which guitarist is famous for playing a Stratocaster upside down?", options: ["Jimi Hendrix", "Jimmy Page", "Pete Townshend", "Slash"], answer: "Jimi Hendrix" },
       { q: "Which band released the album 'Dark Side of the Moon'?", options: ["Pink Floyd", "Queen", "Genesis", "Yes"], answer: "Pink Floyd" },
       { q: "Who was the lead singer of Queen?", options: ["Freddie Mercury", "Robert Plant", "Axl Rose", "Bono"], answer: "Freddie Mercury" },
@@ -143,24 +143,49 @@
   // Functions
 
   function intro() {
-    // Ensure initial text is cleared
-    el.text.textContent = "";
-    // Show home background during intro
-    showBackgroundFor("home");
-    // Show Yui portrait for intro only
-    showOnly("yui");
-    queueScene([
-      { speaker: "Narrator", text: "You are Yui Hasegawa, an ordinary high schooler with extraordinary timing." },
-      { speaker: "Narrator", text: "Fourteen days until Christmas. You just learned your best friend, Mei, found a boyfriend." },
-      { speaker: "Yui", text: "...So it's just you and the winter air this year, huh?" },
-      { speaker: "Yui", text: "Nope. Not giving up. Fourteen days is plenty to find someone special." },
-      { speaker: "Narrator", text: "Pay attention. Interests matter. Hearts nudge quietly." },
-      { speaker: "Yui", text: "Okay, Yui. Deep breath. Let's do this." },
-    ], () => {
-      // Hide Yui again before gameplay scenes begin
-      showOnly();
-      startDay();
+    sceneTransition({
+      bg: "home",
+      chars: ["yui"],
+      style: "card",
+      card: {
+        kicker: "Prologue · December 11",
+        title: "The Hasegawa House",
+        sub: "A love story, possibly. Starring you.",
+      },
+    }, () => {
+      queueScene([
+        { speaker: "Narrator", text: "You are Yui Hasegawa: ordinary high schooler, extraordinary timing." },
+        { speaker: "Narrator", text: "Ten minutes ago, your best friend Mei texted you three words and forty-one heart emojis." },
+        { speaker: "Narrator", text: "*I have a boyfriend.*" },
+        { speaker: "Yui", text: "...Which makes me the last single person in the friend group. |At Christmas." },
+        { speaker: "Yui", text: "Nope. ^Absolutely not.^ Fourteen days is plenty of time to find someone special." },
+        { speaker: "Narrator", text: "A tip, from someone who has seen this genre before: pay attention to what people love. Sports. Buildings. Loud guitars. *Lunch.*" },
+        { speaker: "Narrator", text: "Hearts are mostly made of small things, noticed." },
+        { speaker: "Yui", text: "Okay, Yui. Deep breath. |~Let's do this.~" },
+      ], () => startDay());
     });
+  }
+
+  function daySubtitle(dayNum) {
+    const special = {
+      14: "The countdown begins. Mei is already planning double dates.",
+      10: "Double digits, barely. The shops have switched to full jingle mode.",
+      7: "One week left. Mei has started a spreadsheet. About you.",
+      3: "Three days. Every shop window is a snow globe now.",
+      2: "Two days. Your heart has started doing cardio on its own.",
+      1: "Last day. No pressure. (Some pressure.)",
+    };
+    if (special[dayNum]) return special[dayNum];
+    return pickOne([
+      "Frost on the windows. Hope in the forecast.",
+      "The convenience store is playing the same carol for the ninth time.",
+      "Light snow overnight. Your scarf is doing its best.",
+      "Crisp, clear, and cold enough to see your own sighs.",
+      "Somewhere, someone is already wrapping presents. Show-off.",
+      "The streetlights went festive overnight. So did the cats, somehow.",
+      "Cocoa weather. Every weather is cocoa weather now.",
+      "Grey sky, pink cheeks, big plans.",
+    ]);
   }
 
   function startDay() {
@@ -168,8 +193,6 @@
       checkEnding(true);
       return;
     }
-    showBackgroundFor("classroom");
-    showOnly(); // hide characters initially
     refreshHUD();
 
     const dayNum = state.day;
@@ -181,136 +204,122 @@
     const lunch = lunches[Math.floor(state.rng() * lunches.length)];
 
     // Gossip snippets. These are light, slice-of-life and positive/neutral.
-    const classmates = ["Sakura", "Takumi", "Aiko", "Sota", "Mina", "Ren", "Natsuki", "Yuta", "Hana", "Kenta", "Jun", "Emi", "Daichi", "Rika", "Tomo", "Yuri", "Hiro", "Kei", "Aya", "Noa"];
+    const classmates = ["Sakura", "Takumi", "Aiko", "Sota", "Mina", "Ren", "Natsuki", "Yuta", "Hana", "Kenta", "Jun", "Emi", "Daichi", "Rika", "Yuri", "Hiro", "Kei", "Aya", "Noa"];
+    const who = pickOne(classmates);
     const classGossip = pickOne([
-      `${pickOne(classmates)} forgot their indoor shoes again. Third time this week.`,
-      `${pickOne(classmates)}'s scarf is so fluffy it could retire as a cloud.`,
-      `${pickOne(classmates)} aced the kanji quiz and tried to hide the smile.`,
-      `${pickOne(classmates)} brought homemade onigiri; half the class is suddenly generous.`,
-      `${pickOne(classmates)} dozed off and answered roll call in a whisper.`,
-      `${pickOne(classmates)} binged last night's drama and cried at the mid-episode twist.`,
-      `${pickOne(classmates)} swears the hero in that detective show is the culprit. Bold take.`,
-      `${pickOne(classmates)} stayed up to catch a late stream and now speaks only in emotes.`,
-      `${pickOne(classmates)}'s favorite VTuber announced new merch; wallets observed a moment of silence.`,
-      `${pickOne(classmates)} tried a new pomodoro app and became a productivity cult leader for a day.`,
-      `Group chat is split over last night's cooking show elimination. ${pickOne(classmates)} is leading the appeals committee.`,
-      `${pickOne(classmates)} says the new idol anime OP is stuck in their head and it's contagious.`,
-      `${pickOne(classmates)} found a stray cat near the station and now has a fuzzy shadow.`,
-      `${pickOne(classmates)} started journaling; the cover has stickers that look like encouragement.`,
-      `${pickOne(classmates)} brought a thermos labeled 'rocket fuel'. It tastes like cocoa.`,
-      `${pickOne(classmates)} switched to gel pens and suddenly takes legendary notes.`,
-      `${pickOne(classmates)} is practicing a dance challenge for the school festival. Corridor mirrors are booked.`,
-      `${pickOne(classmates)}'s lunchbox had tiny penguin onigiri. Art you can eat.`,
-      `${pickOne(classmates)} learned three new kanji from a historical drama binge.`,
-      `${pickOne(classmates)} claims their plant 'Pepper' passed the vibe check at morning light.`,
-      `${pickOne(classmates)} wore mismatched socks 'for luck' and immediately found a coin.`,
-      `${pickOne(classmates)} recommended a slice-of-life anime and now half the class is soft.`,
-      `${pickOne(classmates)} solved the math problem using streamer speedrun logic. It worked?`,
-      `${pickOne(classmates)} traded recipes from a cooking channel; now everyone craves tamagoyaki.`,
-      `${pickOne(classmates)} says the news app spoiled the sports highlights and demands reparations.`,
-      `${pickOne(classmates)} tried meditation with a soundscape video and fell asleep in record time.`,
-      `${pickOne(classmates)} is convinced the new superhero show is a secret love story.`,
-      `${pickOne(classmates)}'s umbrella turned inside out like a tragic character arc.`,
-      `${pickOne(classmates)} claims their cat subscribed to a streamer by walking on the keyboard.`,
-      `${pickOne(classmates)} brought extra highlighters 'for democracy.' Sharing ensued.`,
+      `${who} forgot their indoor shoes again. Third time this week. They're in socks. Thriving.`,
+      `${who}'s scarf is so fluffy it could retire as a cloud.`,
+      `${who} aced the kanji quiz and is *trying* very hard not to look smug about it.`,
+      `${who} brought homemade onigiri, and half the class has suddenly become very generous.`,
+      `${who} dozed off and answered roll call in a whisper. Teacher let it slide. Respect.`,
+      `${who} binged a drama last night and cried at the mid-episode twist. Twice.`,
+      `${who} swears the detective in that show is the real culprit. Bold. Unhinged. Possibly right.`,
+      `${who} stayed up for a late stream and now communicates only in emotes.`,
+      `${who}'s favorite VTuber announced new merch. Wallets observed a moment of silence.`,
+      `${who} tried a productivity app and became a pomodoro cult leader for one entire day.`,
+      `The group chat is split over last night's cooking show elimination. ${who} is leading the appeal.`,
+      `${who} has the new idol anime opening stuck in their head. It's contagious. You can feel it coming.`,
+      `${who} found a stray cat near the station and now has a small, fuzzy shadow.`,
+      `${who} brought a thermos labeled "ROCKET FUEL." It's cocoa. It's always cocoa.`,
+      `${who} switched to gel pens and is now taking frankly *legendary* notes.`,
+      `${who} is practicing a dance challenge in the corridor mirrors. The mirrors are fully booked.`,
+      `${who}'s lunchbox has tiny penguin-shaped onigiri. Art you can eat.`,
+      `${who} claims their houseplant, Pepper, passed the morning vibe check.`,
+      `${who} wore mismatched socks "for luck" and found a coin within the hour. Science.`,
+      `${who} recommended a slice-of-life anime, and now half the class is emotionally soft.`,
+      `${who} solved a math problem using speedrun logic. It worked. Nobody knows why.`,
+      `${who} tried meditating to a rain soundscape and fell asleep in a personal-best time.`,
+      `${who} is convinced the new superhero show is secretly a love story. ${who} is not wrong.`,
+      `${who}'s umbrella flipped inside out on the way in, like a tragic character arc.`,
+      `${who} says their cat subscribed to a streamer by walking across the keyboard.`,
+      `${who} brought extra highlighters "for democracy." Sharing ensued.`,
     ]);
 
     const boyGossip = pickOne([
-      "They say Ryu is being scouted by a couple of schools. Coach pretends not to grin.",
-      "Rumor is Haruto's model won a regional architecture award. He hasn't told anyone.",
-      "Someone saw Kaoru near the old arcade. Story says he broke up a fight, not started one.",
-      "Ryu cleared a new sprint record at morning practice. The track squeaked in protest.",
-      "Haruto's sketchbook got borrowed by the art teacher for 'reference.' He's mortified.",
-      "Kaoru's band rehearsed on the roof stairs. The janitor became their first fan.",
+      "They say Ryu's being scouted by a couple of schools. Coach is pretending not to grin.",
+      "Rumor is Haruto's model won a regional architecture award. He hasn't told *anyone.*",
+      "Someone saw Kaoru near the old arcade. Story goes he broke up a fight, not started one.",
+      "Ryu set a new sprint record at morning practice. The track squeaked in protest.",
+      "The art teacher borrowed Haruto's sketchbook \"for reference.\" He's mortified.",
+      "Kaoru's band rehearsed in the roof stairwell. The janitor is now their first fan.",
       "Ryu watched a pro relay replay last night and took notes like it was exam season.",
-      "Haruto stayed up sketching after a documentary about wooden temples. Lines got gentler.",
-      "Kaoru streamed a late acoustic set; chat spammed hearts until he hid behind his hair.",
-      "Ryu tried a new shoe lacing technique he saw on a channel and swears it adds 0.1s.",
-      "Haruto visited a small gallery; came back muttering about light and kindness again.",
-      "Kaoru argued online about 'best guitar tone' and then apologized to his amp.",
-      "Coach banned energy drinks after Ryu's 'science experiment'. Water reigns.",
-      "Haruto bookmarked a video on daylighting. Librarian called it 'romantic.' He blushed.",
-      "Kaoru's favorite streamer shouted out rooftop sunsets; he said the roof was his first.",
-      "Ryu taught first-years proper starts. They now salute when he passes. He hates it.",
-      "Haruto 3D-printed a tiny arch. It holds exactly one cookie. Research, he claims.",
-      "Kaoru wrote a chorus after hearing a lo-fi beat on stream. It sounds like winter.",
-      "Ryu donated his old spikes; someone hung them like talismans in the locker room.",
-      "Haruto corrected a floor plan on TV under his breath. The remote pretended not to hear.",
-      "Kaoru's band might open for a cafe night. Payment: cocoa and applause.",
-      "Ryu was spotted jogging with a stray dog. Both looked determined.",
-      "Haruto left sticky notes in the study room: 'Drink water. Breathe. Keep going.'",
-      "Kaoru helped a first-year tune a guitar, then pretended he didn't.",
-      "Pretty sure Kaoru has a curry punch card at the cafeteria—one more and lunch is on the house.",
-      "Ryu bought out the melon-pan tray again. The bakery lady just winked.",
-      "Haruto keeps recommending that new udon place by the station like it's a study hack.",
+      "Haruto stayed up sketching after a documentary about wooden temples.",
+      "Kaoru streamed a late acoustic set. Chat spammed hearts until he hid behind his hair.",
+      "Ryu tried a new shoelace technique from a video and swears it adds a tenth of a second.",
+      "Kaoru argued online about \"best guitar tone,\" then apologized to his amp.",
+      "Coach banned energy drinks after Ryu's \"science experiment.\" Water reigns.",
+      "Haruto bookmarked a video on daylighting. The librarian called it \"romantic.\" He blushed.",
+      "Ryu taught the first-years proper starts. Now they salute when he walks by. He hates it.",
+      "Haruto 3D-printed a tiny arch. It holds exactly one cookie. \"Research,\" he claims.",
+      "Kaoru wrote a chorus over a lo-fi beat. Apparently it sounds like winter.",
+      "Haruto muttered corrections at a floor plan on TV. The remote pretended not to hear.",
+      "Kaoru's band might open at a café night. Payment: cocoa and applause.",
+      "Ryu was spotted jogging with a stray dog. Both looked extremely determined.",
+      "Haruto left sticky notes in the study room: *Drink water. Breathe. Keep going.*",
+      "Kaoru helped a first-year tune a guitar, then pretended he hadn't.",
+      "Kaoru has a curry punch card at the cafeteria. One more stamp and lunch is free.",
+      "Ryu bought out the entire melon-pan tray again. The bakery lady just winked.",
+      "Haruto keeps recommending the new udon place by the station like it's a study hack.",
     ]);
 
-    queueScene([
-      { speaker: "Narrator", text: `${dayNum} ${unit} until Christmas. ${classVariety.open}` },
-      ...classVariety.middle,
-      { speaker: "Mei", text: (function() {
-        const loveTotal = (state.love.ryu || 0) + (state.love.haruto || 0) + (state.love.kaoru || 0);
-        const base = [
-          "Good morning! I didn't sleep—Tomo sent me a voice message reading poetry. Bad poetry. Adorable poetry.",
-          "So, don't be mad—Tomo and I matched mittens. I know, cheesy. Warm, though.",
-          "Lunch later? Unless Tomo surprises me again with 'mystery croquettes.' I can't live like this.",
-          "If I start smiling in the middle of math, it's because Tomo texted me a snowman. With abs. Why.",
-          "Tomo tried to teach me guitar. I learned exactly one chord and a blister.",
-          "We watched snow from the platform. He counted trains; I counted smiles. We tied.",
-          "Morning! Progress report—Operation Boyfriend by Christmas: how's the heart hunt?",
-          "I brought you a good luck sticker. It's sparkly. Like your prospects.",
-          "Did you practice your smile-in-the-hallway technique? It’s devastating. Use responsibly.",
-          "If today were a romcom episode, I’d say meet-cute at 3:17 p.m. Be ready.",
-          "I made you a pep talk: breathe, be brave, ask questions, say yes to cocoa.",
-          "Your hair looks like ‘main character energy.’ The universe should take notes.",
-          "I dreamed you high-fived destiny. Destiny blushed. No pressure.",
-          "If anyone is silly about you today, let them. You deserve silly.",
-          "Want me to accidentally-on-purpose drop a pencil near your crush? I have practice.",
-          "You’re doing great. Even trying counts as romance cardio.",
-          "Romantic weather today: 80% chance of smiles. Carry an umbrella of charm.",
-          "I set a reminder: ‘Support Yui’s heart quest.’ It repeats hourly.",
-          "We are not giving up, okay? We are collecting moments. And snacks.",
-          "If your heart wobbles, text me. I’ll send gifs and emergency courage.",
-          "Do you want a wingwoman this afternoon? I can be subtle. Or… glitter.",
-          "Update me after school: ‘Yui vs. The Cute One.’ I’m cheering already.",
-        ];
-        const upbeat = [
-          "Your glow today? Excuse me, main character. Did something good happen?",
-          "Oh-ho! That smile says ‘plot advancement.’ Tell me everything later.",
-          "You look like a crush happened near you. Or to you. Excellent.",
-          "I can hear bells and we’re not even at Christmas yet. Suspicious.",
-          "I love this for you. Keep going. Hearts are basically snowflakes with opinions.",
-        ];
-        const nudge = [
-          "Quest check: any promising eyes across the room yesterday?",
-          "Remember: ask about their interests. Then listen like it’s dessert.",
-          "Small steps count. A hello is a beginning; beginnings are magic.",
-          "Try the library, gym, or rooftop later. Different floors, different fates.",
-          "Pick your lunch strategically. Favorites are basically love letters.",
-        ];
-        let pool = base.concat(nudge);
-        if (loveTotal >= 6) pool = pool.concat(upbeat);
-        if (loveTotal >= 12) {
-          pool = pool.concat([
-            "You’re doing it, Yui. I can tell. I’m proud of you.",
-            "Your courage is showing. It looks gorgeous on you.",
-            "I scheduled ‘happy dance’ for us on Christmas Eve. Advanced booking.",
-          ]);
-        }
-        return pickOne(pool);
-      })()},
-      { speaker: "Yui", text: pickOne([
-        "Happy for you. Still rolling my eyes, but with love.",
-        "Cheese is a food group and a lifestyle. Live it.",
-        "If he brings you croquettes, I’ll bring you self-control.",
-        "Tell Tomo the snowman needs a scarf. And manners.",
-        "One chord is how revolutions start.",
-        "Counting smiles is valid science.",
-      ])},
-      { speaker: "Classmate", text: classGossip },
-      { speaker: "Whisper", text: boyGossip },
-      { speaker: "Teacher", text: classVariety.quiz },
-    ], () => doTriviaAfterAnnounce(lunch));
+    // Mei's morning check-in, paired with a reply that actually answers it
+    const loveTotal = (state.love.ryu || 0) + (state.love.haruto || 0) + (state.love.kaoru || 0);
+    let meiPool = [
+      ["Good morning! I didn't sleep. Tomo sent me a voice memo of himself reading poetry. *Bad* poetry. Adorable poetry.", "That's either very romantic or a cry for help."],
+      ["So, don't be mad, but Tomo and I got matching mittens.", "I'm not mad. I'm nauseous. Show me."],
+      ["If I start smiling in the middle of math, it's because Tomo texted me a snowman. With abs. *Why.*", "Because he knows you. That's the scary part."],
+      ["Tomo tried to teach me guitar. I learned one chord and one blister.", "One chord is how every great band starts."],
+      ["Morning! Progress report, please. Operation Boyfriend By Christmas.", "Operation is... ongoing. Classified. Shut up."],
+      ["I brought you a good-luck sticker. It's sparkly. Like your prospects.", "I'm putting it on my forehead. For maximum luck."],
+      ["If today were a romcom, I'd predict a meet-cute at 3:17 p.m. Be ready.", "I'll set an alarm. 3:16, just in case."],
+      ["I made you a pep talk: breathe, be brave, ask questions, say yes to cocoa.", "That's also just how I order at cafés."],
+      ["Want me to drop a pencil near your crush? I'm *very* good at accidentally-on-purpose.", "Please do not weaponize stationery on my behalf."],
+      ["Reminder: you're great, and trying counts as romance cardio.", "Then my heart is training for a marathon."],
+      ["Forecast for today: 80% chance of smiles. Bring an umbrella of charm.", "My umbrella is broken. I'll bring charm and hope for the best."],
+      ["We are not giving up, okay? We are collecting moments. And snacks.", "Mostly snacks. But okay. Moments too."],
+      ["Need a wingwoman this afternoon? I can be subtle. Or... glitter.", "Subtle. ^Please^ be subtle."],
+      ["Quick check: any promising eyes across the room yesterday?", "...Maybe one or two. No follow-up questions."],
+      ["Remember: ask about their interests. Then listen like it's dessert.", "Listen like dessert. Got it. Wait, what does that mean."],
+      ["Try the library, the gym, or the roof after school. Different floors, different fates.", "You make the school sound like a dungeon crawler."],
+      ["Pick your lunch strategically. A favorite food is basically a love letter.", "You've been reading too many manga."],
+    ];
+    if (loveTotal >= 6) {
+      meiPool = meiPool.concat([
+        ["Oh-ho. That smile says *plot development.* Talk. Now.", "It's a normal smile! It's my normal face!"],
+        ["You look like a crush happened near you. Or *to* you. Excellent.", "Mei. It's eight in the morning."],
+        ["I can hear wedding bells and it isn't even Christmas yet.", "Those are bike bells. From outside. Calm down."],
+      ]);
+    }
+    if (loveTotal >= 12) {
+      meiPool = meiPool.concat([
+        ["You're doing it, Yui. I can tell. I'm *so* proud of you.", "Don't make me cry before first period."],
+        ["I've scheduled a happy dance for us on Christmas Eve. Advance booking.", "I'll clear my calendar. Mostly."],
+      ]);
+    }
+    const [meiLine, yuiReply] = pickOne(meiPool);
+
+    sceneTransition({
+      bg: "classroom",
+      style: "card",
+      card: {
+        kicker: `Day ${15 - dayNum} · December ${25 - dayNum}`,
+        title: `<span class="num">${dayNum}</span> ${unit} until Christmas`,
+        sub: daySubtitle(dayNum),
+      },
+    }, () => {
+      queueScene([
+        { speaker: "Narrator", text: classVariety.open },
+        ...classVariety.middle,
+        { speaker: "Mei", text: meiLine },
+        { speaker: "Yui", text: yuiReply },
+        { speaker: "Classmate", text: classGossip },
+        { speaker: "Hallway Rumor", text: boyGossip },
+        { speaker: "Teacher", text: classVariety.quiz },
+      ], () => {
+        state.nextLunch = lunch;
+        doTrivia();
+      });
+    });
   }
 
   function doTrivia() {
@@ -318,9 +327,12 @@
     const cat = categories[Math.floor(state.rng() * categories.length)];
     const bank = trivia[cat];
     const item = bank[Math.floor(state.rng() * bank.length)];
+    const catLabel = { architecture: "Architecture", sports: "Sports", rock: "Rock Music" }[cat];
     showChoice({
-      title: `Trivia (${titleCase(cat)}): ${item.q}`,
+      kicker: `Pop Quiz · ${catLabel}`,
+      title: item.q,
       options: shuffle([...item.options], state.rng),
+      answer: item.answer,
       onChoose: (choice) => {
         const correct = choice === item.answer;
         if (correct) {
@@ -334,111 +346,79 @@
         // Keep dev panel in sync as stats/love update
         refreshHUD();
 
-        // Sarcastic/witty teacher reactions
+        // Dry, deadpan teacher reactions
         const teacherCorrect = [
-          "Correct. I’ll alert the Nobel committee about your single neuron doing laps.",
-          "You got it right. Please try not to strain your back from carrying the class.",
-          "Accurate. Don’t let it go to your head; there’s limited storage up there.",
-          "Huh. Competence. In my classroom. How novel.",
-          "Yes. Even a stopped clock is right twice a day. You’re at one.",
-          "Correct. Frame it. It might never happen again.",
-          "Right answer, wrong attitude. I’ll allow it.",
-          "You’re right. I suppose miracles still come in weekday editions.",
-          "Correct. Don’t clap—your brain needs both hands for balance.",
-          "Yes. I’ll add “occasionally functional” to your report.",
-          "You got it. I’ll schedule a parade. Budget: a sticker and a sigh.",
-          "Impressive. I’ll pretend I didn’t see you guess.",
-          "Correct. Please keep this up; my expectations get lonely.",
-          "Right. Try not to look so surprised—I can see it from here.",
-          "Valid answer. Accidentally stylish, too.",
-          "Correct. The bar is low, but you cleared it without tripping.",
-          "Approved. Even your desk looks proud. Calm it down.",
-          "That’s right. I’ll write you a tiny sonnet in my head. Done.",
-          "Correct. Tell your future biographer this was your turning point.",
-          "Yes. Update your resume: “Knows at least one thing.”",
-          "Right. I’ll downgrade my sarcasm by 2%. Don’t squander it.",
-          "Correct. The chalk just applauded in powder form."
+          "Correct. I'll alert the Nobel committee.",
+          "You got it right. Please don't strain your back carrying the class.",
+          "Huh. Competence. In *my* classroom. How novel.",
+          "Correct. Frame it. It may never happen again.",
+          "Right answer. Wrong attitude. I'll allow it.",
+          "Correct. I suppose miracles still come in weekday editions.",
+          "Yes. I'll add \"occasionally functional\" to your report card.",
+          "You got it. I'll schedule a parade. Budget: one sticker and a sigh.",
+          "Impressive. I'll pretend I didn't see you guess.",
+          "Correct. Please keep this up. My expectations get lonely.",
+          "Right. Try not to look *so* surprised. I can see it from here.",
+          "Correct. The bar was low, but you cleared it without tripping.",
+          "Correct. Tell your future biographer this was the turning point.",
+          "Right. I'm lowering my sarcasm by two percent. Don't squander it.",
+          "Correct. The chalk just applauded. In powder form.",
         ];
         const teacherIncorrect = [
-          "No. Bold of you to be that confident and that wrong.",
+          "No. Bold of you to be that confident *and* that wrong.",
           "Incorrect. Your answer took the scenic route to nowhere.",
-          "Not quite. The target was over there; you waved at a lamppost.",
-          "Wrong. But at least you committed. To the wrong thing.",
-          "No. Your brain buffer overflowed. Try a reboot.",
-          "Incorrect. That’s a fascinating choice. In an alternate universe.",
-          "Not it. The idea was good; the execution tripped over its shoelaces.",
-          "Wrong. The hint was in the question. The question is offended.",
+          "Not quite. The target was over there. You waved at a lamppost.",
+          "Wrong. But you committed. To the wrong thing, but still.",
+          "Incorrect. A fascinating choice. In an alternate universe.",
+          "Not it. Good idea. The execution tripped over its own shoelaces.",
+          "Wrong. The hint was in the question. The question is now offended.",
           "No. Thank you for your contribution to the museum of attempts.",
           "Incorrect. I admire the confidence. I do not admire the result.",
-          "Not quite. You missed by a romantic distance.",
-          "Nope. But the journey looked dramatic.",
-          "Wrong. Please return that answer to the wild; it doesn’t belong here.",
+          "Not quite. You missed by a very romantic distance.",
+          "Nope. But the journey looked *dramatic.*",
+          "Wrong. Please release that answer back into the wild.",
           "No. That was a creative writing prompt, not a fact.",
-          "Incorrect. If it makes you feel better, it doesn’t. At all.",
           "Not it. Your guess and the truth are not currently on speaking terms.",
-          "Wrong. The class collectively sighed in iambic pentameter.",
-          "No. Consider asking your neurons to form a committee.",
           "Incorrect. But the courage was adorable.",
-          "Not correct. The chalk tried to jump off the tray to avoid hearing that.",
-          "Wrong. The bell would like to distance itself from your answer.",
-          "No. I’ll grade that as “ambitious fiction.”"
+          "No. I'll be grading that as \"ambitious fiction.\"",
         ];
 
         const classReact = correct
           ? pickOne([
-              "Nice! A soft wave of approval rolls through the room.",
+              "A soft wave of approval rolls through the room.",
               "A couple of classmates clap. You grin without meaning to.",
               "Someone whispers, \"Knew it,\" like a tiny fanfare.",
-              "You catch a thumbs-up from across the aisle.",
-              "A desk-tap drumroll breaks out. You bow like a tiny monarch.",
-              "Your neighbor scribbles ‘nice’ on a sticky note and sticks it to your elbow.",
-              "A muffled ‘let’s gooo’ escapes from the back row.",
+              "A desk-tap drumroll breaks out. You bow like a very small monarch.",
+              "Your neighbor sticks a note on your elbow. It says *nice.*",
+              "A muffled \"let's gooo\" escapes from the back row.",
               "Someone pumps a fist so small it could fit in a teacup.",
-              "A pencil snaps in triumph. Its sacrifice will be remembered.",
-              "You get a quiet nod from three directions at once. Constellation unlocked.",
-              "A chorus of very dignified ‘mm’ noises approves.",
-              "A friend mouths ‘genius’ like a secret spell.",
-              "Notebook margins acquire celebratory confetti doodles.",
+              "A chorus of extremely dignified \"mm\" noises approves.",
+              "Notebook margins sprout celebratory confetti doodles.",
               "A chair squeaks what might be applause. Or jealousy.",
-              "Your name gets underlined in someone else’s notes. Twice.",
             ])
           : pickOne([
-              "Close, but the bell is kinder than the quiz.",
-              "A sympathetic groan ripples; you shrug it off.",
+              "A sympathetic groan ripples through the room. You shrug it off.",
               "You chuckle. The ceiling is very interesting right now.",
-              "Pencils scrape; you promise yourself a comeback tomorrow.",
-              "Paper rustles like a polite ‘oof.’",
-              "Someone slides a candy toward you without eye contact. Solidarity.",
-              "Your neighbor tilts their notes your way—accidentally on purpose.",
-              "A tiny ‘you got this’ drifts from the next desk over.",
-              "A brave slow clap begins and dies after one clap. Respect.",
-              "A cough disguises a giggle; both mean well.",
-              "You receive a pity sticker shaped like a star. It still shines.",
-              "A friend writes ‘next one’ on your palm. It tingles like hope.",
-              "The room collectively adjusts glasses of resolve.",
-              "A rubber eraser nods at you from the margin battlefield.",
+              "Paper rustles like a polite \"oof.\"",
+              "Someone slides you a candy without making eye contact. Solidarity.",
+              "Your neighbor tilts their notes your way. Accidentally on purpose.",
+              "A brave slow clap begins, then dies after one clap. Respect.",
+              "Someone gives you a pity sticker shaped like a star. It still shines.",
               "You trade a grimace for a grin with a classmate. Deal accepted.",
             ]);
 
-        // After trivia feedback, move into lunch with class + teacher quips
+        const todays = state.nextLunch || "Melon-pan";
         queueScene([
           { speaker: "Class", text: classReact },
           { speaker: "Teacher", text: correct ? pickOne(teacherCorrect) : pickOne(teacherIncorrect) },
-          { speaker: "Narrator", text: `Lunch update: Today's temptation seems to be ${state.nextLunch ?? "Melon-pan"}. The cafeteria line looks like a pilgrimage.` },
-          { speaker: "System", text: "Choose lunch?" },
-        ], () => lunchChoice(state.nextLunch || "Melon-pan"));
+          { speaker: "Narrator", text: pickOne([
+            `The lunch bell rings. Word in the hallway: today's special is *${todays}.*`,
+            `Lunch. The cafeteria line is already a pilgrimage, and the shrine is *${todays}.*`,
+            `Your stomach growls exactly on the bell. Today's special: *${todays}.*`,
+          ]) },
+        ], () => lunchChoice(todays));
       }
     });
-  }
-
-  // Helper to trigger trivia first, then lunch using the pre-picked lunch of the day
-  function doTriviaAfterAnnounce(lunch) {
-    // stash lunch so doTrivia can reference it afterward
-    state.nextLunch = lunch;
-    // announce the quiz now
-    queueScene([
-      { speaker: "Teacher", text: pickClassroomLines(state.day).quiz }
-    ], () => doTrivia());
   }
 
   // Lunchtime mini-choice that can nudge affection
@@ -453,19 +433,20 @@
     ];
     // Randomize daily selection: choose 2 random plus guarantee the daily special
     const shuffled = shuffle(all, state.rng);
-    // Ensure the daily special is present
     const special = all.find(o => o.value === lunch);
-    // Take first 2 from shuffled that are not the special
     const picks = [];
     for (const o of shuffled) {
       if (o.value === lunch) continue;
       picks.push(o);
       if (picks.length === 2) break;
     }
-    const options = shuffle([special, ...picks], state.rng);
+    const options = shuffle([special, ...picks], state.rng).map(o =>
+      o.value === lunch ? { label: `${o.label} (today's special)`, value: o.value } : o
+    );
 
     showChoice({
-      title: `Cafeteria special today looks like ${lunch}. What do you pick?`,
+      kicker: "Lunch",
+      title: "What are you having?",
       options,
       onChoose: (choice) => {
         // Affection nudges based on favorites (+2 if choosing today's special)
@@ -473,114 +454,88 @@
         if (choice === "Melon-pan") state.love.ryu += isSpecial ? 2 : 1;
         if (choice === "Udon") state.love.haruto += isSpecial ? 2 : 1;
         if (choice === "Curry") state.love.kaoru += isSpecial ? 2 : 1;
-        // Track lunch choice
         state.stats.lunches[choice] = (state.stats.lunches[choice] || 0) + 1;
         saveState();
-        // Keep dev panel in sync after lunch updates
         refreshHUD();
-        // Small flavor scene after choosing lunch
-        const lines = [
+
+        // Each lunch gets its own little moment; favorites drop a hint about who else loves it
+        const lunchMoments = {
+          "Melon-pan": [
+            "Across the cafeteria, Ryu is demolishing a melon-pan in three bites. You make accidental eye contact mid-chew.",
+            "You get the last melon-pan on the tray. Somewhere behind you, a track-team boy sighs in genuine grief.",
+          ],
+          "Udon": [
+            "At the quiet end of the table, Haruto is eating udon with suspiciously perfect posture. He nods at your bowl. Approval?",
+            "The udon is soft, warm, and quiet. A boy with glasses two seats down is having the same thing and reading a book about bridges.",
+          ],
+          "Curry": [
+            "You hear the punch-card *clunk* of someone getting their curry stamp. Kaoru, collecting the set. He doesn't look up, but he smirks.",
+            "The curry is spicy enough to clear your sinuses and your doubts. Kaoru, two tables over, raises his spoon at you like a toast.",
+          ],
+          "Gyoza": [
+            "The gyoza come out crispy and perfect. You eat all six and feel invincible.",
+            "Gyoza: a dumpling that commits to its crunch. You respect that.",
+          ],
+          "Ramen": [
+            "You slurp loudly and with confidence. The ramen deserves it.",
+            "The broth fogs your face like a tiny spa. Ten out of ten.",
+          ],
+        };
+        const yuiTaste = {
+          "Melon-pan": ["Crunchy top, fluffy middle. That's the dream.", "Sugar for courage. Very scientific."],
+          "Udon": ["Comfort food. I forgive winter a little.", "This is a hug in a bowl."],
+          "Curry": ["Spicy. Brave. I am also spicy and brave.", "My mouth is on fire and I've never been happier."],
+          "Gyoza": ["Fuel acquired. Heart: optimistic.", "Ten out of ten. Would date this lunch."],
+          "Ramen": ["Okay, that hit the soul.", "Exactly the flavor my day needed."],
+        };
+
+        queueScene([
+          { speaker: "Narrator", text: pickOne(lunchMoments[choice] || lunchMoments["Ramen"]) },
+          { speaker: "Yui", text: pickOne(yuiTaste[choice] || yuiTaste["Ramen"]) },
           { speaker: "Narrator", text: pickOne([
-            "You find a sunny spot near the window. Steam fogs the glass in friendly shapes.",
-            "You sit by the heater; lunch tastes better when fingertips thaw.",
-            "Someone laughs at another table; you smile into your tray without meaning to.",
-            "Warm broth turns your hands into small suns.",
-            "The first bite is comfort disguised as steam.",
-            "A friendly clatter of trays becomes percussion for your mood.",
-            "You discover the perfect seat: sunlight, zero draft, maximum flavor.",
-            "Chopsticks tap once—tiny drumroll—for a good meal.",
-          ])},
-          { speaker: "Yui", text: pickOne([
-            "Okay, this was the right call.",
-            "Simple joys, loud flavor.",
-            "Fuel acquired. Heart: optimistic.",
-            "Oh, that hit the soul. Again.",
-            "I could write poetry about this. I won’t. Maybe.",
-            "Delicious. I forgive winter a little.",
-            "Ten out of ten—would date this lunch.",
-            "My taste buds are applauding politely and I respect that.",
-            "Comfort level: unlocked. Next level: seconds?",
-            "This is exactly the flavor my day needed.",
-          ])},
-        ];
-        queueScene(lines, () => {
-          // After lunch, continue the day (no more trivia here)
-          queueScene([
-            { speaker: "Narrator", text: pickOne([
-              "Afternoon drifts in like a warm breeze from the heater.",
-              "You crumple your lunch wrap and stretch. Time keeps going.",
-              "The bell hints at classes, but your mind is elsewhere.",
-              "You tidy your tray and feel a small, satisfied glow.",
-            ])}
-          ], () => {
-            // Move along to after-school choice
-            queueScene([
-              { speaker: "Narrator", text: pickOne([
-                "School ends with a stretch and a yawn. Where do you wander?",
-                "The final bell drifts like snow. Where next?",
-                "Backpacks zip. The hallway hums. Where do your steps lead?",
-                "Freedom jingles like keys. Library, gym, or rooftop?",
-                "Chairs scrape and plans unfold. Where does yours begin?",
-                "The clock blinks freedom o’clock. Choose your adventure.",
-                "Winter air waits past the doors like a fresh page.",
-                "Notes tuck into bags; hopes peek out the zippers.",
-                "The corridor breathes out the day. What will you breathe in?",
-                "Shoes squeak a little song toward whatever comes next.",
-                "The loudspeaker sighs off. Your thoughts get louder—in a good way.",
-                "You catch a window of sunset and a window of time. Which do you chase?",
-                "Your phone buzzes. You ignore it. Heart first, notifications later.",
-                "You tie your scarf like a promise and check which way the wind points.",
-                "Homework can wait one scene. Where does the plot want you?",
-                "A gust sneaks in when the doors open. It smells like choices.",
-                "Your reflection in the glass nods at you. Lead on.",
-                "The day closes its book. You open a new chapter.",
-                "Stairs or elevator? Slow or swift? Rooftop or quiet?",
-                "Someone laughs down the hall; it sounds like an invitation.",
-                "The vending machine hums approval as you pass. Dramatic.",
-                "You pocket a pen like a talisman and pick a path.",
-                "Your feet decide first; your heart catches up smiling.",
-                "Afternoon light paints arrows on the floor. Follow one.",
-                "You adjust your bag strap. Confidence: acceptable. Direction: pending.",
-                "Doors swing wide. So does your attention.",
-                "You press the exit bar; the day clicks into possibility.",
-                "The bell’s echo lingers, pointing at places you like.",
-                "You trace a route on an imaginary map. X marks…?",
-                "Your breath fogs the window as you choose your next scene.",
-              ]) }
-            ], () => afterSchoolChoice());
-          });
-        });
+            "Afternoon classes drift by like snow outside the window.",
+            "The afternoon passes in a haze of chalk dust and daydreams.",
+            "Sixth period happens, technically. Your brain was elsewhere.",
+            "The heater ticks. The clock ticks. Eventually, the bell rings.",
+          ]) },
+          { speaker: "Narrator", text: pickOne([
+            "The final bell drifts down like snow. Where next?",
+            "Backpacks zip. The hallway hums. Where do your feet take you?",
+            "Freedom jingles like keys. Library, gym, or rooftop?",
+            "The clock strikes freedom o'clock. Choose your adventure.",
+            "Winter air waits past the doors like a fresh page.",
+            "Homework can wait one scene. Where does the plot want you?",
+            "You tie your scarf like a promise and pick a direction.",
+            "Afternoon light paints arrows on the floor. Follow one.",
+            "Your feet decide first. Your heart catches up, smiling.",
+          ]) },
+        ], () => afterSchoolChoice());
       }
     });
   }
 
   function afterSchoolChoice() {
     showChoice({
-      title: "After school—where do you go?",
+      kicker: "After School",
+      title: "Where do you go?",
       options: [
-        { label: "Library", value: "library" },
-        { label: "Gym", value: "gym" },
-        { label: "Rooftop", value: "rooftop" },
+        { label: "The library, where it's quiet", value: "library" },
+        { label: "The gym, where it's loud", value: "gym" },
+        { label: "The rooftop, where it's windy", value: "rooftop" },
       ],
       onChoose: (res) => {
-        if (typeof res === "string") {
-          // label-only mode
-          res = res.toLowerCase();
-        } else if (res && res.value) {
-          res = res.value;
-        }
         if (res === "library") {
-          state.love.haruto += 1; // reduced to +1
+          state.love.haruto += 1;
           saveState();
           refreshHUD();
           sceneHaruto();
         } else if (res === "gym") {
-          state.love.ryu += 1; // reduced to +1
+          state.love.ryu += 1;
           saveState();
           refreshHUD();
           sceneRyu();
         } else {
-          state.love.kaoru += 1; // reduced to +1
+          state.love.kaoru += 1;
           saveState();
           refreshHUD();
           sceneKaoru();
@@ -597,140 +552,104 @@
     return unlocked;
   }
 
-  function sceneRyu() {
-    showBackgroundFor("gym");
-    showOnly("ryu");
-    const tier = nextTierToShow("ryu", state.love.ryu);
-    const s = (function() {
-      // force tier mapping by temporarily reusing the bank selector
-      const banks = ryuScenarios(0); // we will not use this; just to satisfy linter
-      // We already have ryuScenarios mapping love->tier; instead, we select by tier manually:
-      const map = {
-        get: function(t) { return ryuScenariosByTier(t); }
-      };
-      return ryuScenariosByTier(tier);
-    })();
-    queueScene(s, () => {
-      state.progress.ryu = Math.max(state.progress.ryu, tier);
-      saveState();
-      refreshHUD();
-      endOfDay();
+  // Shared runner for the three after-school hangouts
+  function boyScene(key, bg, tag, bankFn) {
+    const tier = nextTierToShow(key, state.love[key]);
+    sceneTransition({ bg, chars: [key], style: "cross", tag }, () => {
+      queueScene(bankFn(tier), () => {
+        state.progress[key] = Math.max(state.progress[key], tier);
+        saveState();
+        refreshHUD();
+        endOfDay();
+      });
     });
   }
-
-  function sceneHaruto() {
-    showBackgroundFor("library");
-    showOnly("haruto");
-    const tier = nextTierToShow("haruto", state.love.haruto);
-    const s = harutoScenariosByTier(tier);
-    queueScene(s, () => {
-      state.progress.haruto = Math.max(state.progress.haruto, tier);
-      saveState();
-      refreshHUD();
-      endOfDay();
-    });
-  }
-
-  function sceneKaoru() {
-    showBackgroundFor("rooftop");
-    showOnly("kaoru");
-    const tier = nextTierToShow("kaoru", state.love.kaoru);
-    const s = kaoruScenariosByTier(tier);
-    queueScene(s, () => {
-      state.progress.kaoru = Math.max(state.progress.kaoru, tier);
-      saveState();
-      refreshHUD();
-      endOfDay();
-    });
-  }
+  function sceneRyu() { boyScene("ryu", "gym", "Gym <span class=\"dim\">· after school</span>", ryuScenariosByTier); }
+  function sceneHaruto() { boyScene("haruto", "library", "Library <span class=\"dim\">· after school</span>", harutoScenariosByTier); }
+  function sceneKaoru() { boyScene("kaoru", "rooftop", "Rooftop <span class=\"dim\">· after school</span>", kaoruScenariosByTier); }
 
   function endOfDay() {
     // Daily reflection at home: bg_home, no characters, 4-7 lines
-    showBackgroundFor("home");
-    showOnly(); // hide characters
-
     const love = state.love || { ryu: 0, haruto: 0, kaoru: 0 };
 
-    // Generic opening/closing pools
     const opens = [
-      "Home. Quiet wraps around the room like a warm scarf.",
-      "Back home. The door clicks behind me; thoughts keep walking.",
-      "Shoes off. Day set down gently on the shelf by the keys.",
-      "The heater purrs; the window reflects a very thoughtful me.",
-      "I press my cheeks with cold hands until the blush calms down.",
-      "My room smells like paper and peppermint. Maybe hope, too.",
-      "Lamp on. Heart doing a little post-credits scene."
+      "Home. The quiet wraps around you like a warm scarf.",
+      "The front door clicks shut behind you. Your thoughts keep walking.",
+      "Shoes off. You set the day down gently on the shelf by the keys.",
+      "The heater purrs. The window reflects a very thoughtful you.",
+      "You press cold hands to your cheeks until the blush calms down. It doesn't.",
+      "Your room smells like paper and peppermint. Maybe a little like hope.",
+      "Kaito is yelling at a video game downstairs. Home sweet home.",
     ];
     const middlesGeneral = [
-      "Did I make space for kindness today?",
-      "Tiny braveries add up. I felt a few.",
-      "I’m learning that attention is a love language.",
-      "Note to self: listen first, then smile.",
-      "Tomorrow: show up, even if quietly.",
-      "Progress counts, even if it’s just a step and a grin.",
-      "Collecting good moments like bus tickets in a pocket."
+      "Did I make space for kindness today? I think so.",
+      "Tiny braveries add up. I felt a few today.",
+      "I'm learning that paying attention is a kind of love language.",
+      "Note to self: listen first. Then smile.",
+      "Tomorrow: show up. Even if it's quietly.",
+      "Progress counts, even if it's just one step and one grin.",
+      "Collecting good moments like train tickets in a coat pocket.",
     ];
     const closes = [
-      "Okay, Yui. Sleep. Tomorrow can have the next draft.",
-      "I’ll set my courage by the alarm. Wake up together.",
-      "Deep breath. I’m closer than yesterday.",
+      "Okay, Yui. Sleep. Tomorrow gets the next draft.",
+      "I'll set my courage next to my alarm. We'll wake up together.",
+      "Deep breath. I'm closer than I was yesterday.",
       "Pillow pact: rest now, sparkle later.",
-      "The city hums outside. My heart hums back.",
-      "Lights off. Hope on low power mode.",
-      "Goodnight, almost-Christmas."
+      "Lights off. Hope on low-power mode.",
+      "Goodnight, almost-Christmas.",
     ];
 
     // Per-boy reflection snippets at low/med/high interest
     function boySnippets(key, v) {
       const low = {
         ryu: [
-          "Ryu’s focus is a little contagious. Maybe I caught a tiny bit.",
-          "He keeps showing up to the gym. I keep noticing.",
-          "I like the way determination looks on him."
+          "Ryu's focus is a little contagious. I think I caught some.",
+          "He keeps showing up to that gym. I keep noticing.",
+          "Determination looks... weirdly good on him.",
         ],
         haruto: [
-          "Haruto’s quiet felt steady today.",
-          "He measures light like it matters. I think it does.",
-          "I like who I am when we talk slowly."
+          "Haruto's quiet felt steady today. Like a good chair.",
+          "He measures light like it matters. Maybe it does.",
+          "I like who I am when we talk slowly.",
         ],
         kaoru: [
-          "Kaoru’s edges have soft places. He tries, even when it’s messy.",
-          "He jokes with the wind and I laugh anyway.",
-          "There’s a melody in the silence after he speaks."
+          "Kaoru's sharp edges have soft spots. He tries, even when it's messy.",
+          "He's rude to the wind and I laughed anyway.",
+          "There's a melody in the silence after he talks.",
         ],
       };
       const mid = {
         ryu: [
-          "With Ryu, even the air has a pace I want to match.",
-          "His grin after a good run… dangerously effective.",
-          "He makes effort look like a love letter to tomorrow."
+          "Around Ryu, even the air has a pace I want to match.",
+          "His grin after a good run should honestly be illegal.",
+          "He makes effort look like a love letter to tomorrow.",
         ],
         haruto: [
-          "Haruto set a chair at the perfect angle and somehow it was for me.",
-          "His care with details makes my chest feel organized.",
-          "We spoke softly and it sounded like plans."
+          "Haruto set a chair at the perfect angle, and somehow it was for me.",
+          "The way he cares about details makes my chest feel... organized.",
+          "We talked softly and it sounded like plans.",
         ],
         kaoru: [
-          "Kaoru pretends not to care, then remembers to care twice as hard.",
-          "He let me hold the rhythm for a second. It fit.",
-          "That look he does—defiant, then shy—keeps replaying."
+          "Kaoru pretends not to care, then cares twice as hard.",
+          "He let me keep the rhythm for a second. It fit.",
+          "That look he does, defiant and then shy, is on loop in my head.",
         ],
       };
       const high = {
         ryu: [
-          "I want to be at Ryu’s finish lines—and his starting ones.",
-          "When he runs, my thoughts sprint toward him and don’t get tired.",
-          "I’m not afraid of his future. I want to map it with him."
+          "I want to be at Ryu's finish lines. And his starting lines.",
+          "When he runs, my thoughts sprint after him and don't even get tired.",
+          "I'm not scared of his future. I want to help map it.",
         ],
         haruto: [
-          "I can see the house Haruto will build—light, tea, room for us.",
-          "He says ‘slow’ like a promise. I believe him.",
-          "If courage were a floor plan, he drew one for me today."
+          "I can almost see the house Haruto will build. Light, tea, room for two.",
+          "He says \"slowly\" like it's a promise. I believe him.",
+          "If courage had a floor plan, he drew one for me today.",
         ],
         kaoru: [
-          "Kaoru’s storm has weather reports now. I like reading them together.",
+          "Kaoru's storms come with weather reports now. I like reading them together.",
           "I think his songs already have my name in the margins.",
-          "He asked me to stay. My answer is becoming a habit."
+          "He asked me to stay. My answer is becoming a habit.",
         ],
       };
 
@@ -739,7 +658,6 @@
       return low[key];
     }
 
-    // Build reflective lines
     const lines = [];
     lines.push({ speaker: "Narrator", text: pickOne(opens) });
 
@@ -752,34 +670,35 @@
      .sort((a, b) => b.v - a.v || orderIndex(a.key) - orderIndex(b.key));
 
     if (entries.length === 0) {
-      lines.push({ speaker: "Yui", text: pickOne(middlesGeneral) });
-      lines.push({ speaker: "Yui", text: pickOne(middlesGeneral) });
+      const g = shuffle(middlesGeneral, state.rng);
+      lines.push({ speaker: "Yui", text: g[0] });
+      lines.push({ speaker: "Yui", text: g[1] });
     } else {
       for (const e of entries.slice(0, 3)) {
-        const pool = boySnippets(e.key, e.v);
-        lines.push({ speaker: "Yui", text: pickOne(pool) });
+        lines.push({ speaker: "Yui", text: pickOne(boySnippets(e.key, e.v)) });
       }
-      // Fill to keep variety (target 4-7 total lines)
       const need = Math.max(0, 4 - lines.length);
+      const g = shuffle(middlesGeneral, state.rng);
       for (let i = 0; i < need; i++) {
-        lines.push({ speaker: "Yui", text: pickOne(middlesGeneral) });
+        lines.push({ speaker: "Yui", text: g[i] });
       }
     }
 
-    // Close
     lines.push({ speaker: "Yui", text: pickOne(closes) });
 
-    // After reflection, decrement day and decide whether to start next day or end
-    queueScene(lines, () => {
-      state.day -= 1;
-      saveState();
-      refreshHUD();
-      syncDevPanel();
-      if (state.day <= 0) {
-        checkEnding(true);
-      } else {
-        startDay();
-      }
+    sceneTransition({ bg: "home", style: "cross", tag: "Home <span class=\"dim\">· evening</span>" }, () => {
+      // After reflection, decrement day and decide whether to start next day or end
+      queueScene(lines, () => {
+        state.day -= 1;
+        saveState();
+        refreshHUD();
+        syncDevPanel();
+        if (state.day <= 0) {
+          checkEnding(true);
+        } else {
+          startDay();
+        }
+      });
     });
   }
 
@@ -801,49 +720,84 @@
 
     if (!showFinalScene) return winner;
 
-    // Helper to show credits, then replay
-    const showCreditsThenReplay = () => {
-      showBackgroundFor("home"); // cozy backdrop for credits
-      showOnly(); // hide characters
-      // Present credits, then prompt with a single Return to Title action
-      queueScene([
-        { speaker: "System", text: "CREDITS" },
-        { speaker: "Director", text: "Curtis" },
-        { speaker: "Programmer", text: "Cosine" },
-        { speaker: "Musician", text: "Suno" },
-        { speaker: "Artist", text: "Midjourney" },
-        { speaker: "Special Thanks", text: "You — for playing!" },
-        { speaker: "System", text: "Return to Title?" }
-      ], () => {
-        showChoice({
-          title: "Return to Title",
-          options: [
-            { label: "Return to Title", value: "title" }
-          ],
-          onChoose: () => {
-            // Hard reset to ensure a fully fresh start
-            try {
-              localStorage.removeItem("xmas14_state");
-            } catch (e) {}
-            window.location.reload();
-          }
-        });
-      });
+    // ---- Ending presentation: Christmas Eve card -> scene -> "The End" -> credits roll ----
+    let endingScene = null;
+    if (el.dayCounter) el.dayCounter.textContent = "Christmas Eve";
+    const queueEnding = (lines, cb) => {
+      // "THE END" is shown as a title card now, not a dialogue line
+      const story = lines.filter(l => !(l.speaker === "System" && /^THE END/.test(l.text)));
+      sceneTransition(endingScene, () => queueScene(story, cb));
     };
 
-    // Helper to show replay button at the end
+    const pairName = winner ? `Yui & ${titleCase(winner)}` : "Yui & Kaito";
     const addReplay = () => {
-      // After THE END, roll credits first
-      showCreditsThenReplay();
+      state.transitioning = true;
+      el.dialogueBox.classList.add("away");
+      showVeil({
+        kicker: state.hard && winner ? "Secret Ending" : "",
+        title: "The End",
+        sub: `Merry Christmas from ${pairName}, and thank you so much for playing!`,
+      }, true);
+      setTimeout(rollCredits, 4200);
     };
+
+    const rollCredits = () => {
+      byId("sceneCard")?.classList.remove("show");
+      const roll = byId("creditsRoll");
+      if (!roll) return returnToTitlePrompt();
+      const credits = [
+        ["Director", "Curtis"],
+        ["Programming", "Cosine"],
+        ["Music", "Suno"],
+        ["Art", "Midjourney"],
+        ["Starring", "Yui · Ryu · Haruto · Kaoru"],
+        ["Also Starring", "Kaito, as Little Brother"],
+        ["Cameo", "Mei & Tomo's matching mittens"],
+        ["Special Thanks", "You, for playing"],
+      ];
+      roll.innerHTML = `<div class="big">14 Days Until Christmas</div>` +
+        credits.map(([role, who]) => `<div class="role">${role}</div><div class="who">${who}</div>`).join("");
+      roll.classList.remove("rolling");
+      roll.style.setProperty("--roll", "17s");
+      roll.addEventListener("animationend", returnToTitlePrompt, { once: true });
+      // let "The End" fade fully before the roll starts
+      setTimeout(() => roll.classList.add("rolling"), 700);
+    };
+
+    const returnToTitlePrompt = () => {
+      const roll = byId("creditsRoll");
+      roll && roll.classList.remove("rolling");
+      setCard({ kicker: "", title: "Merry Christmas!", sub: "Fourteen days, one heart, zero regrets." });
+      const cardNode = byId("sceneCard");
+      const btn = document.createElement("button");
+      btn.className = "card-btn";
+      btn.textContent = "Return to Title";
+      btn.addEventListener("click", () => {
+        // Hard reset to ensure a fully fresh start
+        try {
+          localStorage.removeItem("xmas14_state");
+        } catch (e) {}
+        window.location.reload();
+      });
+      cardNode.querySelector(".card-sub").appendChild(document.createElement("br"));
+      cardNode.querySelector(".card-sub").appendChild(btn);
+      byId("veil").classList.add("interactive");
+      cardNode.classList.add("show");
+      btn.focus();
+    };
+
+    const eveCard = (sub) => ({
+      bg: "christmas",
+      chars: winner ? [winner] : [],
+      style: "card",
+      warm: true,
+      hold: 1900,
+      card: { kicker: "December 24", title: "Christmas Eve", sub },
+    });
 
     // If hard mode and eligible -> show long-form secret ending
     if (winner && state.hard) {
-      showBackgroundFor("christmas");
-      audioStop("bg");
-      audioPlayLoop("christmas");
-      applyCharacterArtVariant("christmas");
-      showOnly(winner);
+      endingScene = eveCard("The plaza lights are on. Your hands are cold. The gift is in your bag.");
       const name = titleCase(winner);
 
       if (winner === "ryu") {
@@ -884,7 +838,7 @@
           { speaker: "Ryu", text: "Carbs for courage." },
           { speaker: "Yui", text: "Exactly." },
           { speaker: "Ryu", text: "I keep thinking about my brothers at the finish line. I want them to see me choosing something hard and true." },
-          { speaker: "Yui", text: "Then choose it. We’ll figure out the money, the timing, the dinners. We’ll call your dad on the late nights. We’ll teach the twins to boil noodles without burning the pot." },
+          { speaker: "Yui", text: "Then choose it. We’ll figure out the money, the timing, the dinners. We’ll call your dad on the late nights. We’ll teach your brothers to boil noodles without burning the pot." },
           { speaker: "Ryu", text: "They will absolutely burn a pot." },
           { speaker: "Yui", text: "Then we’ll buy another. Pots are replaceable. Your dream isn’t." },
           { speaker: "Ryu", text: "You make the air warmer when you talk like that." },
@@ -900,7 +854,7 @@
           { speaker: "Narrator", text: "The tree lights blink like a quiet countdown to a kinder year." },
           { speaker: "System", text: "THE END, Merry Christmas and thank you so much for playing!" },
         ];
-        queueScene(lines, addReplay);
+        queueEnding(lines, addReplay);
         return;
       }
 
@@ -949,7 +903,7 @@
           { speaker: "Narrator", text: "Snow arranges itself into small approvals around your shoes." },
           { speaker: "System", text: "THE END, Merry Christmas and thank you so much for playing!" },
         ];
-        queueScene(lines, addReplay);
+        queueEnding(lines, addReplay);
         return;
       }
 
@@ -1000,19 +954,13 @@
         { speaker: "Narrator", text: "He offers his hand. You take it. The chord resolves into something you want to hear again and again." },
         { speaker: "System", text: "THE END, Merry Christmas and thank you so much for playing!" },
       ];
-      queueScene(lines, addReplay);
+      queueEnding(lines, addReplay);
       return;
     }
 
     if (winner) {
       // Date scene - expanded per boy with conditional variants (normal endings)
-      showBackgroundFor("christmas");
-      // swap bg music for christmas loop during endings
-      audioStop("bg");
-      audioPlayLoop("christmas");
-      // ensure christmas variants are applied then show only the winner
-      applyCharacterArtVariant("christmas");
-      showOnly(winner);
+      endingScene = eveCard("The plaza lights are on. Your hands are cold. The gift is in your bag.");
       const name = titleCase(winner);
 
       // Helper: pick most-chosen lunch
@@ -1031,13 +979,13 @@
       if (winner === "haruto") {
         // Variant line based on quizzes and lunches
         const quizLine = quizRate >= 0.7
-          ? { speaker: "Yui", text: "Also, my quiz stats were decent this month. I can present your case like a pro." }
+          ? { speaker: "Yui", text: "Also, my quiz record these past two weeks? Decent. I can present your case like a pro." }
           : { speaker: "Yui", text: "I may not ace every quiz, but I’m great at honest conversations. I’ll help you with your parents." };
         const lunchLine = favLunch === "Udon"
           ? { speaker: name, text: "We’ll brief over udon tomorrow? It helps me think straight." }
           : { speaker: name, text: "Tomorrow—tea and a plan. I’ll bring snacks." };
 
-        queueScene([
+        queueEnding([
           { speaker: "Narrator", text: "Christmas Eve. The city tree glows like patient constellations woven through branches." },
           { speaker: name, text: "You came." },
           { speaker: "Yui", text: "Wouldn’t miss it." },
@@ -1075,7 +1023,7 @@
           ? { speaker: "Yui", text: "And I’ll make a spreadsheet. Don’t laugh—it’ll help." }
           : { speaker: "Yui", text: "We can just list ideas on sticky notes and pick the ones that feel right." };
 
-        queueScene([
+        queueEnding([
           { speaker: "Narrator", text: "Christmas Eve. The plaza hums like a stadium between songs." },
           { speaker: name, text: "You made it. Coach would say that’s good timing." },
           { speaker: "Yui", text: "Coach is right for once." },
@@ -1111,7 +1059,7 @@
           ? { speaker: "Yui", text: "I can tutor. My quiz record isn’t bad." }
           : { speaker: "Yui", text: "I’ll keep you on task. I’m stubborn in useful ways." };
 
-        queueScene([
+        queueEnding([
           { speaker: "Narrator", text: "Christmas Eve settles like velvet. The city looks up at its own reflection in your eyes." },
           { speaker: name, text: "You’re here. Good. I was… not sure I deserved it." },
           { speaker: "Yui", text: "You do. Even when you skip class." },
@@ -1137,11 +1085,16 @@
     }
 
     // No winner -> Alone ending with Kaito
-    showBackgroundFor("home");
-    audioStop("bg");
-    audioPlayLoop("christmas");
-    showOnly("kaito");
-    queueScene([
+    endingScene = {
+      bg: "home",
+      chars: ["kaito"],
+      style: "card",
+      warm: true,
+      hold: 1900,
+      music: "christmas",
+      card: { kicker: "December 24", title: "Christmas Eve", sub: "No date. Just a little brother, a lot of blankets, and the good mugs." },
+    };
+    queueEnding([
       { speaker: "Narrator", text: "Christmas Eve arrives anyway, gentle and bright." },
       { speaker: "Yui", text: "Kaito. Couch. Blankets. I claim the big pillow." },
       { speaker: "Kaito", text: "Only if I get extra marshmallows." },
@@ -1154,7 +1107,7 @@
       { speaker: "Kaito", text: "I’m your brother. It’s in the contract." },
       { speaker: "Narrator", text: "The credits roll. Outside, snow keeps its promises; inside, you keep yours." },
       { speaker: "Yui", text: "Spending time with you… isn’t so bad." },
-      { speaker: "Kaito", text: "I’m amazing, actually." },
+      { speaker: "Kaito", text: "I’m ~amazing,~ actually." },
       { speaker: "Yui", text: "Don’t push it." },
       { speaker: "Narrator", text: "You laugh together, and it sounds like home." },
       { speaker: "System", text: "THE END" },
@@ -1169,12 +1122,10 @@
       intro();
       return;
     }
-    // If we have a saved state that is mid-game (day < 14), skip title automatically
-    if (state.day < 14) {
-      node.classList.add("hidden");
-      audioPlayLoop("bg"); // ensure main bg plays when resuming mid-game
-      intro();
-      return;
+    // Saved game in progress: label the Continue button with where you left off
+    const btnC = document.getElementById("btnContinue");
+    if (btnC && state.day < 14) {
+      btnC.textContent = `Continue (${state.day} ${state.day === 1 ? "day" : "days"} left)`;
     }
     // Ensure background shows title art behind overlay as well
     // Apply title background directly without wipe to avoid double transition on first load
@@ -1282,11 +1233,22 @@
   }
   function hideTitleAndStart() {
     const node = document.getElementById("titleScreen");
-    if (node) node.classList.add("hidden");
     // swap from title music to bg loop
     audioStop("title");
     audioPlayLoop("bg");
-    intro();
+    const begin = () => {
+      // A save in progress resumes at the start of that day; a fresh game gets the prologue
+      if (state.day < 14) startDay();
+      else intro();
+    };
+    if (node) {
+      node.classList.add("fade-out");
+      setTimeout(() => {
+        node.classList.add("hidden");
+        node.classList.remove("fade-out");
+      }, 320);
+    }
+    begin();
   }
 
   // Start a completely fresh game from the title screen
@@ -1327,40 +1289,39 @@
   // Classroom daily variety
   function pickClassroomLines(dayNum) {
     const openers = [
-      "Homeroom chatter curls around you like steam from tea.",
-      "Morning light puddles across desks; whispers skate on it.",
-      "You slide into your seat; winter clings to your sleeves.",
+      "Homeroom chatter curls around you like steam off a cup of tea.",
+      "Morning light puddles across the desks. Whispers skate across it.",
+      "You slide into your seat. Winter is still clinging to your sleeves.",
       "Someone's scarf smells like oranges and laundry soap.",
-      "You breathe in pencils and possibility.",
-      "Your phone buzzes; you ignore it like a pro.",
+      "You breathe in pencil shavings and possibility.",
       "Your planner looks braver than you feel.",
-      "You trace a heart in the condensation on your bottle, then wipe it away.",
-      "A heater rattles bravely; the room forgives it.",
-      "You doodle snowflakes in the margin and pretend it’s research.",
+      "You draw a heart in the condensation on your water bottle, then wipe it away. Fast.",
+      "The heater rattles bravely. The room forgives it.",
+      "You doodle snowflakes in the margin and call it research.",
     ];
     const middles = [
       { speaker: "Yui", text: pickOne([
-        "Focus. You can do this.",
-        "Okay, brain—be gentle.",
-        "I’ll make today count.",
-        "Smile first, worry later.",
+        "Focus, Yui. You can do this.",
+        "Okay, brain. Be gentle with me today.",
+        "I'm going to make today count.",
+        "Smile first. Panic later.",
         "New plan: try, fail, learn, tea.",
         "If I look confident, it's because I'm practicing.",
       ])},
       { speaker: "Classmate", text: pickOne([
-        "Did you study? I… did not.",
-        "Is it Friday yet?",
-        "Trade snacks for answers?",
-        "It’s so cold I can hear my thoughts cracking.",
+        "Did you study? I... did not.",
+        "Is it Friday yet? Please say it's Friday.",
+        "Trade you snacks for answers?",
+        "It's so cold I can hear my thoughts cracking.",
         "The vending machine ate my coin and called it breakfast.",
-        "The heater and I are in a committed relationship.",
+        "Me and the heater are in a committed relationship now.",
       ])},
     ];
     const quizLines = [
-      "Pop quiz time! Let’s wake those brains.",
-      "Quick question to sharpen your morning.",
-      "A tiny quiz, before the day runs away.",
-      "Let’s measure the room’s neurons with a simple puzzle.",
+      "Pop quiz! Let's wake those brains up.",
+      "One quick question to sharpen your morning.",
+      "A tiny quiz, before the day runs away from us.",
+      "Let's measure this room's brain cells with a simple question.",
       "One question. Low stakes. High dignity.",
       "Consider this a warm-up lap for the mind.",
     ];
@@ -1372,13 +1333,16 @@
   }
 
   function advanceScene() {
-    if (state.awaitingChoice) return;
+    if (state.awaitingChoice || state.transitioning) return;
 
     // If typing is active, complete current line first
     if (typing.active) {
       completeTyping();
       return;
     }
+
+    state.linesSeen = (state.linesSeen || 0) + 1;
+    if (state.linesSeen > 3) byId("advanceHint")?.classList.add("gone");
 
     const next = state.sceneQueue.shift();
     if (!next) {
@@ -1390,62 +1354,177 @@
       }
       return;
     }
-    // show characters if specified
     if (next.show) {
       showOnly(...next.show);
     }
     setDialogue(next.speaker, next.text);
   }
 
-  // Typing effect (robust)
+  // ---------- Dynamic text rendering ----------
+  // Each speaker has a colour and a typing rhythm. Narration is italic with no nameplate.
+  const VOICES = {
+    Yui:      { color: "#d14b80", speed: 24 },
+    Ryu:      { color: "#d9621f", speed: 19 },
+    Haruto:   { color: "#1f7a78", speed: 32 },
+    Kaoru:    { color: "#5244c4", speed: 28 },
+    Kaito:    { color: "#2f6fc0", speed: 20 },
+    Mei:      { color: "#b9418f", speed: 17 },
+    Teacher:  { color: "#7a5636", speed: 24 },
+    Narrator: { color: "#4a5068", speed: 20, narration: true },
+    System:   { color: "#0b1220", speed: 18, system: true },
+  };
+  const DEFAULT_VOICE = { color: "#3a4560", speed: 22 };
+
   const typing = {
     active: false,
-    full: "",
-    shown: "",
+    glyphs: [],
     idx: 0,
     speed: 22,
     timer: null,
   };
 
+  // Lightweight inline markup:
+  //   *word*  emphasis   ~word~  wavy   ^word^  shaky   |  dramatic beat (pause, not shown)
+  function renderMarkup(text) {
+    const frag = document.createDocumentFragment();
+    const glyphs = [];
+    const mode = { em: false, wavy: false, shake: false };
+    let wrapper = null;
+    let word = null;
+    let fxIndex = 0;
+
+    const openWrapper = () => {
+      const isEm = mode.em;
+      const node = document.createElement(isEm ? "em" : "span");
+      if (mode.wavy) node.classList.add("wavy");
+      if (mode.shake) node.classList.add("shake");
+      frag.appendChild(node);
+      wrapper = node;
+      word = null;
+      fxIndex = 0;
+    };
+    openWrapper();
+
+    const chars = Array.from(text);
+    for (let i = 0; i < chars.length; i++) {
+      const c = chars[i];
+      if (c === "*" || c === "~" || c === "^") {
+        if (c === "*") mode.em = !mode.em;
+        if (c === "~") mode.wavy = !mode.wavy;
+        if (c === "^") mode.shake = !mode.shake;
+        openWrapper();
+        continue;
+      }
+      if (c === "|") {
+        if (glyphs.length) glyphs[glyphs.length - 1].pause += 320;
+        continue;
+      }
+      if (c === " " || c === "\n") {
+        wrapper.appendChild(document.createTextNode(c === "\n" ? " " : " "));
+        word = null;
+        continue;
+      }
+      if (!word) {
+        word = document.createElement("span");
+        word.className = "w";
+        wrapper.appendChild(word);
+      }
+      const span = document.createElement("span");
+      span.className = "ch";
+      span.textContent = c;
+      span.style.setProperty("--i", String(fxIndex++));
+      word.appendChild(span);
+
+      // Punctuation rhythm: pause after sentence ends, a little after commas/dashes
+      const nxt = chars[i + 1];
+      const atBoundary = nxt === undefined || nxt === " " || nxt === "\"" || nxt === "*" || nxt === "~" || nxt === "^" || nxt === "|" || nxt === "'";
+      let pause = 0;
+      if (".!?…".includes(c) && atBoundary) pause = 230;
+      else if (",;:".includes(c) && atBoundary) pause = 110;
+      else if (c === "—") pause = 140;
+      glyphs.push({ span, pause });
+    }
+    return { frag, glyphs };
+  }
+
   function setDialogue(speaker, text) {
-    el.speaker.textContent = speaker;
-    startTyping(text);
+    const voice = VOICES[speaker] || DEFAULT_VOICE;
+    const box = el.dialogueBox;
+    box.style.setProperty("--accent", voice.color);
+    box.classList.toggle("narration", !!voice.narration);
+    box.classList.toggle("system", !!voice.system);
+
+    if (el.speaker.textContent !== speaker) {
+      el.speaker.textContent = speaker;
+      el.speaker.classList.remove("pop");
+      void el.speaker.offsetWidth;
+      el.speaker.classList.add("pop");
+    }
+    spotlightSpeaker(speaker, voice);
+    startTyping(text, voice.speed);
   }
 
-  function startTyping(text) {
+  // The on-screen character who is talking gets a little bob; listeners dim slightly.
+  function spotlightSpeaker(speaker, voice) {
+    const key = String(speaker || "").toLowerCase();
+    const talkerVisible = el.chars[key] && el.chars[key].classList.contains("visible");
+    for (const k of Object.keys(el.chars)) {
+      const node = el.chars[k];
+      if (!node || !node.classList.contains("visible")) {
+        node && node.classList.remove("listening", "speaking");
+        continue;
+      }
+      if (k === key) {
+        node.classList.remove("listening", "speaking");
+        void node.offsetWidth;
+        node.classList.add("speaking");
+      } else {
+        node.classList.remove("speaking");
+        const listen = !voice.narration && !voice.system && !talkerVisible;
+        node.classList.toggle("listening", listen);
+      }
+    }
+  }
+
+  function startTyping(text, speed) {
     stopTyping();
-    typing.active = true;
-    typing.full = String(text ?? "");
-    typing.shown = "";
+    const { frag, glyphs } = renderMarkup(String(text ?? ""));
+    el.text.innerHTML = "";
+    el.text.appendChild(frag);
+    el.dialogueBox.classList.remove("done");
+    typing.glyphs = glyphs;
     typing.idx = 0;
-    el.text.textContent = "";
-    scheduleNextTick();
+    typing.speed = speed || 22;
+    typing.active = true;
+    scheduleNextTick(60);
   }
 
-  function scheduleNextTick() {
-    typing.timer = window.setTimeout(typeTick, typing.speed);
+  function scheduleNextTick(delay) {
+    typing.timer = window.setTimeout(typeTick, delay);
   }
 
   function typeTick() {
     if (!typing.active) return;
-    if (typing.idx >= typing.full.length) {
-      // done
+    if (typing.idx >= typing.glyphs.length) {
       completeTyping();
       return;
     }
-    typing.shown += typing.full.charAt(typing.idx++);
-    el.text.textContent = typing.shown;
-    scheduleNextTick();
+    const g = typing.glyphs[typing.idx++];
+    g.span.classList.add("in");
+    scheduleNextTick(typing.speed + g.pause);
   }
 
   function completeTyping() {
-    if (!typing.active) return;
     if (typing.timer) {
       clearTimeout(typing.timer);
       typing.timer = null;
     }
+    for (let i = typing.idx; i < typing.glyphs.length; i++) {
+      typing.glyphs[i].span.classList.add("in");
+    }
+    typing.idx = typing.glyphs.length;
     typing.active = false;
-    el.text.textContent = typing.full;
+    el.dialogueBox.classList.add("done");
   }
 
   function stopTyping() {
@@ -1454,21 +1533,20 @@
       typing.timer = null;
     }
     typing.active = false;
-    typing.full = "";
-    typing.shown = "";
+    typing.glyphs = [];
     typing.idx = 0;
   }
 
   // Swap character art variants depending on context (regular vs. christmas endings)
   function applyCharacterArtVariant(kind) {
-    // default (daily scenes) use *_a; Yui specifically uses yui_b for intro portrait
+    // default (daily scenes) use *_a; Yui uses yui_b
     const base = {
       yui: "images/char/yui_b.png",
       ryu: "images/char/ryu_a.png",
       haruto: "images/char/haruto_a.png",
       kaoru: "images/char/kaoru_a.png",
     };
-    // for christmas endings, use *_b for winners; default to *_a otherwise
+    // christmas endings use the dressed-up *_b variants
     const xmas = {
       yui: "images/char/yui_b.png",
       ryu: "images/char/ryu_b.png",
@@ -1480,140 +1558,203 @@
       const node = el.chars[key];
       if (!node) continue;
       node.style.backgroundImage = `url("${use[key]}")`;
-      node.style.backgroundSize = "cover";
-      node.style.backgroundPosition = "center";
     }
   }
 
-  function alignPortraitBottom(node) {
+  // Portraits stand just behind the top edge of the dialogue box
+  function alignPortraits() {
     try {
-      const dlg = document.getElementById("dialogueBox");
-      const scene = document.getElementById("scene");
-      if (!(dlg && scene && node)) return;
-      const dlgRect = dlg.getBoundingClientRect();
-      const sceneRect = scene.getBoundingClientRect();
-      const gap = Math.max(0, (sceneRect.bottom - dlgRect.top));
-      node.style.bottom = `${gap}px`;
+      const dlg = el.dialogueBox;
+      const scene = byId("scene");
+      const chars = byId("characters");
+      if (!(dlg && scene && chars)) return;
+      const gap = Math.max(0, scene.getBoundingClientRect().bottom - dlg.getBoundingClientRect().top);
+      if (gap > 0) chars.style.setProperty("--dlg-top", `${Math.round(gap)}px`);
     } catch (e) {}
   }
 
   function showOnly(...who) {
     const names = new Set(who || []);
+    alignPortraits();
     for (const key of ["yui", "ryu", "haruto", "kaoru", "kaito"]) {
       const node = el.chars[key];
       if (!node) continue;
       if (names.has(key)) {
         node.classList.add("visible");
-        // Align visible portrait with dialogue box top
-        alignPortraitBottom(node);
       } else {
-        node.classList.remove("visible");
+        node.classList.remove("visible", "speaking", "listening");
       }
     }
   }
 
+  // ---------- Backgrounds, music & scene transitions ----------
+  const SCENE_BG = {
+    classroom: "images/bg/bg_classroom.png",
+    library:   "images/bg/bg_library.png",
+    gym:       "images/bg/bg_gym.png",
+    rooftop:   "images/bg/bg_rooftop.png",
+    christmas: "images/bg/bg_christmas.png",
+    title:     "images/bg/bg_title.png",
+    home:      "images/bg/bg_home.png",
+  };
+  const preloaded = {};
+  function preloadBg(kind) {
+    const src = SCENE_BG[kind];
+    if (!src) return Promise.resolve();
+    if (!preloaded[src]) {
+      preloaded[src] = new Promise((resolve) => {
+        const img = new Image();
+        img.onload = img.onerror = () => resolve();
+        img.src = src;
+      });
+    }
+    return preloaded[src];
+  }
+
+  function musicFor(kind) {
+    if (titleVisible()) return;
+    const track = { christmas: "christmas", library: "haruto", rooftop: "kaoru", gym: "ryu" }[kind]
+      || (kind === "title" ? null : "bg");
+    if (track) crossfadeTo(track, { duration: 900 });
+  }
+
+  function paintBackground(node, kind) {
+    const src = SCENE_BG[kind];
+    node.style.backgroundImage = src ? `url("${src}")` : "";
+    node.style.backgroundColor = "#0b1220";
+    node.dataset.kind = kind;
+  }
+
+  // Cross-dissolve the background to a new scene
+  function crossfadeBackground(kind, done) {
+    const next = byId("bgNext");
+    if (!next) {
+      paintBackground(el.background, kind);
+      done && done();
+      return;
+    }
+    paintBackground(next, kind);
+    next.classList.add("show");
+    setTimeout(() => {
+      paintBackground(el.background, kind);
+      next.style.transition = "none";
+      next.classList.remove("show");
+      void next.offsetWidth;
+      next.style.transition = "";
+      done && done();
+    }, 780);
+  }
+
+  // Kept for call sites that just want "go here" (title reset etc.)
   function showBackgroundFor(kind) {
-    // Swap music based on background if not in title/ending transitions
-    if (kind === "christmas") {
-      // Crossfade to christmas loop only
-      if (!titleVisible()) crossfadeTo("christmas", { duration: 900 });
-    } else if (kind === "library") {
-      // Haruto theme in library
-      if (!titleVisible()) crossfadeTo("haruto", { duration: 800 });
-    } else if (kind === "rooftop") {
-      // Kaoru theme on rooftop
-      if (!titleVisible()) crossfadeTo("kaoru", { duration: 800 });
-    } else if (kind === "gym") {
-      // Ryu theme in gym
-      if (!titleVisible()) crossfadeTo("ryu", { duration: 800 });
-    } else if (kind !== "title") {
-      // default in-game bg (e.g., classroom, home, etc.)
-      if (!titleVisible()) crossfadeTo("bg", { duration: 700 });
-    }
-
-    // Apply character art set based on scene kind
+    musicFor(kind);
     applyCharacterArtVariant(kind);
+    preloadBg(kind).then(() => crossfadeBackground(kind));
+  }
 
-    // Map kinds to image paths and gradient fallbacks
-    const map = {
-      classroom: { img: "images/bg/bg_classroom.png", grad: "linear-gradient(180deg, #c5d7ff 0%, #e8f0ff 40%, #ffffff 100%)" },
-      library:   { img: "images/bg/bg_library.png",   grad: "linear-gradient(180deg, #e5ffe8 0%, #f0fff4 50%, #ffffff 100%)" },
-      gym:       { img: "images/bg/bg_gym.png",       grad: "linear-gradient(180deg, #ffe2e2 0%, #fff1f1 50%, #ffffff 100%)" },
-      rooftop:   { img: "images/bg/bg_rooftop.png",   grad: "linear-gradient(180deg, #e1fff9 0%, #f0fffb 50%, #ffffff 100%)" },
-      christmas: { img: "images/bg/bg_christmas.png",  grad: "linear-gradient(180deg, #001a33 0%, #073763 50%, #0a2740 100%)" },
-      title:     { img: "images/bg/bg_title.png",     grad: "linear-gradient(180deg, #001a33 0%, #073763 50%, #0a2740 100%)" },
-      home:      { img: "images/bg/bg_home.png",      grad: "linear-gradient(180deg, #f8ede3 0%, #fff7f1 50%, #ffffff 100%)" },
-      default:   { img: "",                           grad: "linear-gradient(180deg, #dfe9ff 0%, #eef3ff 50%, #ffffff 100%)" },
+  function setCard(card) {
+    const node = byId("sceneCard");
+    if (!node) return;
+    node.querySelector(".card-kicker").textContent = card.kicker || "";
+    node.querySelector(".card-title").innerHTML = card.title || "";
+    node.querySelector(".card-sub").textContent = card.sub || "";
+  }
+
+  function showVeil(card, warm) {
+    const veil = byId("veil");
+    const cardNode = byId("sceneCard");
+    veil.classList.toggle("warm", !!warm);
+    if (card) setCard(card);
+    cardNode.classList.remove("show");
+    veil.classList.add("show");
+    if (card) setTimeout(() => cardNode.classList.add("show"), 260);
+  }
+  function hideVeil() {
+    byId("sceneCard")?.classList.remove("show");
+    byId("veil")?.classList.remove("show", "interactive");
+  }
+
+  let locationTimer = null;
+  function showLocationTag(html) {
+    const tag = byId("locationTag");
+    if (!tag) return;
+    tag.innerHTML = html;
+    tag.classList.add("show");
+    clearTimeout(locationTimer);
+    locationTimer = setTimeout(() => tag.classList.remove("show"), 2200);
+  }
+
+  /**
+   * Move to a new scene.
+   *  style "cross": characters step out, background dissolves, new characters step in.
+   *  style "card":  fade to a snowy title card (new day, Christmas Eve...), then reveal.
+   */
+  let transitionToken = 0;
+  function sceneTransition(opts, done) {
+    const { bg, chars = [], style = "cross", card = null, tag = null, warm = false, hold = 1500, music = null } = opts;
+    const token = ++transitionToken;
+    state.transitioning = true;
+    stopTyping();
+    el.dialogueBox.classList.add("away");
+    el.choiceOverlay.classList.add("hidden");
+    showOnly();
+    if (music) { if (!titleVisible()) crossfadeTo(music, { duration: 900 }); }
+    else musicFor(bg);
+
+    const reveal = () => {
+      if (token !== transitionToken) return;
+      showOnly(...chars);
+      if (tag) showLocationTag(tag);
+      setTimeout(() => {
+        if (token !== transitionToken) return;
+        el.text.innerHTML = "";
+        el.dialogueBox.classList.remove("away");
+        state.transitioning = false;
+        done && done();
+      }, chars.length ? 520 : 260);
     };
-    const entry = map[kind] || map.default;
 
-    // Helper to apply styles atomically during wipe
-    const apply = () => {
-      // Use backgroundImage + backgroundColor to avoid flashes
-      if (entry.img) {
-        el.background.style.background = "";
-        el.background.style.backgroundColor = "";
-        el.background.style.backgroundImage = `url("${entry.img}")`;
-        el.background.style.backgroundSize = "cover";
-        el.background.style.backgroundPosition = "center center";
-        el.background.style.backgroundRepeat = "no-repeat";
-        el.background.style.backgroundColor = "#000";
-      } else {
-        el.background.style.backgroundImage = "";
-        el.background.style.backgroundSize = "";
-        el.background.style.backgroundPosition = "";
-        el.background.style.backgroundRepeat = "";
-        el.background.style.backgroundColor = "";
-        el.background.style.background = entry.grad;
-      }
-    };
+    const ready = preloadBg(bg);
 
-    // If we have an image, pre-load before wiping in, else just apply immediately with wipe
-    const doTransition = () => {
-      const wipe = document.getElementById("wipe");
-      if (wipe) {
-        // Do not hide characters here; keep current visibility so portraits persist across wipes
-        wipe.classList.remove("wipe-out");
-        wipe.classList.add("wipe-in");
-        setTimeout(() => {
-          apply();
-          // Title screen: also update hint text about Hard Mode when applicable
-          try {
-            if (kind === "title") {
-              const hint = document.querySelector(".title-hardmode-hint");
-              if (hint) {
-                hint.textContent = "Hard Mode: Dev console disabled. Date threshold increased. Secret ending dialogue unlocked. Toggle Hard Mode by double-clicking the title or pressing H. (Only on new game)";
-              }
-            }
-          } catch (e) {}
-          wipe.classList.remove("wipe-in");
-          wipe.classList.add("wipe-out");
-          setTimeout(() => wipe.classList.remove("wipe-out"), 450);
-        }, 320);
-      } else {
-        // No wipe element; apply immediately without altering character visibility
-        apply();
-      }
-    };
-
-    if (entry.img) {
-      const img = new Image();
-      img.onload = doTransition;
-      img.onerror = doTransition; // fall back gracefully; apply() sets gradient anyway
-      img.src = entry.img;
+    if (style === "card") {
+      showVeil(card, warm);
+      Promise.all([ready, wait(650)]).then(() => {
+        if (token !== transitionToken) return;
+        applyCharacterArtVariant(bg);
+        paintBackground(el.background, bg);
+        return wait(hold);
+      }).then(() => {
+        if (token !== transitionToken) return;
+        hideVeil();
+        setTimeout(reveal, 380);
+      });
     } else {
-      doTransition();
+      Promise.all([ready, wait(240)]).then(() => {
+        if (token !== transitionToken) return;
+        applyCharacterArtVariant(bg);
+        crossfadeBackground(bg, reveal);
+      });
     }
   }
 
-  function showChoice({ title, options, onChoose }) {
+  function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+  // ---------- Choices ----------
+  function showChoice({ title, kicker, options, onChoose, answer }) {
     state.awaitingChoice = true;
     el.choiceOverlay.classList.remove("hidden");
     el.choiceOverlay.innerHTML = "";
 
     const panel = document.createElement("div");
     panel.className = "choicePanel";
+    panel.setAttribute("role", "dialog");
 
+    if (kicker) {
+      const k = document.createElement("div");
+      k.className = "choiceKicker";
+      k.textContent = kicker;
+      panel.appendChild(k);
+    }
     const t = document.createElement("div");
     t.className = "choiceTitle";
     t.textContent = title;
@@ -1622,22 +1763,50 @@
     const cont = document.createElement("div");
     cont.className = "choiceOptions";
 
-    const opts = options.map(o => {
-      if (typeof o === "string") return { label: o, value: o };
-      return o;
-    });
+    const opts = options.map(o => (typeof o === "string" ? { label: o, value: o } : o));
+    const buttons = [];
+    let chosen = false;
 
-    for (const opt of opts) {
+    opts.forEach((opt, i) => {
       const btn = document.createElement("button");
       btn.className = "choiceBtn";
-      btn.textContent = opt.label ?? String(opt);
+      btn.style.setProperty("--i", String(i));
+      const key = document.createElement("span");
+      key.className = "key";
+      key.textContent = String(i + 1);
+      const label = document.createElement("span");
+      label.textContent = opt.label ?? String(opt.value);
+      btn.append(key, label);
       btn.addEventListener("click", () => {
-        el.choiceOverlay.classList.add("hidden");
-        state.awaitingChoice = false;
-        onChoose(opt.value ?? opt);
+        if (chosen) return;
+        chosen = true;
+        cont.classList.add("locked");
+        let delay = 280;
+        if (answer !== undefined) {
+          // Quiz: show right/wrong before moving on
+          const right = opt.value === answer;
+          btn.classList.add(right ? "right" : "wrong");
+          if (!right) {
+            const correctBtn = buttons[opts.findIndex(o => o.value === answer)];
+            correctBtn && correctBtn.classList.add("right");
+          }
+          delay = right ? 750 : 1150;
+        } else {
+          btn.classList.add("picked");
+        }
+        state.choiceKeys = null;
+        setTimeout(() => {
+          el.choiceOverlay.classList.add("hidden");
+          state.awaitingChoice = false;
+          onChoose(opt.value ?? opt);
+        }, delay);
       });
+      buttons.push(btn);
       cont.appendChild(btn);
-    }
+    });
+
+    // Number keys pick options
+    state.choiceKeys = (n) => { if (buttons[n - 1]) buttons[n - 1].click(); };
 
     panel.appendChild(cont);
     el.choiceOverlay.appendChild(panel);
@@ -1882,7 +2051,7 @@
         { speaker: "Ryu", text: "Roger that." },
       ],
       10: [
-        { speaker: "Ryu", text: "I like you. There, I said it. Doesn’t even make me slower." },
+        { speaker: "Ryu", text: "I like you. |There, I said it. Didn’t even slow me down." },
         { speaker: "Yui", text: "Good. I want you fast and honest." },
         { speaker: "Narrator", text: "His confidence sits closer now, like a shared jacket." },
         { speaker: "Ryu", text: "If scouts call, I still want riverside runs with you." },
@@ -1924,7 +2093,7 @@
         { speaker: "Narrator", text: "The echo in the gym feels like applause." },
       ],
       13: [
-        { speaker: "Ryu", text: "Confession time. I love you." },
+        { speaker: "Ryu", text: "Confession time. |I love you." },
         { speaker: "Yui", text: "I love you, too." },
         { speaker: "Narrator", text: "For a breath, even the squeaky floor holds still." },
         { speaker: "Ryu", text: "Run with me tomorrow. Not to get faster. Just to go together." },
@@ -2061,7 +2230,7 @@
         { speaker: "Haruto", text: "Good." },
       ],
       8: [
-        { speaker: "Haruto", text: "You make me lose track of time. That’s rare. And… alarming." },
+        { speaker: "Haruto", text: "You make me lose track of time. That’s rare. And… |*alarming.*" },
         { speaker: "Yui", text: "We can schedule it." },
         { speaker: "Haruto", text: "I’d like that." },
         { speaker: "Narrator", text: "A clock on the wall ticks, politely ignored." },
@@ -2131,7 +2300,7 @@
         { speaker: "Haruto", text: "Good." },
       ],
       13: [
-        { speaker: "Haruto", text: "I love you." },
+        { speaker: "Haruto", text: "I... |love you." },
         { speaker: "Yui", text: "I love you, too." },
         { speaker: "Narrator", text: "The library air turns tender, like pages about to be bookmarked." },
         { speaker: "Haruto", text: "Let’s build slowly. Deliberately." },
@@ -2294,9 +2463,9 @@
         { speaker: "Kaoru", text: "Forgiven." },
       ],
       10: [
-        { speaker: "Kaoru", text: "If I write you a song, don't show it to anyone. It's not for 'anyone.'"},
-        { speaker: "Yui", text: "I'll keep it between the stars and me." },
-        { speaker: "Kaoru", text: "Good girl." },
+        { speaker: "Kaoru", text: "If I write you a song, don’t show it to anyone. It’s not *for* anyone. It’s for you." },
+        { speaker: "Yui", text: "I’ll keep it between me and the stars." },
+        { speaker: "Kaoru", text: "Good. The sky gossips. The stars don’t." },
         { speaker: "Narrator", text: "The night leans in to listen." },
         { speaker: "Yui", text: "What will it sound like?" },
         { speaker: "Kaoru", text: "Footsteps on snow. The second before a smile." },
@@ -2308,7 +2477,7 @@
         { speaker: "Kaoru", text: "Do that." },
       ],
       11: [
-        { speaker: "Kaoru", text: "Fine. I like you. It’s inconvenient. Don’t make me say it again." },
+        { speaker: "Kaoru", text: "Fine. I like you. It’s *inconvenient.* Don’t make me say it again." },
         { speaker: "Yui", text: "I’ll record it and loop it forever." },
         { speaker: "Narrator", text: "He looks away. The sky does not." },
         { speaker: "Yui", text: "What happens now?" },
@@ -2336,7 +2505,7 @@
         { speaker: "Kaoru", text: "Good." },
       ],
       13: [
-        { speaker: "Kaoru", text: "Listen. I love you." },
+        { speaker: "Kaoru", text: "Listen. |I love you. |Don’t make it weird." },
         { speaker: "Yui", text: "I love you, too." },
         { speaker: "Narrator", text: "The city wind softens like it respects the confession." },
         { speaker: "Kaoru", text: "Help me pass. I’ll write you songs. We’ll eat curry on the roof when it’s all over." },
@@ -2385,7 +2554,18 @@
         e.preventDefault();
         return;
       }
+      // Number keys pick choice options
+      if (state.awaitingChoice && /^[1-9]$/.test(e.key) && typeof state.choiceKeys === "function") {
+        e.preventDefault();
+        state.choiceKeys(Number(e.key));
+        return;
+      }
       if (e.key === " " || e.key === "Enter") {
+        // let focused buttons (choices, end card) handle their own activation
+        const ae = document.activeElement;
+        if (ae && ae.tagName === "BUTTON" && ae.closest("#choiceOverlay, #veil")) return;
+        // HUD/dev buttons keep focus after a click; don't let Space re-trigger them
+        if (ae && ae.tagName === "BUTTON") ae.blur();
         if (!state.awaitingChoice) {
           e.preventDefault();
           advanceScene();
@@ -2422,6 +2602,8 @@
     //   }
     // });
 
+    window.addEventListener("resize", alignPortraits);
+
     el.devToggle.addEventListener("click", () => {
       if (state.hard && state.day === 14) {
         toast("Dev Console is disabled for Hard Mode!");
@@ -2455,6 +2637,7 @@
     });
 
     el.nextDay.addEventListener("click", () => {
+      state.awaitingChoice = false;
       // Dev Next Day should skip the reflection dialogue and just advance the calendar/state.
       // Equivalent to running the tail of endOfDay() after its queued scene completes:
       //   state.day -= 1; saveState(); refreshHUD(); syncDevPanel(); then either checkEnding or startDay.
@@ -2470,6 +2653,7 @@
     });
 
     el.forceEnd.addEventListener("click", () => {
+      state.awaitingChoice = false;
       checkEnding(true);
     });
 
@@ -2489,6 +2673,11 @@
   }
 
   function resetGame() {
+    transitionToken++; // cancel any in-flight scene transition
+    state.transitioning = false;
+    hideVeil();
+    el.dialogueBox.classList.remove("away");
+    el.choiceOverlay.classList.add("hidden");
     state.day = 14;
     state.love.ryu = 0;
     state.love.haruto = 0;
@@ -2653,24 +2842,31 @@
     try {
       localStorage.setItem("xmas14_muted", audio.muted ? "1" : "0");
     } catch (e) {}
-    for (const k of ["title","bg","christmas"]) {
-      const a = audio[k];
-      a.muted = audio.muted;
-      if (audio.muted) {
-        a.pause();
+    const keys = ["title","bg","christmas","haruto","kaoru","ryu"];
+    for (const k of keys) {
+      audio[k].muted = audio.muted;
+      if (audio.muted) audio[k].pause();
+    }
+    if (!audio.muted) {
+      // resume the track that fits the current scene
+      let track = "bg";
+      if (titleVisible()) {
+        track = "title";
       } else {
-        // resume appropriate track based on UI state
-        if (titleVisible()) {
-          audioPlayLoop("title");
-        } else {
-          // If we're in a christmas background, prefer christmas
-          const bg = document.getElementById("background");
-          // naive check: background image path includes bg_christmas
-          const style = bg ? (bg.style.backgroundImage || "") : "";
-          if (style.includes("bg_christmas")) audioPlayLoop("christmas");
-          else audioPlayLoop("bg");
-        }
+        const kind = el.background.dataset.kind;
+        track = { christmas: "christmas", library: "haruto", rooftop: "kaoru", gym: "ryu" }[kind] || "bg";
+        if (state.day <= 0) track = "christmas";
       }
+      audio[track].volume = 0.7;
+      audioPlayLoop(track);
+    }
+    const btn = el.muteToggle;
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(audio.muted));
+      btn.title = audio.muted ? "Unmute (M)" : "Mute (M)";
+      btn.setAttribute("data-icon", audio.muted ? "muted" : "unmuted");
+      const span = btn.querySelector(".icon");
+      if (span) span.textContent = audio.muted ? "🔇" : "🔊";
     }
   }
 

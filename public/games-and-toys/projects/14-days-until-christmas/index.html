@@ -23,8 +23,11 @@
     </div>
 
     <div id="scene">
-      <div id="background"></div>
-      <div id="wipe" aria-hidden="true"></div>
+      <div id="bgWrap" aria-hidden="true">
+        <div id="background"></div>
+        <div id="bgNext"></div>
+      </div>
+      <div id="locationTag" aria-live="polite"></div>
 
       <div id="characters">
         <div class="char yui" data-name="Yui" aria-hidden="true"></div>
@@ -38,8 +41,20 @@
 
       <div id="dialogueBox" tabindex="0">
         <div id="speaker">Yui</div>
-        <div id="text">Loading…</div>
+        <div id="text" aria-live="polite">Loading…</div>
         <div id="advanceHint">Click or press Space/Enter to continue</div>
+        <div id="advanceCaret" aria-hidden="true"></div>
+      </div>
+
+      <div id="veil" aria-hidden="true">
+        <div class="snow snow-a"></div>
+        <div class="snow snow-b"></div>
+        <div id="sceneCard">
+          <div class="card-kicker"></div>
+          <div class="card-title"></div>
+          <div class="card-sub"></div>
+        </div>
+        <div id="creditsRoll"></div>
       </div>
     </div>
 
@@ -74,8 +89,8 @@
         <div><strong>Hard Mode</strong> is ON</div>
         <ul>
           <li>Developer console disabled</li>
-          <li>Christmas Date threshold increased</li>
-          <li>Secret ending dialogue unlocked</li>
+          <li>Hearts are harder to win</li>
+          <li>Secret extended endings unlocked</li>
         </ul>
         <div style="margin-top:8px; opacity:.9;">Toggle by double-clicking the title or pressing H. (Only on new game)</div>
       </div>
