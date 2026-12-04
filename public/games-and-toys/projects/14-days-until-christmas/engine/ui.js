@@ -196,9 +196,10 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
       const act = e.target.closest("button")?.dataset.act;
       if (act === undefined) return;
       if (act === "apply") {
-        devPanel.querySelectorAll("input[data-field]").forEach((input) => {
-          store.set(fields[input.dataset.field].var, parseInt(input.value || "0", 10));
-        });
+        // Read every field before setting any: each set refreshes the panel from the current values
+        const values = [...devPanel.querySelectorAll("input[data-field]")]
+          .map((input) => [fields[input.dataset.field].var, parseInt(input.value || "0", 10) || 0]);
+        for (const [path, value] of values) store.set(path, value);
         store.save();
       } else if (act === "reset") {
         resetGame();
