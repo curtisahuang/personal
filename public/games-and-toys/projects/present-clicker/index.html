@@ -9,10 +9,13 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+  <div class="dread-vignette" aria-hidden="true"></div>
+
   <header>
+    <div class="string-lights" id="string-lights" aria-hidden="true"></div>
     <div class="header-inner">
       <div class="header-title">
-        <h1>You are an overworked elf. Santa wants numbers, not excuses.</h1>
+        <h1>You are an overworked elf. <span class="boss-name">Santa</span> wants numbers, not excuses.</h1>
       </div>
       <button
         id="settings-button"
@@ -42,17 +45,37 @@
       </div>
       <div class="settings-modal-body">
         <p class="settings-intro">
-          Small tweaks to how the workshop presents information.
+          Small tweaks to how the workshop presents information. Progress saves automatically.
         </p>
         <div class="settings-row">
           <div class="settings-row-label">
             <div class="settings-row-title">Shop visibility</div>
             <div class="settings-row-help">
-              Toggle to reveal all shops &amp; upgrades, or only show what you've unlocked.
+              Reveal every shop &amp; upgrade, or only what you've unlocked.
             </div>
           </div>
           <button id="shops-toggle-button" class="shops-toggle-button" type="button" aria-pressed="true">
             Show only unlocked
+          </button>
+        </div>
+        <div class="settings-row" id="replay-summoning-row" hidden>
+          <div class="settings-row-label">
+            <div class="settings-row-title">The morale visit</div>
+            <div class="settings-row-help">Watch the intern read the memo again.</div>
+          </div>
+          <button id="replay-summoning-button" class="shops-toggle-button" type="button">
+            Replay
+          </button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-label">
+            <div class="settings-row-title">Start over</div>
+            <div class="settings-row-help">
+              Wipe your save and get re-hired as a brand-new elf.
+            </div>
+          </div>
+          <button id="reset-button" class="danger-button" type="button">
+            Quit your job (reset progress)
           </button>
         </div>
       </div>
@@ -61,24 +84,22 @@
 
   <main class="game-shell">
     <section class="game-left">
-      <button id="present-button" class="present-button" type="button" aria-label="Make presents">
-        <div class="present-emoji" aria-hidden="true">🎁</div>
-      </button>
+      <div class="present-stage" id="present-stage">
+        <div class="workshop-sign" id="workshop-sign" aria-label="Santa's Workshop">
+          <span class="sign-word"><span class="sign-letter">S</span><span class="sign-letter">A</span><span class="sign-letter">N</span><span class="sign-letter">T</span><span class="sign-letter">A</span></span><span class="sign-rest">'S WORKSHOP</span>
+        </div>
+        <button id="present-button" class="present-button" type="button" aria-label="Make presents">
+          <span class="present-glow" aria-hidden="true"></span>
+          <span class="present-emoji" aria-hidden="true">🎁</span>
+        </button>
+        <div class="ppc-hint" id="ppc-hint" aria-hidden="true">+1 per click</div>
+        <div class="conveyor" aria-hidden="true">
+          <div class="conveyor-items" id="conveyor-items"></div>
+          <div class="conveyor-belt"></div>
+        </div>
+      </div>
 
-      <section class="story-panel">
-        <h2 id="story-title">Santa's Orders</h2>
-        <p id="story-paragraph-1">
-          Santa has a list. It is long. You are an elf with exactly one job:
-          manufacture an impossible number of presents before dawn.
-        </p>
-        <p id="story-paragraph-2">
-          Start by clicking the present. Hire assistants. Build factories.
-          Ignore the whispering from the shadows. Definitely do not misread
-          <strong>Santa</strong> as <strong>Satan</strong>.
-        </p>
-      </section>
-
-      <section class="stats-panel">
+      <section class="stats-panel" aria-label="Production">
         <div class="stat stat--compact">
           <div class="stat-row">
             <span class="stat-label-inline">presents</span>
@@ -91,25 +112,37 @@
         </div>
       </section>
 
+      <section class="story-panel">
+        <p class="story-kicker" id="story-kicker">Orientation packet</p>
+        <h2 id="story-title">Santa's Orders</h2>
+        <p id="story-paragraph-1">
+          Santa has a list. It is long. You are an elf with exactly one job:
+          manufacture an impossible number of presents before dawn.
+        </p>
+        <p id="story-paragraph-2">
+          Click the present. Hire assistants. Build factories. Read every memo
+          carefully. Management is very particular about spelling.
+        </p>
+      </section>
+
       <section class="log-panel" aria-live="polite" aria-atomic="false">
-        <h2 class="log-title">Workshop Rumours</h2>
+        <h2 class="log-title" id="log-title">Workshop Rumors</h2>
         <ul id="log" class="log-list"></ul>
       </section>
     </section>
 
     <section class="game-right">
-
       <section class="shop-panel">
-        <h2>Helpers &amp; Factories</h2>
-        <p class="shop-hint">
+        <h2 id="producers-title">Helpers &amp; Factories</h2>
+        <p class="shop-hint" id="producers-hint">
           Spend presents to automate production. Costs rise each time you buy.
         </p>
         <div id="producers-list" class="card-list"></div>
       </section>
 
       <section class="shop-panel">
-        <h2>Upgrades &amp; Anomalies</h2>
-        <p class="shop-hint">
+        <h2 id="upgrades-title">Upgrades &amp; Anomalies</h2>
+        <p class="shop-hint" id="upgrades-hint">
           Tweaks, exploits, and reality violations to boost productivity.
         </p>
         <div id="upgrades-list" class="card-list"></div>
@@ -117,13 +150,14 @@
     </section>
   </main>
 
-  
-
   <script src="assets/config.producers.js"></script>
   <script src="assets/config.upgrades.js"></script>
 
   <script src="assets/game-state.js"></script>
+  <script src="assets/game-save.js"></script>
   <script src="assets/game-logging.js"></script>
+  <script src="assets/game-fx.js"></script>
+  <script src="assets/game-twist.js"></script>
   <script src="assets/game-ui.js"></script>
   <script src="assets/game-dev-console.js"></script>
   <script src="assets/script.js"></script>

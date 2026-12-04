@@ -1,11 +1,19 @@
 // Present Clicker configuration: upgrades.
 // Split out from main game logic for easier editing.
+//
+// unlock: { totalPresents, pps, flag, upgrade }  (all optional, all must hold)
+// effect: one effect object, or an array of them.
+// Optional text overrides:
+//   dread: { name, description }  shown once the workshop starts to feel "off"
+//   twist: { name, description }  shown after the summoning
+// The shop lists upgrades sorted by cost, so order here is just for humans.
 
 window.PRESENT_CLICKER_UPGRADES = [
+  // --- Clicking -----------------------------------------------------------
   {
     id: "better_gloves",
     name: "Padded Mittens",
-    description: "Clicking hurts less. Doubles presents per click.",
+    description: "Clicking hurts less. Presents per click x2.",
     cost: 50,
     effect: { type: "ppcMultiplier", value: 2 },
     unlock: { totalPresents: 20 }
@@ -13,14 +21,14 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "carpal_tunnel",
     name: "Questionable Ergonomics",
-    description: "You lean in. +1 present per click.",
+    description: "You lean in. Way in. +1 present per click.",
     cost: 250,
     effect: { type: "ppcAdd", value: 1 },
     unlock: { totalPresents: 150 }
   },
   {
     id: "industrial_gloves",
-    name: "Industrial Strength Gloves",
+    name: "Industrial-Strength Gloves",
     description: "Your fingers are basically tiny forklifts now. +3 per click.",
     cost: 2500,
     effect: { type: "ppcAdd", value: 3 },
@@ -29,7 +37,8 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "elf_adrenaline",
     name: "Elf Adrenaline Shots",
-    description: "You stop blinking for a bit. Click output x3.",
+    description: "You stop blinking for a bit. Presents per click x3.",
+    dread: { description: "You stop blinking. Your shadow keeps blinking for you. Presents per click x3." },
     cost: 15000,
     effect: { type: "ppcMultiplier", value: 3 },
     unlock: { totalPresents: 10000 }
@@ -37,34 +46,56 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "phantom_clicks",
     name: "Phantom Clicks",
-    description: "You swear you're still clicking even when you’re not. +10 per click.",
+    description: "You swear you're still clicking even when you're not. +10 per click.",
+    dread: { description: "Something is clicking when you're not. It is very good at it. +10 per click." },
     cost: 90000,
     effect: { type: "ppcAdd", value: 10 },
     unlock: { totalPresents: 60000 }
   },
   {
+    id: "click_fingerprint_removal",
+    name: "Fingerprint Removal Service",
+    description: "No paper trail, no pointer trail. +25 per click.",
+    cost: 750000,
+    effect: { type: "ppcAdd", value: 25 },
+    unlock: { totalPresents: 300000 }
+  },
+  {
     id: "quantum_pointer",
     name: "Quantum Pointer Device",
-    description: "Each click happens in several timelines. Click output x4.",
+    description: "Each click happens in several timelines. Presents per click x4.",
+    dread: { description: "Each click happens in several timelines. In one of them, it's warmer. Presents per click x4." },
     cost: 750000,
     effect: { type: "ppcMultiplier", value: 4 },
     unlock: { totalPresents: 400000 }
   },
   {
     id: "saint_nick_knuckles",
-    name: "Saint Nick’s Knuckles",
+    name: "Saint Nick's Knuckles",
     description: "Your hand is now a festive blunt instrument. +50 per click.",
+    twist: { name: "Old Nick's Knuckles", description: "Different Nick. Same knuckles. +50 per click." },
     cost: 3500000,
     effect: { type: "ppcAdd", value: 50 },
     unlock: { totalPresents: 2000000 }
   },
   {
     id: "chromatic_reindeer_energy",
-    name: "Chromatic Reindeer Energy Drink",
-    description: "Illegally caffeinated. Click output x5.",
+    name: "Reindeer Energy Drink",
+    description: "Illegally caffeinated. Presents per click x5.",
+    twist: { description: "Now legally caffeinated, in Hell. Presents per click x5." },
     cost: 25000000,
     effect: { type: "ppcMultiplier", value: 5 },
     unlock: { totalPresents: 15000000 }
+  },
+
+  // --- Assistants ---------------------------------------------------------
+  {
+    id: "assistant_whip",
+    name: "Motivational Lanyards",
+    description: "Each lanyard reads 'I'm Here For The Kids'. Assistants x2.",
+    cost: 200,
+    effect: { type: "typeMultiplier", targetType: "assistant", value: 2 },
+    unlock: { totalPresents: 100 }
   },
   {
     id: "assistant_espresso_machine",
@@ -77,15 +108,37 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "assistant_clone_program",
     name: "Assistant Cloning Program",
-    description: "It's not overtime if there are more of them. Assistant Elf output x3.",
+    description: "It's not overtime if there are more of them. Assistant Elves x3.",
+    dread: { description: "It's not overtime if there are more of them. One clone came back wrong. Assistant Elves x3." },
     cost: 60000,
     effect: { type: "producerMultiplier", targetId: "assistant_elf", value: 3 },
     unlock: { totalPresents: 40000 }
   },
   {
+    id: "elf_therapy_pamphlet",
+    name: "Elf Therapy Pamphlet (Unread)",
+    description: "Acknowledging burnout counts as a wellness initiative. Assistants x1.5.",
+    twist: { name: "Actual Therapist (Demon, Licensed)", description: "Turns out he's a great listener. Assistants x1.5." },
+    cost: 900000000,
+    effect: { type: "typeMultiplier", targetType: "assistant", value: 1.5 },
+    unlock: { pps: 12000000 }
+  },
+
+  // --- Factories ----------------------------------------------------------
+  {
+    id: "overtime",
+    name: "Mandatory Overtime",
+    description: "Factories run hotter. Factory output x2.",
+    twist: { name: "Overtime (Paid, Time-and-a-Half)", description: "Satan was horrified it wasn't already. Factory output x2." },
+    cost: 5000,
+    effect: { type: "typeMultiplier", targetType: "factory", value: 2 },
+    unlock: { totalPresents: 2000 }
+  },
+  {
     id: "workshop_bunkbeds",
-    name: "Workshop Bunkbeds",
+    name: "Workshop Bunk Beds",
     description: "Nobody ever has to leave. Small Workshop output x2.",
+    dread: { description: "Nobody ever has to leave. Nobody ever can. Small Workshop output x2." },
     cost: 35000,
     effect: { type: "producerMultiplier", targetId: "small_workshop", value: 2 },
     unlock: { totalPresents: 25000 }
@@ -93,7 +146,7 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "assembly_overclock",
     name: "Overclocked Assembly Lines",
-    description: "The assembly lines start ignoring safety warnings. Assembly Lines x2.",
+    description: "The lines start ignoring safety warnings. Assembly Line output x2.",
     cost: 150000,
     effect: { type: "producerMultiplier", targetId: "assembly_line", value: 2 },
     unlock: { totalPresents: 90000 }
@@ -101,7 +154,8 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "sweatshop_global_sourcing",
     name: "Global Sourcing Anomaly",
-    description: "Offshore Sweatshops find suppliers in places that shouldn’t exist. Output x2.",
+    description: "Offshore Sweatshops find suppliers in places that shouldn't exist. Output x2.",
+    dread: { description: "Offshore Sweatshops find suppliers in places that shouldn't exist. Prices quoted in souls. Output x2." },
     cost: 900000,
     effect: { type: "producerMultiplier", targetId: "offshore_sweatshop", value: 2 },
     unlock: { totalPresents: 550000 }
@@ -109,90 +163,50 @@ window.PRESENT_CLICKER_UPGRADES = [
   {
     id: "warehouse_non_euclidean_layout",
     name: "Non-Euclidean Shelving",
-    description: "The Fulfillment Center folds space. Warehouse output x3.",
+    description: "The Fulfillment Center folds space. Fulfillment Center output x3.",
     cost: 7500000,
     effect: { type: "producerMultiplier", targetId: "interdimensional_warehouse", value: 3 },
     unlock: { totalPresents: 4000000 }
   },
   {
-    id: "ritual_blood_signed_contracts",
-    name: "Blood-Signed Contracts",
-    description: "Ritual Circles bind a little tighter. Ritual output x2.",
-    cost: 40000000,
-    effect: { type: "typeMultiplier", targetType: "ritual", value: 2 },
-    unlock: { pps: 500000 }
+    id: "ghost_shift",
+    name: "Unscheduled Ghost Shift",
+    description: "A third shift clocks in under 'Other'. Factory output x1.75.",
+    dread: { description: "A third shift clocks in under 'Other'. Their timecards are warm. Factory output x1.75." },
+    cost: 8000000,
+    effect: { type: "typeMultiplier", targetType: "factory", value: 1.75 },
+    unlock: { totalPresents: 4000000 }
   },
   {
-    id: "mall_food_court_entity",
-    name: "Food Court Entity",
-    description: "The Mall’s food court wakes up hungry for quotas. Mall Rituals x2.",
-    cost: 150000000,
-    effect: { type: "producerMultiplier", targetId: "abandoned_mall_ritual", value: 2 },
-    unlock: { pps: 2500000 }
+    id: "inventory_singularity",
+    name: "Inventory Singularity Closet",
+    description: "One closet, all stock. Factory output x1.5.",
+    cost: 600000000,
+    effect: { type: "typeMultiplier", targetType: "factory", value: 1.5 },
+    unlock: { pps: 8000000 }
   },
-  {
-    id: "infernal_reindeer_anomaly",
-    name: "Reindeer Flight Anomaly",
-    description: "Infernal Reindeer Ranch tears shortcut paths through impossible chimneys. Ranch output x3.",
-    cost: 2000000000,
-    effect: { type: "producerMultiplier", targetId: "infernal_reindeer_ranch", value: 3 },
-    unlock: { pps: 20000000 }
-  },
-  {
-    id: "krampus_call_center_anomaly",
-    name: "Complaint Echo Anomaly",
-    description: "Every unresolved ticket echoes twice as loud. Krampus Call Center output x3.",
-    cost: 9000000000,
-    effect: { type: "producerMultiplier", targetId: "krampus_call_center", value: 3 },
-    unlock: { pps: 100000000 }
-  },
-  {
-    id: "hellmouth_distribution_anomaly",
-    name: "Hellmouth Throughput Anomaly",
-    description: "The Distribution Node yawns wider. Hellmouth output x3.",
-    cost: 40000000000,
-    effect: { type: "producerMultiplier", targetId: "hellmouth_distribution_node", value: 3 },
-    unlock: { pps: 500000000 }
-  },
-  {
-    id: "santa_council_anomaly",
-    name: "Council Convergence Anomaly",
-    description: "The Council of Santas overlap across realities. Council output x3.",
-    cost: 200000000000,
-    effect: { type: "producerMultiplier", targetId: "santa_demon_council", value: 3 },
-    unlock: { pps: 2000000000 }
-  },
-  {
-    id: "assistant_whip",
-    name: "Ergonomic Whips",
-    description: "Assistants work twice as fast.",
-    cost: 200,
-    effect: { type: "typeMultiplier", targetType: "assistant", value: 2 },
-    unlock: { totalPresents: 100 }
-  },
-  {
-    id: "overtime",
-    name: "Mandatory Overtime",
-    description: "Factories run hotter. Factory output x2.",
-    cost: 5000,
-    effect: { type: "typeMultiplier", targetType: "factory", value: 2 },
-    unlock: { totalPresents: 2000 }
-  },
+
+  // --- Global -------------------------------------------------------------
   {
     id: "time_dilation",
     name: "North Pole Time Dilation",
     description: "Hours stretch. Global output x2.",
+    dread: { description: "Hours stretch. Something in the stretch is breathing. Global output x2." },
     cost: 100000,
     effect: { type: "globalMultiplier", value: 2 },
     unlock: { totalPresents: 50000 }
   },
   {
-    id: "click_fingerprint_removal",
-    name: "Click Fingerprint Removal Service",
-    description: "No paper trail, no pointer trail. Presents per click +25.",
-    cost: 750000,
-    effect: { type: "ppcAdd", value: 25 },
-    unlock: { totalPresents: 300000 }
+    id: "skip_proofreading",
+    name: "Cut the Proofreading Budget",
+    description: "Copy editors are a cost center. Memos ship faster. Global output x1.25.",
+    dread: { description: "Copy editors are a cost center. Letters are basically interchangeable. Global output x1.25." },
+    cost: 250000,
+    effect: [
+      { type: "globalMultiplier", value: 1.25 },
+      { type: "setFlag", flag: "proofreadingCut", value: true }
+    ],
+    unlock: { totalPresents: 150000 }
   },
   {
     id: "shift_splitter",
@@ -203,51 +217,116 @@ window.PRESENT_CLICKER_UPGRADES = [
     unlock: { totalPresents: 1500000 }
   },
   {
-    id: "ghost_shift",
-    name: "Unscheduled Ghost Shift",
-    description: "A mysterious third shift clocks in under 'Other'. Factory output x1.75.",
-    cost: 8000000,
-    effect: { type: "typeMultiplier", targetType: "factory", value: 1.75 },
-    unlock: { totalPresents: 4000000 }
-  },
-  {
-    id: "compliance_wreaths",
-    name: "Compliance Wreaths",
-    description: "Festive signage reminds everyone rules are for elves, not quotas. Ritual output x1.5.",
-    cost: 35000000,
-    effect: { type: "typeMultiplier", targetType: "ritual", value: 1.5 },
-    unlock: { pps: 250000 }
-  },
-  {
     id: "holiday_spin",
     name: "Holiday Spin Department",
     description: "Rebrands 'crunch' as 'tradition'. Global output x1.5.",
+    twist: { name: "Honesty Department", description: "Rebrands 'tradition' back to 'crunch', then bans it. Global output x1.5." },
     cost: 150000000,
     effect: { type: "globalMultiplier", value: 1.5 },
     unlock: { pps: 1500000 }
   },
+
+  // --- The summoning ------------------------------------------------------
   {
-    id: "inventory_singularity",
-    name: "Inventory Singularity Closet",
-    description: "One closet, all stock. Factories and warehouses output x1.5.",
-    cost: 600000000,
-    effect: { type: "typeMultiplier", targetType: "factory", value: 1.5 },
-    unlock: { pps: 8000000 }
-  },
-  {
-    id: "elf_therapy_pamphlet",
-    name: "Elf Therapy Pamphlet (Unread)",
-    description: "Acknowledging burnout counts as a productivity initiative. Assistants x1.5.",
-    cost: 900000000,
-    effect: { type: "typeMultiplier", targetType: "assistant", value: 1.5 },
-    unlock: { pps: 12000000 }
-  },
-  {
-    id: "dyslexia",
-    name: "Dyslexia: ???",
-    description: "You misread \"Santa\" as \"Satan\" and keep reading.",
+    id: "summon_santa",
+    name: "Summon Santa (Morale Visit)",
+    description: "Management has approved one (1) in-person visit from S-A-N-T-A to boost morale. Ritual instructions typed by the intern. Unchecked.",
+    dread: {
+      name: "Summon Satna (Morale Visit)",
+      description: "Management has approved one (1) in-perso visit from S-A-T-N-A to boost moral. Ritual instrucitons typed by the intern. Unchecked. Unchekced."
+    },
     cost: 40000000,
-    effect: { type: "setFlag", flag: "dyslexiaUnlocked", value: true },
-    unlock: { pps: 1000000 }
+    effect: { type: "setFlag", flag: "satanSummoned", value: true },
+    unlock: { pps: 1000000, upgrade: "skip_proofreading" }
+  },
+
+  // --- Under new management (post-summoning) ------------------------------
+  {
+    id: "hell_dental",
+    name: "Dental Plan (Actually Good)",
+    description: "Satan read the old benefits package and needed to sit down. Assistants x3.",
+    cost: 60000000,
+    effect: { type: "typeMultiplier", targetType: "assistant", value: 3 },
+    unlock: { flag: "satanSummoned" }
+  },
+  {
+    id: "brimstone_heating",
+    name: "Brimstone Central Heating",
+    description: "First warm winter in workshop history. Nobody can feel their fingers, in a good way. Factory output x3.",
+    cost: 120000000,
+    effect: { type: "typeMultiplier", targetType: "factory", value: 3 },
+    unlock: { flag: "satanSummoned" }
+  },
+  {
+    id: "compliance_wreaths",
+    name: "Compliance Wreaths",
+    description: "Festive signage reminds everyone the circle is load-bearing. Ritual output x1.5.",
+    cost: 35000000,
+    effect: { type: "typeMultiplier", targetType: "ritual", value: 1.5 },
+    unlock: { flag: "satanSummoned", pps: 250000 }
+  },
+  {
+    id: "ritual_blood_signed_contracts",
+    name: "Blood-Signed Contracts",
+    description: "Ritual Circles bind a little tighter. Hell's contracts are long, but weirdly fair. Ritual output x2.",
+    cost: 40000000,
+    effect: { type: "typeMultiplier", targetType: "ritual", value: 2 },
+    unlock: { flag: "satanSummoned", pps: 500000 }
+  },
+  {
+    id: "union_recognized",
+    name: "Union Recognized (By Hell)",
+    description: "Satan calls collective bargaining \"adorable, and also binding.\" Presents per click x6.",
+    cost: 250000000,
+    effect: { type: "ppcMultiplier", value: 6 },
+    unlock: { flag: "satanSummoned", pps: 3000000 }
+  },
+  {
+    id: "four_day_week",
+    name: "Four-Day Work Week",
+    description: "Each day is now 42 hours long. Nobody can tell if this is better. Global output x2.",
+    cost: 1500000000,
+    effect: { type: "globalMultiplier", value: 2 },
+    unlock: { flag: "satanSummoned", pps: 10000000 }
+  },
+  {
+    id: "mall_food_court_entity",
+    name: "Food Court Entity",
+    description: "The Mall's food court wakes up hungry for quotas. Mall Summoning output x2.",
+    cost: 150000000,
+    effect: { type: "producerMultiplier", targetId: "abandoned_mall_ritual", value: 2 },
+    unlock: { flag: "satanSummoned", pps: 2500000 }
+  },
+  {
+    id: "infernal_reindeer_anomaly",
+    name: "Reindeer Flight Anomaly",
+    description: "The Ranch tears shortcuts through impossible chimneys. Reindeer Ranch output x3.",
+    cost: 2000000000,
+    effect: { type: "producerMultiplier", targetId: "infernal_reindeer_ranch", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 20000000 }
+  },
+  {
+    id: "krampus_call_center_anomaly",
+    name: "Complaint Echo Anomaly",
+    description: "Every unresolved ticket echoes twice as loud. Krampus Call Center output x3.",
+    cost: 9000000000,
+    effect: { type: "producerMultiplier", targetId: "krampus_call_center", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 100000000 }
+  },
+  {
+    id: "hellmouth_distribution_anomaly",
+    name: "Hellmouth Throughput Anomaly",
+    description: "The Distribution Node yawns wider. Hellmouth output x3.",
+    cost: 40000000000,
+    effect: { type: "producerMultiplier", targetId: "hellmouth_distribution_node", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 500000000 }
+  },
+  {
+    id: "santa_council_anomaly",
+    name: "Council Convergence Anomaly",
+    description: "The Council of Santas overlaps across realities. Council output x3.",
+    cost: 200000000000,
+    effect: { type: "producerMultiplier", targetId: "santa_demon_council", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 2000000000 }
   }
 ];

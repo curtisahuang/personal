@@ -87,10 +87,34 @@
 
     var globalHint = document.createElement("div");
     globalHint.className = "dev-console-hint";
-    globalHint.textContent = "For testing; does not persist.";
+    globalHint.textContent = "For testing. Changes autosave like normal progress.";
     globalSection.appendChild(globalHint);
 
     body.appendChild(globalSection);
+
+    // Story shortcuts
+    var storySection = document.createElement("div");
+    storySection.className = "dev-console-section";
+    var storyTitle = document.createElement("div");
+    storyTitle.className = "dev-console-section-title";
+    storyTitle.textContent = "Story";
+    storySection.appendChild(storyTitle);
+
+    [
+      ["Jump to just before the summoning", jumpToSummoning],
+      ["Summon now", function () { PC.debug.summonNow(); }],
+      ["Reset save + reload", function () { PC.debug.reset(); }]
+    ].forEach(function (entry) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dev-console-button";
+      b.textContent = entry[0];
+      b.style.marginRight = "0.25rem";
+      b.style.marginBottom = "0.25rem";
+      b.addEventListener("click", entry[1]);
+      storySection.appendChild(b);
+    });
+    body.appendChild(storySection);
 
     // Producers section
     var producersSection = document.createElement("div");
@@ -219,6 +243,60 @@
       }
     }
   }
+
+  function refreshAll() {
+    recalcPps();
+    updateStatsUI();
+    updateProducersUI();
+    updateUpgradesUI();
+  }
+
+  // A plausible late-game save: big factories, every pre-twist upgrade the
+  // money would buy, proofreading already cut, summoning affordable.
+  function jumpToSummoning() {
+    if (PC.resetState) PC.resetState();
+    var owned = {
+      assistant_elf: 60,
+      small_workshop: 40,
+      assembly_line: 30,
+      offshore_sweatshop: 20,
+      interdimensional_warehouse: 12
+    };
+    Object.keys(owned).forEach(function (id) { state.producersOwned[id] = owned[id]; });
+    UPGRADES.forEach(function (u) {
+      var unlock = u.unlock || {};
+      if (u.id === "summon_santa" || unlock.flag || u.cost > 25000000) return;
+      state.purchasedUpgrades.add(u.id);
+      applyUpgradeEffect(u, { silent: true });
+    });
+    state.presents = 60000000;
+    state.totalPresents = 90000000;
+    refreshAll();
+    if (PC.save) PC.save.save();
+  }
+
+  function summonNow() {
+    var u = PC.upgradeById && PC.upgradeById.summon_santa;
+    if (!u) return;
+    if (!state.purchasedUpgrades.has(u.id)) {
+      state.purchasedUpgrades.add(u.id);
+      applyUpgradeEffect(u);
+    } else if (PC.twist) {
+      PC.twist.startSummoning();
+    }
+    refreshAll();
+  }
+
+  function resetSave() {
+    if (PC.save) PC.save.clear();
+    window.location.reload();
+  }
+
+  PC.debug = {
+    jumpToSummoning: jumpToSummoning,
+    summonNow: summonNow,
+    reset: resetSave
+  };
 
   PC.buildDevConsole = buildDevConsole;
   PC.updateDevConsole = updateDevConsole;
