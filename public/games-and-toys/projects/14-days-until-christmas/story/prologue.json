@@ -1,0 +1,32 @@
+{
+  "scenes": {
+    "prologue": [
+      {
+        "transition": {
+          "bg": "home",
+          "chars": ["yui"],
+          "card": {
+            "jp": "十二月十一日",
+            "kicker": "Prologue · December 11",
+            "title": "The Hasegawa House",
+            "sub": "A love story, possibly. Starring you."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "You are Yui Hasegawa: ordinary high schooler, extraordinary timing." },
+      { "speaker": "Narrator", "text": "Ten minutes ago, your best friend Mei texted you three words and forty-one heart emojis." },
+      { "speaker": "Narrator", "text": "*I have a boyfriend.*", "fx": "quake" },
+      { "speaker": "Yui", "text": "...Which makes me the last single person in the friend group. |At Christmas." },
+      { "speaker": "Kaito", "text": "Who are you *talking* to?", "show": ["yui", "kaito"] },
+      { "speaker": "Narrator", "text": "Kaito, your little brother, is leaning in the doorway, eating your last rice cracker." },
+      { "speaker": "Kaito", "text": "Is this about Mei's boyfriend? She posted him. Forty-one times." },
+      { "speaker": "Yui", "text": "Out. |*Now.*" },
+      { "speaker": "Kaito", "text": "Good luck, ~single~." },
+      { "speaker": "Narrator", "text": "He's gone before the pillow lands. The rice cracker is not.", "show": ["yui"] },
+      { "speaker": "Yui", "text": "Nope. ^Absolutely not.^ Fourteen days is plenty of time to find someone special." },
+      { "speaker": "Narrator", "text": "Hearts are mostly made of small things, noticed." },
+      { "speaker": "Yui", "text": "Okay, Yui. Deep breath. |~Let's do this.~" },
+      { "goto": "morning" }
+    ]
+  }
+}

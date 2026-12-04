@@ -580,11 +580,7 @@ body {
   100% { translate: 0 0; }
 }
 
-.char.ryu    { background-image: url("../images/char/ryu_a.png"); }
-.char.haruto { background-image: url("../images/char/haruto_a.png"); }
-.char.kaoru  { background-image: url("../images/char/kaoru_a.png"); }
-.char.kaito  { background-image: url("../images/char/kaito_a.png"); }
-.char.yui    { background-image: url("../images/char/yui_b.png"); }
+/* sprite images come from game.json "characters" */
 
 /* ---------- Dialogue window (classic ADV box, modern finish) ---------- */
 #scene { --dlg-h: clamp(170px, 24vh, 236px); }

@@ -1,0 +1,68 @@
+{
+  "scenes": {
+    "afterSchool": [
+      {
+        "choice": {
+          "kicker": "After School",
+          "title": "Where do you go?",
+          "options": [
+            {
+              "label": "The library, where it's quiet",
+              "value": "library",
+              "add": { "love.haruto": 1 },
+              "goto": "hangout.haruto"
+            },
+            {
+              "label": "The gym, where it's loud",
+              "value": "gym",
+              "add": { "love.ryu": 1 },
+              "goto": "hangout.ryu"
+            },
+            {
+              "label": "The rooftop, where it's windy",
+              "value": "rooftop",
+              "add": { "love.kaoru": 1 },
+              "goto": "hangout.kaoru"
+            }
+          ]
+        }
+      }
+    ],
+    "hangout.ryu": [
+      { "run": "hangoutTier", "args": { "boy": "ryu" } },
+      {
+        "transition": { "bg": "gym", "chars": ["ryu"], "tag": "Gym <span class=\"dim\">· after school</span>" }
+      },
+      { "include": "ryu.{tier}" },
+      { "eval": { "progress.ryu": "max(progress.ryu, tier)" } },
+      { "goto": "evening" }
+    ],
+    "hangout.haruto": [
+      { "run": "hangoutTier", "args": { "boy": "haruto" } },
+      {
+        "transition": {
+          "bg": "library",
+          "chars": ["haruto"],
+          "tag": "Library <span class=\"dim\">· after school</span>"
+        }
+      },
+      { "include": "haruto.{tier}" },
+      { "eval": { "progress.haruto": "max(progress.haruto, tier)" } },
+      { "goto": "evening" }
+    ],
+    "hangout.kaoru": [
+      { "run": "hangoutTier", "args": { "boy": "kaoru" } },
+      {
+        "transition": {
+          "bg": "rooftop",
+          "chars": ["kaoru"],
+          "tag": "Rooftop <span class=\"dim\">· after school</span>"
+        }
+      },
+      { "include": "kaoru.{tier}" },
+      { "eval": { "progress.kaoru": "max(progress.kaoru, tier)" } },
+      { "goto": "evening" }
+    ]
+  },
+  "data": { "hangouts": { "tierAt": [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24] } }
+}

@@ -1,0 +1,369 @@
+{
+  "scenes": {
+    "ending": [
+      { "run": "pickWinner" },
+      { "set": { "eve": true } },
+      {
+        "if": "winner && hard",
+        "then": [{ "include": "ending.secret.{winner}" }],
+        "else": [
+          {
+            "if": "winner",
+            "then": [{ "include": "ending.{winner}" }],
+            "else": [{ "include": "ending.alone" }]
+          }
+        ]
+      },
+      {
+        "theEnd": {
+          "kicker": "{winner && hard ? 'Secret Ending' : ''}",
+          "title": "The End",
+          "sub": "Merry Christmas from Yui & {winner ? title(winner) : 'Kaito'}, and thank you so much for playing!",
+          "after": { "title": "Merry Christmas!", "sub": "Fourteen days, one heart, zero regrets." }
+        }
+      }
+    ],
+    "ending.ryu": [
+      {
+        "transition": {
+          "bg": "christmas",
+          "chars": ["ryu"],
+          "warm": true,
+          "hold": 1900,
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "The plaza lights are on. Your hands are cold. The gift is in your bag."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve. The plaza hums like a stadium between songs." },
+      { "speaker": "Ryu", "text": "You made it. Coach would say that’s good timing." },
+      { "speaker": "Yui", "text": "Coach is right for once." },
+      { "speaker": "Narrator", "text": "You hand over a pair of limited-edition running gloves. He laughs, a little too proud, a lot relieved." },
+      { "speaker": "Ryu", "text": "So… scouts. And also university applications. And also… you." },
+      { "speaker": "Yui", "text": "Pick any two tonight. We’ll save the rest for breakfast." },
+      { "speaker": "Ryu", "text": "You, obviously. Then… I don’t know if I want to chase tracks or lectures." },
+      { "speaker": "Yui", "text": "Both have finish lines. Which one makes you want to start?" },
+      { "speaker": "Ryu", "text": "Running does. But part of me wants to be more than ‘fast.’" },
+      { "speaker": "Yui", "text": "You’re already more. You can try a program with a team. Or take a year to run and learn. We’ll test, measure, adjust." },
+      { "speaker": "Ryu", "text": "Like training cycles." },
+      { "speaker": "Yui", "text": "Exactly. And I’ll show up with ridiculous signs and melon-pan." },
+      { "speaker": "Ryu", "text": "That sounds like a life I want to sprint toward." },
+      { "speaker": "Yui", "text": "And if it turns out you love studying biomechanics or coaching—" },
+      { "speaker": "Ryu", "text": "I can still be fast in different ways." },
+      { "speaker": "Yui", "text": "Fast at learning. Fast at caring for your team. Fast at texting me back." },
+      { "speaker": "Ryu", "text": "Zero lag. Swear." },
+      { "speaker": "Yui", "text": "We’ll map your season: tryouts, campus visits, races. You choose, we adapt." },
+      { "if": "favLunch == 'Melon-pan'", "speaker": "Ryu", "text": "We’ll plan over melon-pan tomorrow. Carbs for courage." },
+      { "if": "favLunch != 'Melon-pan'", "speaker": "Ryu", "text": "We’ll plan tomorrow. I’ll bring snacks; you bring that smile." },
+      { "if": "quizRate >= 0.7", "speaker": "Yui", "text": "And I’ll make a spreadsheet. Don’t laugh—it’ll help." },
+      { "if": "quizRate < 0.7", "speaker": "Yui", "text": "We can just list ideas on sticky notes and pick the ones that feel right." },
+      { "speaker": "Ryu", "text": "Having a plan makes the air feel warmer." },
+      { "speaker": "Yui", "text": "Or maybe that’s just me." },
+      { "speaker": "Ryu", "text": "It’s both. My favorite number." },
+      { "speaker": "Narrator", "text": "The tree lights flicker like a starting gun. He squeezes your hand; you lean into the turn together." }
+    ],
+    "ending.haruto": [
+      {
+        "transition": {
+          "bg": "christmas",
+          "chars": ["haruto"],
+          "warm": true,
+          "hold": 1900,
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "The plaza lights are on. Your hands are cold. The gift is in your bag."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve. The city tree glows like patient constellations woven through branches." },
+      { "speaker": "Haruto", "text": "You came." },
+      { "speaker": "Yui", "text": "Wouldn’t miss it." },
+      { "speaker": "Narrator", "text": "You hand over a miniature model kit of a spiral staircase. In the lights, his careful hands look tender." },
+      { "speaker": "Haruto", "text": "I’m… really happy. And also thinking too much." },
+      { "speaker": "Yui", "text": "Thinking is allowed. Tonight too." },
+      { "speaker": "Haruto", "text": "I want to study architecture. But my parents… the family clinic needs a doctor." },
+      { "speaker": "Yui", "text": "What does Haruto need?" },
+      { "speaker": "Haruto", "text": "To build spaces that help people breathe easier. Is that selfish?" },
+      { "speaker": "Yui", "text": "It sounds like making a bigger clinic—made of sunlight and benches." },
+      { "speaker": "Haruto", "text": "You make it sound possible." },
+      { "speaker": "Yui", "text": "It is. We’ll draw a plan. Tea, honesty, a conversation with your parents. Slowly." },
+      { "speaker": "Haruto", "text": "They’ll say I’m running from responsibility." },
+      { "speaker": "Yui", "text": "You’re walking toward the right one. Bring your portfolio. Show them how design heals, too." },
+      { "speaker": "Haruto", "text": "If I fail?" },
+      { "speaker": "Yui", "text": "Then we iterate. Bridges don’t stand on the first draft." },
+      { "speaker": "Haruto", "text": "Will you… stand with me when I talk to them?" },
+      { "speaker": "Yui", "text": "Yes. I’ll pour tea and guard the silences." },
+      { "speaker": "Haruto", "text": "I’ve never wanted something this much." },
+      { "speaker": "Yui", "text": "Wanting is the foundation. We’ll build up from there." },
+      { "speaker": "Haruto", "text": "I drew a house once with a kitchen facing east so mornings felt kinder." },
+      { "speaker": "Yui", "text": "Put a table there for tea rings. And a shelf for model kits." },
+      { "speaker": "Haruto", "text": "And a window for the first snow." },
+      { "speaker": "Yui", "text": "And a door that opens easily when you come home tired." },
+      { "if": "quizRate >= 0.7", "speaker": "Yui", "text": "Also, my quiz record these past two weeks? Decent. I can present your case like a pro." },
+      { "if": "quizRate < 0.7", "speaker": "Yui", "text": "I may not ace every quiz, but I’m great at honest conversations. I’ll help you with your parents." },
+      { "if": "favLunch == 'Udon'", "speaker": "Haruto", "text": "We’ll brief over udon tomorrow? It helps me think straight." },
+      { "if": "favLunch != 'Udon'", "speaker": "Haruto", "text": "Tomorrow—tea and a plan. I’ll bring snacks." },
+      { "speaker": "Narrator", "text": "Snow hushes the plaza. Under the tree, your future traces careful lines toward morning." }
+    ],
+    "ending.kaoru": [
+      {
+        "transition": {
+          "bg": "christmas",
+          "chars": ["kaoru"],
+          "warm": true,
+          "hold": 1900,
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "The plaza lights are on. Your hands are cold. The gift is in your bag."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve settles like velvet. The city looks up at its own reflection in your eyes." },
+      { "speaker": "Kaoru", "text": "You’re here. Good. I was… not sure I deserved it." },
+      { "speaker": "Yui", "text": "You do. Even when you skip class." },
+      { "speaker": "Narrator", "text": "You hand over vintage guitar strings and a handwritten lyric book. He turns the strings with reverence, then you." },
+      { "speaker": "Kaoru", "text": "I’m tired of pretending I don’t care. I do. About music. About you. About… graduating." },
+      { "speaker": "Yui", "text": "Remedials aren’t romantic, but I can make flashcards look cute." },
+      { "speaker": "Kaoru", "text": "Dangerous power. Will you help me pass? I get… a bit much. I want to be better for you." },
+      { "speaker": "Yui", "text": "Be better for you first. I’ll sit beside you while you do it." },
+      { "speaker": "Kaoru", "text": "I’ll mess up. I’ll want to run to the roof instead of the library." },
+      { "speaker": "Yui", "text": "Then I’ll walk you back downstairs. Every time." },
+      { "speaker": "Kaoru", "text": "And if I snap?" },
+      { "speaker": "Yui", "text": "You’ll apologize. I’ll forgive you. We keep going." },
+      { "speaker": "Kaoru", "text": "I don’t want to be a storm with a guitar." },
+      { "speaker": "Yui", "text": "Be a sky with weather reports. I’ll check the forecast." },
+      { "if": "favLunch == 'Curry'", "speaker": "Kaoru", "text": "When I pass, curry rooftop picnic. Non-negotiable." },
+      { "if": "favLunch != 'Curry'", "speaker": "Kaoru", "text": "When I pass, rooftop picnic. I’ll even bring real napkins." },
+      { "if": "quizRate >= 0.7", "speaker": "Yui", "text": "I can tutor. My quiz record isn’t bad." },
+      { "if": "quizRate < 0.7", "speaker": "Yui", "text": "I’ll keep you on task. I’m stubborn in useful ways." },
+      { "speaker": "Kaoru", "text": "Deal. Hold me to it." },
+      { "speaker": "Narrator", "text": "Snow drifts past the tree like quiet applause. You stand close enough to share courage." }
+    ],
+    "ending.secret.ryu": [
+      {
+        "transition": {
+          "bg": "christmas",
+          "chars": ["ryu"],
+          "warm": true,
+          "hold": 1900,
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "The plaza lights are on. Your hands are cold. The gift is in your bag."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve breathes quietly. The plaza lights flicker like hushes. Your hands are warm inside your pockets." },
+      { "speaker": "Ryu", "text": "Hey." },
+      { "speaker": "Yui", "text": "Hey." },
+      { "speaker": "Narrator", "text": "You pass him the gift: a pair of running gloves that look like morning." },
+      { "speaker": "Ryu", "text": "These are perfect. I, uh… I’ve been thinking." },
+      { "speaker": "Yui", "text": "Thinking is trending tonight." },
+      { "speaker": "Ryu", "text": "It’s weird to say this after two weeks, but I want to be honest." },
+      { "speaker": "Yui", "text": "Try me." },
+      { "speaker": "Ryu", "text": "I really want to run. Not just school track. I want to see how far I can go. Times that make my coach forget his whistle. Races that make my lungs feel like fireworks." },
+      { "speaker": "Yui", "text": "I can see it. You at the starting line. Me yelling too loud." },
+      { "speaker": "Ryu", "text": "But… my family isn’t… rich. I mean, we’re fine, but not really. University feels like a wall that charges admission just to look at it." },
+      { "speaker": "Ryu", "text": "And I’ve got two little brothers. I pick them up after school most days. Make noodles. Do dishes. Sometimes dad’s shifts don’t end when they’re supposed to." },
+      { "speaker": "Yui", "text": "You’ve been carrying a lot of weight. No wonder you’re strong." },
+      { "speaker": "Ryu", "text": "Sometimes I feel strong. Sometimes I just feel tired. Everyone talks like university is the default. Or like I should be grateful for any offer and stop asking questions." },
+      { "speaker": "Yui", "text": "What do you want if no one is watching?" },
+      { "speaker": "Ryu", "text": "To run. To get faster. To find a team that wants me for the way I don’t quit. To send money home if I can. To make my brothers think the world opens if you keep moving." },
+      { "speaker": "Yui", "text": "That sounds like a map. Not a mess." },
+      { "speaker": "Ryu", "text": "I worry I’m being selfish. Like I’m sprinting ahead while my family walks." },
+      { "speaker": "Yui", "text": "What if sprinting ahead is how you make a path they can follow?" },
+      { "speaker": "Ryu", "text": "Maybe. It just feels sudden to say all of this out loud. We’ve… what… known each other two weeks?" },
+      { "speaker": "Yui", "text": "Fourteen days. A very diligent number." },
+      { "speaker": "Ryu", "text": "And here I am, dumping my head on you like a gym bag." },
+      { "speaker": "Yui", "text": "It’s a good bag. And I’m… happy. That you trust me with what’s inside." },
+      { "speaker": "Ryu", "text": "You’re happy?" },
+      { "speaker": "Yui", "text": "Shy, but yes. Really happy." },
+      { "speaker": "Narrator", "text": "He exhales, a laugh tangled in relief." },
+      { "speaker": "Ryu", "text": "I like that you don’t flinch when I say the big parts." },
+      { "speaker": "Yui", "text": "I like that you have big parts to say." },
+      { "speaker": "Ryu", "text": "If I try for a program, I’ll miss some dinners at home. If I work after school, I’ll miss some practices. If I take a year to focus on running, people will say I’m wasting time." },
+      { "speaker": "Yui", "text": "People love to narrate other people’s lives. We get to write ours." },
+      { "speaker": "Ryu", "text": "Would you still… be there? If I’m not always around? If I’m tired and cranky and busy being a brother and a runner and a kid trying not to screw up?" },
+      { "speaker": "Yui", "text": "I’ll bring melon-pan and a sign that says ‘Ryu, you’re allowed to be human.’" },
+      { "speaker": "Ryu", "text": "Carbs for courage." },
+      { "speaker": "Yui", "text": "Exactly." },
+      { "speaker": "Ryu", "text": "I keep thinking about my brothers at the finish line. I want them to see me choosing something hard and true." },
+      { "speaker": "Yui", "text": "Then choose it. We’ll figure out the money, the timing, the dinners. We’ll call your dad on the late nights. We’ll teach your brothers to boil noodles without burning the pot." },
+      { "speaker": "Ryu", "text": "They will absolutely burn a pot." },
+      { "speaker": "Yui", "text": "Then we’ll buy another. Pots are replaceable. Your dream isn’t." },
+      { "speaker": "Ryu", "text": "You make the air warmer when you talk like that." },
+      { "speaker": "Yui", "text": "I packed a portable heater in my voice for emergencies." },
+      { "speaker": "Ryu", "text": "I’m… grateful. And still nervous." },
+      { "speaker": "Yui", "text": "Me too. I don’t know everything. But I know I want to support you—no matter what path you pick." },
+      { "speaker": "Ryu", "text": "Then… can we…?" },
+      { "speaker": "Narrator", "text": "He looks at your hands. You offer yours. His palm is warm, a little calloused from the track and from dishes." },
+      { "speaker": "Yui", "text": "We’ll hold on. That’s the plan." },
+      { "speaker": "Ryu", "text": "We will. Even if I trip sometimes." },
+      { "speaker": "Yui", "text": "I’ll help you up. You’ll do the same for me." },
+      { "speaker": "Ryu", "text": "Deal." },
+      { "speaker": "Narrator", "text": "The tree lights blink like a quiet countdown to a kinder year." }
+    ],
+    "ending.secret.haruto": [
+      {
+        "transition": {
+          "bg": "christmas",
+          "chars": ["haruto"],
+          "warm": true,
+          "hold": 1900,
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "The plaza lights are on. Your hands are cold. The gift is in your bag."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve gathers itself into soft light and careful shadows. The plaza hums like a held breath." },
+      { "speaker": "Haruto", "text": "You’re here." },
+      { "speaker": "Yui", "text": "I promised." },
+      { "speaker": "Narrator", "text": "You give him a miniature model kit of a spiral staircase. His fingers turn it like a gentle idea." },
+      { "speaker": "Haruto", "text": "Thank you. It feels… seen." },
+      { "speaker": "Yui", "text": "How do you feel?" },
+      { "speaker": "Haruto", "text": "Like a blueprint that wants to be a building and is afraid of wind." },
+      { "speaker": "Yui", "text": "What does the wind say?" },
+      { "speaker": "Haruto", "text": "‘Be a doctor. Be useful. Be your parents’ hope neatly folded.’" },
+      { "speaker": "Haruto", "text": "My brother is the best son. He was always obedient. The clinic has his footprints all over it. If I walk a different way… I worry I’m walking wrong." },
+      { "speaker": "Yui", "text": "Is it okay to be selfish sometimes?" },
+      { "speaker": "Haruto", "text": "I don’t know." },
+      { "speaker": "Yui", "text": "What do you want?" },
+      { "speaker": "Haruto", "text": "I don’t know." },
+      { "speaker": "Narrator", "text": "He watches the fountain lights repeat themselves in little loops. You watch him search for a word that refuses to be shy." },
+      { "speaker": "Yui", "text": "It doesn’t have to be tonight. We have time." },
+      { "speaker": "Haruto", "text": "Time?" },
+      { "speaker": "Yui", "text": "We’re young. Answers can arrive like trains: not always on schedule, but often enough to get somewhere." },
+      { "speaker": "Haruto", "text": "I like that." },
+      { "speaker": "Yui", "text": "Meanwhile, what do your hands want to do?" },
+      { "speaker": "Haruto", "text": "Draw. Place a window so morning knows where to knock. Argue with a staircase until it forgives me. Make a bench that lets someone breathe again." },
+      { "speaker": "Yui", "text": "That sounds like medicine made of wood and light." },
+      { "speaker": "Haruto", "text": "I keep thinking that. But I’m not brave enough to declare it." },
+      { "speaker": "Yui", "text": "You don’t have to declare. You can try. With me. We’ll make tea; we’ll sketch; we’ll talk to your parents slowly. We’ll let the future overhear us." },
+      { "speaker": "Haruto", "text": "My brother will say I’m selfish." },
+      { "speaker": "Yui", "text": "He might. Or he might be relieved you stopped pretending to be him." },
+      { "speaker": "Haruto", "text": "I’ve practiced being quiet for so long." },
+      { "speaker": "Yui", "text": "Then let quiet be your style, not your cage." },
+      { "speaker": "Haruto", "text": "And you’ll… stay?" },
+      { "speaker": "Yui", "text": "I’ll stay. Even when you erase lines for the fifth time." },
+      { "speaker": "Haruto", "text": "Sixth, sometimes." },
+      { "speaker": "Yui", "text": "Sixth. I’ll still stay." },
+      { "speaker": "Narrator", "text": "He smiles in the careful way you’ve learned to love." },
+      { "speaker": "Haruto", "text": "We can be uncertain together, then." },
+      { "speaker": "Yui", "text": "Uncertainty partners: certified." },
+      { "speaker": "Narrator", "text": "You both lean in until your foreheads meet, like two blueprints lining up." },
+      { "speaker": "Haruto", "text": "We’ll find the answers." },
+      { "speaker": "Yui", "text": "Together. Slowly is allowed." },
+      { "speaker": "Haruto", "text": "Slowly is good." },
+      { "speaker": "Narrator", "text": "Snow arranges itself into small approvals around your shoes." }
+    ],
+    "ending.secret.kaoru": [
+      {
+        "transition": {
+          "bg": "christmas",
+          "chars": ["kaoru"],
+          "warm": true,
+          "hold": 1900,
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "The plaza lights are on. Your hands are cold. The gift is in your bag."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve leans on the railing of the sky. The city hums in a warm minor key." },
+      { "speaker": "Kaoru", "text": "You made it. I was pretending I wouldn’t wait. I waited." },
+      { "speaker": "Yui", "text": "I like you better honest." },
+      { "speaker": "Narrator", "text": "You hand him vintage guitar strings and a handwritten lyric book. He turns the strings like he’s tuning a thought." },
+      { "speaker": "Kaoru", "text": "These feel like promises." },
+      { "speaker": "Yui", "text": "Only if we keep them." },
+      { "speaker": "Kaoru", "text": "I’ve been enjoying… getting to know you. A lot. It’s fast. It still feels right. Don’t quote me." },
+      { "speaker": "Yui", "text": "‘Feels right,’ —Kaoru, tonight." },
+      { "speaker": "Kaoru", "text": "Rude." },
+      { "speaker": "Yui", "text": "Correct." },
+      { "speaker": "Kaoru", "text": "I want to be better. Since you. Graduate. Then music. Really try. Not just roof concerts for pigeons and bored angels." },
+      { "speaker": "Yui", "text": "Why music?" },
+      { "speaker": "Kaoru", "text": "My uncle. He raised me after… my parents. He works too much. He’s good. He has dangerous taste in music—dangerously good." },
+      { "speaker": "Yui", "text": "A good guardian. With good playlists." },
+      { "speaker": "Kaoru", "text": "Yeah. He’d put on old records on Sunday mornings. The apartment smelled like toast and something almost like family. I want to make… that feeling. With noise." },
+      { "speaker": "Yui", "text": "That’s not noise. That’s home." },
+      { "speaker": "Kaoru", "text": "Sometimes I’m a jerk. I know. People say it. I hear it first." },
+      { "speaker": "Yui", "text": "Never change." },
+      { "speaker": "Kaoru", "text": "Excuse me?" },
+      { "speaker": "Yui", "text": "Be you. But be better you. The one who apologizes faster. Studies longer. Writes louder." },
+      { "speaker": "Kaoru", "text": "I can do that. I want to. For me first. Also—fine—for you." },
+      { "speaker": "Yui", "text": "I’ll take the ‘also.’" },
+      { "speaker": "Kaoru", "text": "Will you help me graduate without setting the library on fire?" },
+      { "speaker": "Yui", "text": "We’ll make flashcards. They won’t even scorch." },
+      { "speaker": "Kaoru", "text": "And then… music. Real stages. Maybe a small one next to a coffee machine. I don’t care. I want to earn it." },
+      { "speaker": "Yui", "text": "Why not start now?" },
+      { "speaker": "Kaoru", "text": "Now now?" },
+      { "speaker": "Yui", "text": "Love song. Together. Draft one: ‘Rooftops taste like December.’" },
+      { "speaker": "Kaoru", "text": "‘And you taste like victory curry.’" },
+      { "speaker": "Yui", "text": "Terrible. Keep it." },
+      { "speaker": "Kaoru", "text": "Okay, producer. Verse two: ‘I found a chorus in your laugh.’" },
+      { "speaker": "Yui", "text": "Better. Pre-chorus: ‘Stay a little.’" },
+      { "speaker": "Kaoru", "text": "Hook: ‘Always.’" },
+      { "speaker": "Narrator", "text": "You scribble lines on your phone. He hums. The plaza becomes a practice room that knows your names." },
+      { "speaker": "Kaoru", "text": "I’m still going to mess up." },
+      { "speaker": "Yui", "text": "I’ll boo you gently. Then clap harder." },
+      { "speaker": "Kaoru", "text": "Deal. And… thank you. For seeing past the storm." },
+      { "speaker": "Yui", "text": "You’re not a storm. You’re weather. Weather changes." },
+      { "speaker": "Kaoru", "text": "Poet." },
+      { "speaker": "Yui", "text": "Guitar boy." },
+      { "speaker": "Kaoru", "text": "We’re a band, then." },
+      { "speaker": "Yui", "text": "We’re a band." },
+      { "speaker": "Narrator", "text": "He offers his hand. You take it. The chord resolves into something you want to hear again and again." }
+    ],
+    "ending.alone": [
+      {
+        "transition": {
+          "bg": "home",
+          "chars": ["kaito"],
+          "warm": true,
+          "hold": 1900,
+          "music": "christmas",
+          "card": {
+            "jp": "十二月二十四日",
+            "kicker": "December 24",
+            "title": "Christmas Eve",
+            "sub": "No date. Just a little brother, a lot of blankets, and the good mugs."
+          }
+        }
+      },
+      { "speaker": "Narrator", "text": "Christmas Eve arrives anyway, gentle and bright." },
+      { "speaker": "Yui", "text": "Kaito. Kotatsu. Blankets. I claim the big pillow." },
+      { "speaker": "Kaito", "text": "Only if I get extra marshmallows." },
+      { "speaker": "Yui", "text": "Deal. But you’re making the cocoa." },
+      { "speaker": "Narrator", "text": "He shuffles in socks that don’t match, triumphant with a mug like a trophy." },
+      { "speaker": "Kaito", "text": "I queued the movie with explosions and feelings. You like both." },
+      { "speaker": "Yui", "text": "Annoying. Accurate." },
+      { "speaker": "Narrator", "text": "Halfway through, his head finds your shoulder the way it did when the world was bigger than both of you." },
+      { "speaker": "Yui", "text": "Hey, thanks for letting me be dramatic this week." },
+      { "speaker": "Kaito", "text": "I’m your brother. It’s in the contract." },
+      { "speaker": "Narrator", "text": "The credits roll. Outside, snow keeps its promises; inside, you keep yours." },
+      { "speaker": "Yui", "text": "Spending time with you… isn’t so bad." },
+      { "speaker": "Kaito", "text": "I’m ~amazing,~ actually." },
+      { "speaker": "Yui", "text": "Don’t push it." },
+      { "speaker": "Narrator", "text": "You laugh together, and it sounds like home." }
+    ]
+  },
+  "data": {
+    "ending": {
+      "threshold": { "normal": 20, "hard": 29 },
+      "tieBreak": ["ryu", "haruto", "kaoru"],
+      "favLunchOrder": ["Melon-pan", "Udon", "Curry", "Gyoza", "Ramen"]
+    }
+  }
+}

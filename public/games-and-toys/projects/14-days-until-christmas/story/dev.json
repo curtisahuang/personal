@@ -1,0 +1,9 @@
+{
+  "scenes": {
+    "dev.nextDay": [
+      { "add": { "day": -1 } },
+      { "if": "day <= 0", "then": [{ "goto": "ending" }] },
+      { "goto": "morning" }
+    ]
+  }
+}

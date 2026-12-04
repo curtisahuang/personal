@@ -35,13 +35,8 @@
       <div id="wipe" aria-hidden="true"><div class="band"></div></div>
       <div id="flash" aria-hidden="true"></div>
 
-      <div id="characters">
-        <div class="char yui" data-name="Yui" aria-hidden="true"></div>
-        <div class="char ryu" data-name="Ryu" aria-hidden="true"></div>
-        <div class="char haruto" data-name="Haruto" aria-hidden="true"></div>
-        <div class="char kaoru" data-name="Kaoru" aria-hidden="true"></div>
-        <div class="char kaito" data-name="Kaito" aria-hidden="true"></div>
-      </div>
+      <!-- one sprite per character in game.json -->
+      <div id="characters"></div>
 
       <div id="choiceOverlay" class="hidden"></div>
 
@@ -65,24 +60,9 @@
       </div>
     </div>
 
-    <div id="devPanel" class="hidden" aria-live="polite" aria-hidden="true">
-      <h3>Developer Mode</h3>
-      <div class="row">
-        <label>Ryu: <input id="ryuLove" type="number" min="0" max="99" step="1"></label>
-        <label>Haruto: <input id="harutoLove" type="number" min="0" max="99" step="1"></label>
-        <label>Kaoru: <input id="kaoruLove" type="number" min="0" max="99" step="1"></label>
-        <button id="applyLove">Set</button>
-      </div>
-      <div class="row">
-        <button id="nextDay">Next Day</button>
-        <button id="forceEnd">Force Ending Check</button>
-        <button id="resetGame">Reset Game</button>
-      </div>
-      <div id="debugLine"></div>
-    </div>
+    <!-- filled from game.json "dev" -->
+    <div id="devPanel" class="hidden" aria-live="polite" aria-hidden="true"></div>
   </div>
-
-  <script src="assets/script.js?v=20261204b"></script>
 
   <!-- Title Screen -->
   <div id="titleScreen" aria-hidden="false">
@@ -103,5 +83,6 @@
       </div>
     </div>
   </div>
+  <script type="module" src="engine/main.js" data-game="game.json"></script>
 </body>
 </html>
