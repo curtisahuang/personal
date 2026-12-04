@@ -159,7 +159,6 @@
         { speaker: "Narrator", text: "*I have a boyfriend.*" },
         { speaker: "Yui", text: "...Which makes me the last single person in the friend group. |At Christmas." },
         { speaker: "Yui", text: "Nope. ^Absolutely not.^ Fourteen days is plenty of time to find someone special." },
-        { speaker: "Narrator", text: "A tip, from someone who has seen this genre before: pay attention to what people love. Sports. Buildings. Loud guitars. *Lunch.*" },
         { speaker: "Narrator", text: "Hearts are mostly made of small things, noticed." },
         { speaker: "Yui", text: "Okay, Yui. Deep breath. |~Let's do this.~" },
       ], () => startDay());
