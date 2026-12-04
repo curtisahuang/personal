@@ -1460,8 +1460,10 @@
     if (el.speaker.textContent !== speaker) {
       el.speaker.textContent = speaker;
       el.speaker.classList.remove("pop");
-      void el.speaker.offsetWidth;
-      el.speaker.classList.add("pop");
+      if (!voice.narration) {
+        void el.speaker.offsetWidth;
+        el.speaker.classList.add("pop");
+      }
     }
     spotlightSpeaker(speaker, voice);
     startTyping(text, voice.speed);

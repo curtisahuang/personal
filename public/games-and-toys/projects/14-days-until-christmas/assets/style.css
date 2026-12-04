@@ -633,7 +633,8 @@ body {
   from { transform: translateY(-50%) scale(0.75); opacity: 0; }
   to   { transform: translateY(-50%) scale(1); opacity: 1; }
 }
-#dialogueBox.narration #speaker { opacity: 0; }
+/* narration has no name tab; animation: none stops the pop-in from flashing it */
+#dialogueBox.narration #speaker { opacity: 0; visibility: hidden; animation: none; }
 #dialogueBox.narration #text { color: #dfe4f5; }
 #dialogueBox.system #text { text-align: center; font-weight: 700; }
 
