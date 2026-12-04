@@ -148,6 +148,7 @@
       chars: ["yui"],
       style: "card",
       card: {
+        jp: "十二月十一日",
         kicker: "Prologue · December 11",
         title: "The Hasegawa House",
         sub: "A love story, possibly. Starring you.",
@@ -156,7 +157,7 @@
       queueScene([
         { speaker: "Narrator", text: "You are Yui Hasegawa: ordinary high schooler, extraordinary timing." },
         { speaker: "Narrator", text: "Ten minutes ago, your best friend Mei texted you three words and forty-one heart emojis." },
-        { speaker: "Narrator", text: "*I have a boyfriend.*" },
+        { speaker: "Narrator", text: "*I have a boyfriend.*", fx: "quake" },
         { speaker: "Yui", text: "...Which makes me the last single person in the friend group. |At Christmas." },
         { speaker: "Yui", text: "Nope. ^Absolutely not.^ Fourteen days is plenty of time to find someone special." },
         { speaker: "Narrator", text: "Hearts are mostly made of small things, noticed." },
@@ -301,6 +302,7 @@
       bg: "classroom",
       style: "card",
       card: {
+        jp: `十二月${kanjiNum(25 - dayNum)}日`,
         kicker: `Day ${15 - dayNum} · December ${25 - dayNum}`,
         title: `<span class="num">${dayNum}</span> ${unit} until Christmas`,
         sub: daySubtitle(dayNum),
@@ -731,7 +733,7 @@
     const pairName = winner ? `Yui & ${titleCase(winner)}` : "Yui & Kaito";
     const addReplay = () => {
       state.transitioning = true;
-      el.dialogueBox.classList.add("away");
+      el.dialogueBox.classList.add("offstage");
       showVeil({
         kicker: state.hard && winner ? "Secret Ending" : "",
         title: "The End",
@@ -791,7 +793,7 @@
       style: "card",
       warm: true,
       hold: 1900,
-      card: { kicker: "December 24", title: "Christmas Eve", sub },
+      card: { jp: "十二月二十四日", kicker: "December 24", title: "Christmas Eve", sub },
     });
 
     // If hard mode and eligible -> show long-form secret ending
@@ -1091,7 +1093,7 @@
       warm: true,
       hold: 1900,
       music: "christmas",
-      card: { kicker: "December 24", title: "Christmas Eve", sub: "No date. Just a little brother, a lot of blankets, and the good mugs." },
+      card: { jp: "十二月二十四日", kicker: "December 24", title: "Christmas Eve", sub: "No date. Just a little brother, a lot of blankets, and the good mugs." },
     };
     queueEnding([
       { speaker: "Narrator", text: "Christmas Eve arrives anyway, gentle and bright." },
@@ -1280,6 +1282,7 @@
     if (next) {
       if (next.show) showOnly(...next.show);
       setDialogue(next.speaker, next.text);
+      playFx(next.fx);
     } else {
       advanceScene();
     }
@@ -1357,6 +1360,7 @@
       showOnly(...next.show);
     }
     setDialogue(next.speaker, next.text);
+    playFx(next.fx);
   }
 
   // ---------- Dynamic text rendering ----------
@@ -1490,12 +1494,30 @@
     const { frag, glyphs } = renderMarkup(String(text ?? ""));
     el.text.innerHTML = "";
     el.text.appendChild(frag);
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    caret.setAttribute("aria-hidden", "true");
+    caret.textContent = "❄";
+    el.text.appendChild(caret);
+    fitText();
     el.dialogueBox.classList.remove("done");
     typing.glyphs = glyphs;
     typing.idx = 0;
     typing.speed = speed || 22;
     typing.active = true;
     scheduleNextTick(60);
+  }
+
+  // The message window has a fixed height; very long lines step the font down until they fit
+  function fitText() {
+    const t = el.text;
+    t.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(t).fontSize) || 20;
+    const min = size * 0.72;
+    while (t.scrollHeight > t.clientHeight + 1 && size > min) {
+      size -= 1;
+      t.style.fontSize = `${size}px`;
+    }
   }
 
   function scheduleNextTick(delay) {
@@ -1654,19 +1676,22 @@
   function setCard(card) {
     const node = byId("sceneCard");
     if (!node) return;
+    node.querySelector(".card-jp").textContent = card.jp || "";
     node.querySelector(".card-kicker").textContent = card.kicker || "";
     node.querySelector(".card-title").innerHTML = card.title || "";
     node.querySelector(".card-sub").textContent = card.sub || "";
   }
 
-  function showVeil(card, warm) {
+  // clear = the card floats on top of the wipe's solid body instead of its own backdrop
+  function showVeil(card, warm, clear) {
     const veil = byId("veil");
     const cardNode = byId("sceneCard");
-    veil.classList.toggle("warm", !!warm);
+    veil.classList.toggle("warm", !!warm && !clear);
+    veil.classList.toggle("clear", !!clear);
     if (card) setCard(card);
     cardNode.classList.remove("show");
     veil.classList.add("show");
-    if (card) setTimeout(() => cardNode.classList.add("show"), 260);
+    if (card) setTimeout(() => cardNode.classList.add("show"), 220);
   }
   function hideVeil() {
     byId("sceneCard")?.classList.remove("show");
@@ -1683,57 +1708,96 @@
     locationTimer = setTimeout(() => tag.classList.remove("show"), 2200);
   }
 
+  // ---------- Candy-cane wipe ----------
+  const WIPE_MS = 660;
+  function wipeCover(warm) {
+    const w = byId("wipe");
+    if (!w) return Promise.resolve();
+    w.classList.toggle("warm", !!warm);
+    w.classList.remove("leave");
+    void w.offsetWidth;
+    w.classList.add("cover");
+    return wait(WIPE_MS);
+  }
+  function wipeLeave() {
+    const w = byId("wipe");
+    if (!w) return Promise.resolve();
+    w.classList.add("leave");
+    w.classList.remove("cover");
+    return wait(WIPE_MS).then(() => {
+      // snap back to the starting side, off-screen, for next time
+      w.classList.remove("leave");
+    });
+  }
+
+  // ---------- Dramatic line effects (flash / quake) ----------
+  function playFx(fx) {
+    if (!fx) return;
+    const list = Array.isArray(fx) ? fx : [fx];
+    if (list.includes("flash")) {
+      const f = byId("flash");
+      if (f) { f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+    }
+    if (list.includes("quake")) {
+      const sc = byId("scene");
+      if (sc) { sc.classList.remove("quake"); void sc.offsetWidth; sc.classList.add("quake"); }
+    }
+  }
+
   /**
-   * Move to a new scene.
-   *  style "cross": characters step out, background dissolves, new characters step in.
-   *  style "card":  fade to a snowy title card (new day, Christmas Eve...), then reveal.
+   * Move to a new scene: a diagonal candy-cane wipe sweeps across, the scene changes
+   * underneath its solid body (optionally showing a date-stamp card), then it sweeps off.
+   * The message window never moves; it just clears while the wipe is up.
    */
   let transitionToken = 0;
   function sceneTransition(opts, done) {
-    const { bg, chars = [], style = "cross", card = null, tag = null, warm = false, hold = 1500, music = null } = opts;
+    const { bg, chars = [], card = null, tag = null, warm = false, hold = 1500, music = null } = opts;
     const token = ++transitionToken;
+    const alive = () => token === transitionToken;
     state.transitioning = true;
     stopTyping();
     el.dialogueBox.classList.add("away");
+    el.dialogueBox.classList.remove("done");
     el.choiceOverlay.classList.add("hidden");
-    showOnly();
     if (music) { if (!titleVisible()) crossfadeTo(music, { duration: 900 }); }
     else musicFor(bg);
 
-    const reveal = () => {
-      if (token !== transitionToken) return;
-      showOnly(...chars);
-      if (tag) showLocationTag(tag);
-      setTimeout(() => {
-        if (token !== transitionToken) return;
-        el.text.innerHTML = "";
-        el.dialogueBox.classList.remove("away");
-        state.transitioning = false;
-        done && done();
-      }, chars.length ? 520 : 260);
-    };
-
     const ready = preloadBg(bg);
-
-    if (style === "card") {
-      showVeil(card, warm);
-      Promise.all([ready, wait(650)]).then(() => {
-        if (token !== transitionToken) return;
+    wipeCover(warm)
+      .then(() => ready)
+      .then(() => {
+        if (!alive()) return;
+        // swap everything while the screen is covered
+        showOnly();
+        el.text.innerHTML = "";
         applyCharacterArtVariant(bg);
         paintBackground(el.background, bg);
-        return wait(hold);
-      }).then(() => {
-        if (token !== transitionToken) return;
-        hideVeil();
-        setTimeout(reveal, 380);
+        if (card) {
+          showVeil(card, warm, true);
+          return wait(hold + 500).then(() => { if (alive()) hideVeil(); return wait(420); });
+        }
+        return wait(140);
+      })
+      .then(() => {
+        if (!alive()) return;
+        wipeLeave();
+        // sprites fade in as the wipe uncovers them
+        setTimeout(() => { if (alive()) showOnly(...chars); }, 260);
+        if (tag) setTimeout(() => { if (alive()) showLocationTag(tag); }, 420);
+        setTimeout(() => {
+          if (!alive()) return;
+          el.dialogueBox.classList.remove("away");
+          state.transitioning = false;
+          done && done();
+        }, WIPE_MS - 80);
       });
-    } else {
-      Promise.all([ready, wait(240)]).then(() => {
-        if (token !== transitionToken) return;
-        applyCharacterArtVariant(bg);
-        crossfadeBackground(bg, reveal);
-      });
-    }
+  }
+
+  // 11 -> 十一, 24 -> 二十四 (for the date-stamp cards)
+  function kanjiNum(n) {
+    const d = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+    const tens = Math.floor(n / 10), ones = n % 10;
+    return (tens > 1 ? d[tens] : "") + (tens ? "十" : "") + d[ones];
   }
 
   function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -2050,7 +2114,7 @@
         { speaker: "Ryu", text: "Roger that." },
       ],
       10: [
-        { speaker: "Ryu", text: "I like you. |There, I said it. Didn’t even slow me down." },
+        { speaker: "Ryu", text: "I like you. |There, I said it. Didn’t even slow me down.", fx: "flash" },
         { speaker: "Yui", text: "Good. I want you fast and honest." },
         { speaker: "Narrator", text: "His confidence sits closer now, like a shared jacket." },
         { speaker: "Ryu", text: "If scouts call, I still want riverside runs with you." },
@@ -2092,7 +2156,7 @@
         { speaker: "Narrator", text: "The echo in the gym feels like applause." },
       ],
       13: [
-        { speaker: "Ryu", text: "Confession time. |I love you." },
+        { speaker: "Ryu", text: "Confession time. |I love you.", fx: "flash" },
         { speaker: "Yui", text: "I love you, too." },
         { speaker: "Narrator", text: "For a breath, even the squeaky floor holds still." },
         { speaker: "Ryu", text: "Run with me tomorrow. Not to get faster. Just to go together." },
@@ -2271,7 +2335,7 @@
         { speaker: "Haruto", text: "Cheers." },
       ],
       11: [
-        { speaker: "Haruto", text: "I like you. Not just as a variable in my day. As the constant." },
+        { speaker: "Haruto", text: "I like you. Not just as a variable in my day. As the constant.", fx: "flash" },
         { speaker: "Yui", text: "Then let’s build something steady." },
         { speaker: "Narrator", text: "His blush is shy scaffolding around a brave heart." },
         { speaker: "Yui", text: "Design me a home." },
@@ -2299,7 +2363,7 @@
         { speaker: "Haruto", text: "Good." },
       ],
       13: [
-        { speaker: "Haruto", text: "I... |love you." },
+        { speaker: "Haruto", text: "I... |love you.", fx: "flash" },
         { speaker: "Yui", text: "I love you, too." },
         { speaker: "Narrator", text: "The library air turns tender, like pages about to be bookmarked." },
         { speaker: "Haruto", text: "Let’s build slowly. Deliberately." },
@@ -2476,7 +2540,7 @@
         { speaker: "Kaoru", text: "Do that." },
       ],
       11: [
-        { speaker: "Kaoru", text: "Fine. I like you. It’s *inconvenient.* Don’t make me say it again." },
+        { speaker: "Kaoru", text: "Fine. I like you. It’s *inconvenient.* Don’t make me say it again.", fx: "flash" },
         { speaker: "Yui", text: "I’ll record it and loop it forever." },
         { speaker: "Narrator", text: "He looks away. The sky does not." },
         { speaker: "Yui", text: "What happens now?" },
@@ -2504,7 +2568,7 @@
         { speaker: "Kaoru", text: "Good." },
       ],
       13: [
-        { speaker: "Kaoru", text: "Listen. |I love you. |Don’t make it weird." },
+        { speaker: "Kaoru", text: "Listen. |I love you. |Don’t make it weird.", fx: "flash" },
         { speaker: "Yui", text: "I love you, too." },
         { speaker: "Narrator", text: "The city wind softens like it respects the confession." },
         { speaker: "Kaoru", text: "Help me pass. I’ll write you songs. We’ll eat curry on the roof when it’s all over." },
@@ -2601,7 +2665,7 @@
     //   }
     // });
 
-    window.addEventListener("resize", alignPortraits);
+    window.addEventListener("resize", () => { alignPortraits(); fitText(); });
 
     el.devToggle.addEventListener("click", () => {
       if (state.hard && state.day === 14) {
@@ -2675,8 +2739,9 @@
     transitionToken++; // cancel any in-flight scene transition
     state.transitioning = false;
     hideVeil();
-    el.dialogueBox.classList.remove("away");
+    el.dialogueBox.classList.remove("away", "offstage");
     el.choiceOverlay.classList.add("hidden");
+    byId("wipe")?.classList.remove("cover", "leave");
     state.day = 14;
     state.love.ryu = 0;
     state.love.haruto = 0;
