@@ -1,0 +1,165 @@
+{
+  "scenes": {
+    "evening": [
+      {
+        "if": "scene('kaito.night' + day)",
+        "then": [
+          {
+            "transition": { "bg": "home", "chars": ["kaito"], "tag": "Home <span class=\"dim\">· evening</span>" }
+          },
+          { "include": "kaito.night{day}" }
+        ],
+        "else": [
+          { "transition": { "bg": "home", "tag": "Home <span class=\"dim\">· evening</span>" } },
+          { "speaker": "Narrator", "pick": "evening.opens" }
+        ]
+      },
+      { "run": "suitorsByLove" },
+      {
+        "each": "suitors",
+        "as": "s",
+        "steps": [{ "speaker": "Yui", "pick": "evening.thoughts.{s.key}.{s.mood}" }]
+      },
+      {
+        "eval": {
+          "fillers": "len(suitors) == 0 ? 2 : scene('kaito.night' + day) ? 0 : max(0, 3 - len(suitors))"
+        }
+      },
+      { "speaker": "Yui", "pick": "evening.general", "count": "fillers" },
+      { "speaker": "Yui", "pick": "evening.closes" },
+      { "add": { "day": -1 } },
+      { "if": "day <= 0", "then": [{ "goto": "ending" }] },
+      { "goto": "morning" }
+    ],
+    "kaito.night14": [
+      { "speaker": "Narrator", "text": "Kaito has claimed the entire kotatsu like he pays rent." },
+      { "speaker": "Kaito", "text": "You're home late. Detention or a *boyfriend*?" },
+      { "speaker": "Yui", "text": "Neither. Move your feet." },
+      { "speaker": "Kaito", "text": "Can't. They're load-bearing." },
+      { "speaker": "Narrator", "text": "You shove your feet under anyway. They are freezing. He yelps. Justice." }
+    ],
+    "kaito.night12": [
+      { "speaker": "Kaito", "text": "Yui. Yui. Yui. |Yui." },
+      { "speaker": "Yui", "text": "*What.*" },
+      { "speaker": "Kaito", "text": "Nothing. Just checking you still work." },
+      { "speaker": "Yui", "text": "I'm selling you to the neighbors." },
+      { "speaker": "Kaito", "text": "They already said no." }
+    ],
+    "kaito.night10": [
+      { "speaker": "Narrator", "text": "Your last pudding cup sits on the counter, licked clean. A sticky note: *IOU. —K*" },
+      { "speaker": "Yui", "text": "Kaito! That was *mine!*" },
+      { "speaker": "Kaito", "text": "It was a gift from future you!" },
+      { "speaker": "Yui", "text": "Future me is pressing charges." },
+      { "speaker": "Narrator", "text": "Later, two new pudding cups appear in the fridge. One has YUI on it in truly terrible handwriting." }
+    ],
+    "kaito.night7": [
+      { "speaker": "Kaito", "text": "So which one is it? Running guy? Library guy? Angry guitar guy?" },
+      { "speaker": "Yui", "text": "How do you even— |Stay out of my life." },
+      { "speaker": "Kaito", "text": "Your life is very loud. The walls are thin." },
+      { "speaker": "Kaito", "text": "...Whoever it is, they'd better be nice to you. Or I'll be ^extremely annoying^ at them." },
+      { "speaker": "Yui", "text": "You're extremely annoying at *everyone*." },
+      { "speaker": "Kaito", "text": "Exactly. Imagine me on purpose." }
+    ],
+    "kaito.night4": [
+      { "speaker": "Narrator", "text": "A sniffle comes from under the kotatsu, buried to the chin. One hand pokes out holding a game controller." },
+      { "speaker": "Kaito", "text": "I'm dying." },
+      { "speaker": "Yui", "text": "You have a cold." },
+      { "speaker": "Kaito", "text": "A ^fatal^ cold. I want the good mugs at my funeral." },
+      { "speaker": "Narrator", "text": "You make him ginger tea anyway. In the good mug. He sniffles, and blames the cold." },
+      { "speaker": "Kaito", "text": "...Thanks, Yui." },
+      { "speaker": "Yui", "text": "Don't get used to it." }
+    ],
+    "kaito.night2": [
+      { "speaker": "Kaito", "text": "Hey. Are you doing something on Christmas Eve? Like a *date* thing?" },
+      { "speaker": "Yui", "text": "Why? Worried?" },
+      { "speaker": "Kaito", "text": "No. |It's whatever. The house is just really quiet when you're out." },
+      { "speaker": "Narrator", "text": "He says it to the TV, not to you." },
+      { "speaker": "Yui", "text": "If I'm home, you're making the cocoa." },
+      { "speaker": "Kaito", "text": "Only if I get extra marshmallows." },
+      { "speaker": "Narrator", "text": "Annoying. Sniffly. Eats your pudding. |Still your little brother." }
+    ]
+  },
+  "data": {
+    "evening": {
+      "opens": [
+        "Home. The quiet wraps around you like a warm scarf.",
+        "The front door clicks shut behind you. Your thoughts keep walking.",
+        "Shoes off. You set the day down gently on the shelf by the keys.",
+        "The heater purrs. The window reflects a very thoughtful you.",
+        "You press cold hands to your cheeks until the blush calms down. It doesn't.",
+        "Your room smells like paper and peppermint. Maybe a little like hope.",
+        "Kaito is yelling at a video game downstairs. Home sweet home."
+      ],
+      "general": [
+        "Did I make space for kindness today? I think so.",
+        "Tiny braveries add up. I felt a few today.",
+        "I'm learning that paying attention is a kind of love language.",
+        "Note to self: listen first. Then smile.",
+        "Tomorrow: show up. Even if it's quietly.",
+        "Progress counts, even if it's just one step and one grin.",
+        "Collecting good moments like train tickets in a coat pocket."
+      ],
+      "closes": [
+        "Okay, Yui. Sleep. Tomorrow gets the next draft.",
+        "I'll set my courage next to my alarm. We'll wake up together.",
+        "Deep breath. I'm closer than I was yesterday.",
+        "Pillow pact: rest now, sparkle later.",
+        "Lights off. Hope on low-power mode.",
+        "Goodnight, almost-Christmas."
+      ],
+      "thoughts": {
+        "ryu": {
+          "low": [
+            "Ryu's focus is a little contagious. I think I caught some.",
+            "He keeps showing up to that gym. I keep noticing.",
+            "Determination looks... weirdly good on him."
+          ],
+          "mid": [
+            "Around Ryu, even the air has a pace I want to match.",
+            "His grin after a good run should honestly be illegal.",
+            "He makes effort look like a love letter to tomorrow."
+          ],
+          "high": [
+            "I want to be at Ryu's finish lines. And his starting lines.",
+            "When he runs, my thoughts sprint after him and don't even get tired.",
+            "I'm not scared of his future. I want to help map it."
+          ]
+        },
+        "haruto": {
+          "low": [
+            "Haruto's quiet felt steady today. Like a good chair.",
+            "He measures light like it matters. Maybe it does.",
+            "I like who I am when we talk slowly."
+          ],
+          "mid": [
+            "Haruto set a chair at the perfect angle, and somehow it was for me.",
+            "The way he cares about details makes my chest feel... organized.",
+            "We talked softly and it sounded like plans."
+          ],
+          "high": [
+            "I can almost see the house Haruto will build. Light, tea, room for two.",
+            "He says \"slowly\" like it's a promise. I believe him.",
+            "If courage had a floor plan, he drew one for me today."
+          ]
+        },
+        "kaoru": {
+          "low": [
+            "Kaoru's sharp edges have soft spots. He tries, even when it's messy.",
+            "He's rude to the wind and I laughed anyway.",
+            "There's a melody in the silence after he talks."
+          ],
+          "mid": [
+            "Kaoru pretends not to care, then cares twice as hard.",
+            "He let me keep the rhythm for a second. It fit.",
+            "That look he does, defiant and then shy, is on loop in my head."
+          ],
+          "high": [
+            "Kaoru's storms come with weather reports now. I like reading them together.",
+            "I think his songs already have my name in the margins.",
+            "He asked me to stay. My answer is becoming a habit."
+          ]
+        }
+      }
+    }
+  }
+}

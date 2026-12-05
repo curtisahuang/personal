@@ -1,0 +1,86 @@
+{
+  "scenes": {
+    "lunch": [
+      { "run": "lunchMenu" },
+      {
+        "choice": {
+          "kicker": "Lunch",
+          "title": "What are you having?",
+          "optionsFrom": "lunchMenu",
+          "optionLabel": "{option}{option == special ? data.lunch.specialTag : ''}"
+        }
+      },
+      {
+        "if": "data.lunch.fans[choice]",
+        "then": [{ "add": { "love.{data.lunch.fans[choice]}": "choice == special ? 2 : 1" } }]
+      },
+      { "add": { "stats.lunches.{choice}": 1 } },
+      { "speaker": "Narrator", "pick": "lunch.moments.{choice}" },
+      { "speaker": "Yui", "pick": "lunch.taste.{choice}" },
+      { "speaker": "Narrator", "pick": "lunch.afternoon" },
+      { "speaker": "Narrator", "pick": "lunch.finalBell" },
+      { "goto": "afterSchool" }
+    ]
+  },
+  "data": {
+    "lunch": {
+      "menu": ["Melon-pan", "Curry", "Udon", "Gyoza", "Ramen"],
+      "specialTag": " (today's special)",
+      "fans": { "Melon-pan": "ryu", "Udon": "haruto", "Curry": "kaoru" },
+      "bell": [
+        "The lunch bell rings. Word in the hallway: today's special is *{special}.*",
+        "Lunch. The cafeteria line is already a pilgrimage, and the shrine is *{special}.*",
+        "Your stomach growls exactly on the bell. Today's special: *{special}.*"
+      ],
+      "moments": {
+        "Melon-pan": [
+          "Across the cafeteria, Ryu is demolishing a melon-pan in three bites. You make accidental eye contact mid-chew.",
+          "You get the last melon-pan on the tray. Somewhere behind you, a track-team boy sighs in genuine grief."
+        ],
+        "Udon": [
+          "At the quiet end of the table, Haruto is eating udon with suspiciously perfect posture. He nods at your bowl. Approval?",
+          "The udon is soft, warm, and quiet. A boy with glasses two seats down is having the same thing and reading a book about bridges."
+        ],
+        "Curry": [
+          "You hear the punch-card *clunk* of someone getting their curry stamp. Kaoru, collecting the set. He doesn't look up, but he smirks.",
+          "The curry is spicy enough to clear your sinuses and your doubts. Kaoru, two tables over, raises his spoon at you like a toast."
+        ],
+        "Gyoza": [
+          "The gyoza come out crispy and perfect. You eat all six and feel invincible.",
+          "Gyoza: a dumpling that commits to its crunch. You respect that."
+        ],
+        "Ramen": [
+          "You slurp loudly and with confidence. The ramen deserves it.",
+          "The broth fogs your face like a tiny spa. Ten out of ten."
+        ]
+      },
+      "taste": {
+        "Melon-pan": ["Crunchy top, fluffy middle. That's the dream.", "Sugar for courage. Very scientific."],
+        "Udon": ["Comfort food. I forgive winter a little.", "This is a hug in a bowl."],
+        "Curry": [
+          "Spicy. Brave. I am also spicy and brave.",
+          "My mouth is on fire and I've never been happier."
+        ],
+        "Gyoza": ["Fuel acquired. Heart: optimistic.", "Ten out of ten. Would date this lunch."],
+        "Ramen": ["Okay, that hit the soul.", "Exactly the flavor my day needed."]
+      },
+      "afternoon": [
+        "Afternoon classes drift by like snow outside the window.",
+        "The afternoon passes in a haze of chalk dust and daydreams.",
+        "Sixth period happens, technically. Your brain was elsewhere.",
+        "The heater ticks. The clock ticks. Eventually, the bell rings."
+      ],
+      "finalBell": [
+        "The final bell drifts down like snow. Where next?",
+        "Backpacks zip. The hallway hums. Where do your feet take you?",
+        "Freedom jingles like keys. Library, gym, or rooftop?",
+        "The clock strikes freedom o'clock. Choose your adventure.",
+        "Winter air waits past the doors like a fresh page.",
+        "Homework can wait one scene. Where does the plot want you?",
+        "You tie your scarf like a promise and pick a direction.",
+        "Afternoon light paints arrows on the floor. Follow one.",
+        "Your feet decide first. Your heart catches up, smiling."
+      ]
+    }
+  }
+}

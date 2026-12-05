@@ -1,0 +1,140 @@
+{
+  "title": {
+    "background": "title",
+    "music": "title",
+    "snow": { "density": 1, "speed": 1, "wind": 0.25 },
+    "continueLabel": { "text": "Continue ({day <= 0 ? 'Christmas Eve' : day + (day == 1 ? ' day' : ' days') + ' left'})" },
+    "confirmNew": {
+      "text": "Start a new game? Your saved game ({day <= 0 ? 'Christmas Eve' : day + (day == 1 ? ' day' : ' days') + ' left'}) will be lost.",
+      "yes": "Start over",
+      "no": "Keep my game"
+    },
+    "toggle": {
+      "var": "hard",
+      "key": "h",
+      "hint": ".title-hardmode-hint",
+      "on": "Hard Mode enabled",
+      "off": "Hard Mode disabled",
+      "nextGame": "for your next new game"
+    }
+  },
+  "story": [
+    "story/prologue.json",
+    "story/morning.json",
+    "story/quiz.json",
+    "story/lunch.json",
+    "story/after-school.json",
+    "story/hangouts/ryu.json",
+    "story/hangouts/haruto.json",
+    "story/hangouts/kaoru.json",
+    "story/evening.json",
+    "story/endings.json",
+    "story/dev.json"
+  ],
+  "rules": "rules.js",
+  "start": { "new": "prologue", "resume": "resume", "resumeIf": "day < 14" },
+  "vars": {
+    "day": 14,
+    "love": { "ryu": 0, "haruto": 0, "kaoru": 0 },
+    "progress": { "ryu": -1, "haruto": -1, "kaoru": -1 },
+    "stats": {
+      "lunches": { "Melon-pan": 0, "Curry": 0, "Udon": 0, "Gyoza": 0, "Ramen": 0 },
+      "quizzes": { "correct": 0, "total": 0 }
+    },
+    "hard": false,
+    "eve": false
+  },
+  "save": {
+    "key": "xmas14_state",
+    "vars": ["day", "love", "progress", "stats", "hard"],
+    "muteKey": "xmas14_muted"
+  },
+  "characters": {
+    "yui": { "name": "Yui", "sprites": { "default": "images/char/yui_b.png" } },
+    "ryu": {
+      "name": "Ryu",
+      "sprites": { "default": "images/char/ryu_a.png", "christmas": "images/char/ryu_b.png" }
+    },
+    "haruto": {
+      "name": "Haruto",
+      "sprites": { "default": "images/char/haruto_a.png", "christmas": "images/char/haruto_b.png" }
+    },
+    "kaoru": {
+      "name": "Kaoru",
+      "sprites": { "default": "images/char/kaoru_a.png", "christmas": "images/char/kaoru_b.png" }
+    },
+    "kaito": { "name": "Kaito", "sprites": { "default": "images/char/kaito_a.png" } }
+  },
+  "speakers": {
+    "Yui": { "color": "#d14b80", "speed": 24 },
+    "Ryu": { "color": "#d9621f", "speed": 19 },
+    "Haruto": { "color": "#1f7a78", "speed": 32 },
+    "Kaoru": { "color": "#5244c4", "speed": 28 },
+    "Kaito": { "color": "#2f6fc0", "speed": 20 },
+    "Mei": { "color": "#b9418f", "speed": 17 },
+    "Teacher": { "color": "#7a5636", "speed": 24 },
+    "Narrator": { "color": "#4a5068", "speed": 20, "narration": true },
+    "System": { "color": "#0b1220", "speed": 18, "system": true }
+  },
+  "defaultVoice": { "color": "#3a4560", "speed": 22 },
+  "backgrounds": {
+    "title": { "image": "images/bg/bg_title.png" },
+    "home": { "image": "images/bg/bg_home.png" },
+    "classroom": { "image": "images/bg/bg_classroom.png" },
+    "library": { "image": "images/bg/bg_library.png", "music": "haruto" },
+    "gym": { "image": "images/bg/bg_gym.png", "music": "ryu" },
+    "rooftop": { "image": "images/bg/bg_rooftop.png", "music": "kaoru" },
+    "christmas": { "image": "images/bg/bg_christmas.png", "music": "christmas", "sprites": "christmas" }
+  },
+  "music": {
+    "default": "bg",
+    "volume": 0.7,
+    "tracks": {
+      "title": "music/bg_title.mp3",
+      "bg": "music/bg_music.mp3",
+      "christmas": "music/bg_christmas.mp3",
+      "haruto": "music/haruto_theme.mp3",
+      "kaoru": "music/kaoru_theme.mp3",
+      "ryu": "music/ryu_theme.mp3"
+    }
+  },
+  "hud": {
+    "counter": "{eve ? 'Christmas Eve' : day <= 0 ? 'Christmas Day' : day + ' ' + (day == 1 ? 'day' : 'days') + ' until Christmas'}",
+    "flags": { "hardModeBadge": "hard" }
+  },
+  "dev": {
+    "fields": [
+      { "group": "Love", "label": "Ryu", "var": "love.ryu" },
+      { "group": "Love", "label": "Haruto", "var": "love.haruto" },
+      { "group": "Love", "label": "Kaoru", "var": "love.kaoru" },
+      { "group": "Trivia", "label": "Correct", "var": "stats.quizzes.correct" },
+      { "group": "Trivia", "label": "Asked", "var": "stats.quizzes.total" },
+      { "group": "Lunches eaten", "label": "Melon-pan", "var": "stats.lunches.Melon-pan" },
+      { "group": "Lunches eaten", "label": "Curry", "var": "stats.lunches.Curry" },
+      { "group": "Lunches eaten", "label": "Udon", "var": "stats.lunches.Udon" },
+      { "group": "Lunches eaten", "label": "Gyoza", "var": "stats.lunches.Gyoza" },
+      { "group": "Lunches eaten", "label": "Ramen", "var": "stats.lunches.Ramen" }
+    ],
+    "actions": [
+      { "label": "Next Day", "scene": "dev.nextDay" },
+      { "label": "Force Ending Check", "scene": "ending" }
+    ],
+    "disabledIf": "hard && day == 14",
+    "disabledMessage": "Dev Console is disabled for Hard Mode!",
+    "debug": "Dev: day={day} | ryu={love.ryu} haruto={love.haruto} kaoru={love.kaoru} | trivia {stats.quizzes.correct}/{stats.quizzes.total}"
+  },
+  "credits": {
+    "title": "14 Days Until Christmas",
+    "seconds": 32,
+    "roles": [
+      ["Director", "Curtis"],
+      ["Programming", "Claude"],
+      ["Music", "Suno"],
+      ["Art", "Midjourney"],
+      ["Starring", "Yui · Ryu · Haruto · Kaoru"],
+      ["Also Starring", "Kaito, as Little Brother"],
+      ["Cameo", "Mei & Tomo's matching mittens"],
+      ["Special Thanks", "You, for playing"]
+    ]
+  }
+}

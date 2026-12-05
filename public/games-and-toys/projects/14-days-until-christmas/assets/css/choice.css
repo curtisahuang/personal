@@ -1,0 +1,123 @@
+/* Choice overlay: quiz and choice panel, the 4/2/1 answer grid, right/wrong feedback. */
+
+/* ---------- Choice Overlay ---------- */
+#choiceOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* minmax(0, …) lets the panel's max-height resolve, so it scrolls instead of sliding under the message window */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  z-index: 47;
+  /* keep choices in the space above the message window */
+  padding: clamp(52px, 10vh, 70px) 16px calc(var(--dlg-h) + clamp(16px, 4vh, 30px));
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.25), rgba(6, 10, 22, 0.55));
+  animation: fadeIn 240ms ease;
+}
+#choiceOverlay.hidden { display: none; }
+
+.choicePanel {
+  width: min(760px, 94vw);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  background: rgba(12, 17, 36, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  color: #f7f3ec;
+  animation: panelIn 380ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+.choiceKicker {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffd27a;
+  margin-bottom: 6px;
+}
+.choiceTitle {
+  font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  margin-bottom: 14px;
+}
+/* Answers: 1 column on phones, 2 on mid widths, 4 on wide screens (never more columns than answers; --n is set in showChoice) */
+.choiceOptions { --cols: 1; display: grid; gap: 10px; grid-template-columns: repeat(min(var(--cols), var(--n, 1)), minmax(0, 1fr)); }
+@media (min-width: 640px) and (max-width: 1099px) {
+  .choiceOptions { --cols: 2; }
+  /* an odd answer out spans the row rather than leaving a gap */
+  .choiceBtn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .choicePanel { width: min(1200px, 94vw); }
+  .choiceOptions { --cols: 4; }
+}
+/* Short windows (very wide aspect ratios, landscape phones): tighten everything so the answers stay above the message window */
+@media (max-height: 640px) {
+  .choicePanel { padding: 12px 14px; }
+  .choiceKicker { margin-bottom: 2px; }
+  .choiceTitle { margin-bottom: 8px; font-size: clamp(1rem, 0.9rem + 0.3vw, 1.15rem); }
+  .choiceOptions { gap: 6px; }
+  .choiceBtn { padding: 8px 12px; }
+}
+.choiceBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-left: 3px solid rgba(255, 210, 122, 0.6);
+  border-radius: 10px;
+  color: #f7f3ec;
+  font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  animation: btnIn 360ms cubic-bezier(.22,1,.36,1) forwards;
+  animation-delay: calc(80ms + var(--i) * 70ms);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+@keyframes btnIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+.choiceBtn .key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.choiceBtn:hover, .choiceBtn:focus-visible {
+  background: rgba(255, 210, 122, 0.16);
+  border-color: rgba(255, 210, 122, 0.7);
+  transform: translateX(4px);
+  outline: none;
+}
+.choiceOptions.locked .choiceBtn { pointer-events: none; }
+.choiceOptions.locked .choiceBtn:not(.right):not(.wrong):not(.picked) { animation: none; opacity: 0.35; transition: opacity 200ms ease; }
+.choiceBtn.right  { background: rgba(46, 160, 92, 0.85); border-color: #7fe0a6; animation: none; opacity: 1; }
+.choiceBtn.wrong  { background: rgba(200, 60, 50, 0.85); border-color: #ff9a8f; animation: wrongShake 360ms ease; opacity: 1; }
+.choiceBtn.picked { background: rgba(255, 210, 122, 0.3); border-color: #ffd27a; opacity: 1; }
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}

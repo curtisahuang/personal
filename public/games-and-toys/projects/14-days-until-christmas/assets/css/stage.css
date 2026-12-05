@@ -1,0 +1,276 @@
+/* Stage: backgrounds, location tag, the veil (day cards, ending cards, ending picture) and the credits roll. */
+
+/* ---------- Backgrounds ---------- */
+/* backgrounds hold still (the old slow zoom read as the picture swimming behind the cast) */
+#bgWrap {
+  position: absolute;
+  inset: -2%; /* a little bleed so the quake never shows an edge */
+  overflow: hidden;
+}
+#background, #bgNext {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #c5d7ff 0%, #e8f0ff 40%, #ffffff 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#bgNext {
+  opacity: 0;
+  transition: opacity 750ms ease;
+}
+#bgNext.show { opacity: 1; }
+
+/* Small "you are here" tag for in-day location changes */
+#locationTag {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 46;
+  transform: translate(-50%, -140%);
+  opacity: 0;
+  padding: 8px 16px 8px 14px;
+  border-radius: 999px;
+  background: rgba(11, 18, 32, 0.78);
+  color: #fff;
+  font-family: "Fuzzy Bubbles", cursive;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.25);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  transition: transform 520ms cubic-bezier(.22,1,.36,1), opacity 320ms ease;
+}
+#locationTag.show { transform: translate(-50%, 0); opacity: 1; }
+#locationTag .dim { opacity: 0.65; font-size: 0.85em; }
+
+/* ---------- Veil (day cards, endings, credits) ---------- */
+#veil {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #1c2b4f 0%, #0b1220 70%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 0s linear 600ms;
+  overflow: hidden;
+  pointer-events: none;
+}
+#veil.show {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 600ms ease, visibility 0s;
+}
+#veil.clear { background: transparent; padding-bottom: calc(var(--dlg-h) + 14px); }
+#veil.clear .snow { opacity: 0.35; }
+#veil.warm { background: radial-gradient(ellipse at 50% 45%, #5a2433 0%, #1a0d18 75%); }
+#veil.interactive { pointer-events: auto; }
+/* Ending: the scene (and the couple in it) stays fully visible behind the cards */
+#veil.ending {
+  background: transparent;
+  place-items: start center;
+  padding-top: clamp(16px, 7vh, 72px);
+}
+#veil.ending::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 26, 0.5);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+/* credits and the final card: the scene behind is gone, just black (and the ending picture) */
+#veil.blackout::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 1; transition: opacity 1500ms ease; }
+#veil.blackout .snow, #veil.ending.blackout .snow { opacity: 0; transition: opacity 1500ms ease; }
+#veil.ending .snow { opacity: 0.5; }
+#veil.ending #sceneCard { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+#veil.ending #creditsRoll { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
+/* the couple's ending illustration: centered behind the credits and the final card */
+#endingArt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(84vh, 92vw);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transform: translate(-50%, -48%) scale(0.97);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 1200ms ease, transform 1600ms cubic-bezier(0.22, 1, 0.36, 1), filter 1200ms ease;
+  pointer-events: none;
+}
+#endingArt.show { opacity: 1; transform: translate(-50%, -50%); }
+/* darker while white credit text scrolls over its snowy bottom half */
+#endingArt.dim { filter: brightness(0.55) saturate(0.9); }
+#veil.ending.on-art { place-items: end center; padding: 0 0 clamp(14px, 5vh, 48px); }
+#veil.on-art #sceneCard {
+  padding: 14px clamp(20px, 4vw, 36px) 16px;
+  border-radius: 20px;
+  background: rgba(10, 10, 26, 0.66);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+#veil.on-art .card-title { font-size: clamp(28px, 4.5vw, 46px); }
+#veil.on-art .card-sub { margin-top: 6px; }
+#veil.on-art .card-btn { margin-top: 12px; }
+
+.snow {
+  position: absolute;
+  inset: -100% 0 0 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(3px 3px at 90px 120px, rgba(255,255,255,0.9) 50%, transparent 51%),
+    radial-gradient(2px 2px at 160px 60px, rgba(255,255,255,0.8) 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 230px 170px, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 60px 200px, rgba(255,255,255,0.7) 50%, transparent 51%);
+  background-size: 260px 240px;
+  animation: snowfall 14s linear infinite;
+  opacity: 0.7;
+}
+.snow-b {
+  background-size: 180px 170px;
+  animation-duration: 9s;
+  opacity: 0.45;
+  filter: blur(0.6px);
+}
+@keyframes snowfall {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-40px, 50%, 0); }
+}
+
+#sceneCard {
+  position: relative;
+  text-align: center;
+  color: #fff;
+  padding: 24px;
+  max-width: min(760px, 92vw);
+}
+#sceneCard > div {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition: opacity 600ms ease, transform 700ms cubic-bezier(.22,1,.36,1), filter 600ms ease;
+}
+#sceneCard.show > div { opacity: 1; transform: none; filter: none; }
+#sceneCard.show .card-title { transition-delay: 140ms; }
+#sceneCard.show .card-sub { transition-delay: 320ms; }
+/* classic date-stamp eyecatch: kicker flanked by thin rules */
+#sceneCard .card-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+#sceneCard .card-kicker::before,
+#sceneCard .card-kicker::after {
+  content: "";
+  height: 1px;
+  width: clamp(28px, 8vw, 90px);
+  background: linear-gradient(90deg, transparent, rgba(255, 210, 122, 0.9));
+}
+#sceneCard .card-kicker::after { background: linear-gradient(270deg, transparent, rgba(255, 210, 122, 0.9)); }
+#sceneCard .card-kicker:empty::before, #sceneCard .card-kicker:empty::after { display: none; }
+#sceneCard .card-jp {
+  font-family: "Zen Maru Gothic", sans-serif;
+  font-size: clamp(14px, 2vw, 18px);
+  letter-spacing: 0.4em;
+  color: #ffd27a;
+  opacity: 0.85;
+  margin-bottom: 6px;
+}
+#sceneCard .card-kicker {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+/* dimmer kicker and subtitle; only while shown, so they still fade out with the rest of the card */
+#sceneCard.show .card-kicker { opacity: 0.75; }
+#sceneCard.show .card-sub { opacity: 0.85; }
+#sceneCard .card-title {
+  font-family: "Fuzzy Bubbles", cursive;
+  font-size: clamp(36px, 7vw, 76px);
+  line-height: 1.05;
+  text-shadow: 0 6px 30px rgba(0,0,0,0.5);
+}
+#sceneCard .card-title .num {
+  display: inline-block;
+  color: #ffd27a;
+  text-shadow: 0 0 24px rgba(255, 196, 92, 0.55);
+}
+#sceneCard .card-sub {
+  margin-top: 14px;
+  font-size: clamp(14px, 2.2vw, 18px);
+  font-style: italic;
+}
+#sceneCard .card-btn {
+  margin-top: 28px;
+  appearance: none;
+  border: 2px solid rgba(255,255,255,0.85);
+  border-radius: 24px;
+  padding: 12px 22px;
+  font-family: "Fuzzy Bubbles", cursive;
+  font-weight: 700;
+  font-size: 1.15rem;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+#sceneCard .card-hint {
+  display: block;
+  width: fit-content;
+  max-width: min(30em, 86vw);
+  margin: 14px auto 0;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(10, 10, 26, 0.6);
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-style: normal;
+  line-height: 1.4;
+  color: #ffd27a;
+}
+#sceneCard .card-btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+
+#creditsRoll {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: min(520px, 90vw);
+  transform: translateX(-50%);
+  text-align: center;
+  color: #fff;
+  display: none;
+}
+#creditsRoll.rolling {
+  display: block;
+  will-change: transform;
+  animation: creditsUp var(--roll, 32s) linear forwards;
+}
+#creditsRoll .role {
+  font-size: 0.8rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.65;
+  margin-top: 34px;
+}
+#creditsRoll .who {
+  font-family: "Fuzzy Bubbles", cursive;
+  font-size: 1.7rem;
+  margin-top: 4px;
+}
+#creditsRoll .big {
+  font-family: "Fuzzy Bubbles", cursive;
+  font-size: 2.6rem;
+  margin-bottom: 18px;
+}
+@keyframes creditsUp {
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(-50%, calc(-100% - 100vh), 0); }
+}

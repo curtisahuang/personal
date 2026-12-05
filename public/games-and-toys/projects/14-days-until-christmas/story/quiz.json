@@ -1,0 +1,333 @@
+{
+  "scenes": {
+    "quiz": [
+      { "run": "pickQuiz" },
+      {
+        "choice": {
+          "kicker": "Pop Quiz · {quiz.label}",
+          "title": "{quiz.q}",
+          "optionsFrom": "quiz.options",
+          "answer": "{quiz.answer}"
+        }
+      },
+      { "eval": { "correct": "choice == quiz.answer" } },
+      { "add": { "stats.quizzes.total": 1 } },
+      { "if": "correct", "then": [{ "add": { "love.{quiz.boy}": 1, "stats.quizzes.correct": 1 } }] },
+      { "speaker": "Class", "pick": "{correct ? 'quiz.classCheers' : 'quiz.classGroans'}" },
+      { "speaker": "Teacher", "pick": "{correct ? 'quiz.teacherRight' : 'quiz.teacherWrong'}" },
+      { "speaker": "Narrator", "pick": "lunch.bell" },
+      { "goto": "lunch" }
+    ]
+  },
+  "data": {
+    "quiz": {
+      "classCheers": [
+        "A soft wave of approval rolls through the room.",
+        "A couple of classmates clap. You grin without meaning to.",
+        "Someone whispers, \"Knew it,\" like a tiny fanfare.",
+        "A desk-tap drumroll breaks out. You bow like a very small monarch.",
+        "Your neighbor sticks a note on your elbow. It says *nice.*",
+        "A muffled \"let's gooo\" escapes from the back row.",
+        "Someone pumps a fist so small it could fit in a teacup.",
+        "A chorus of extremely dignified \"mm\" noises approves.",
+        "Notebook margins sprout celebratory confetti doodles.",
+        "A chair squeaks what might be applause. Or jealousy."
+      ],
+      "classGroans": [
+        "A sympathetic groan ripples through the room. You shrug it off.",
+        "You chuckle. The ceiling is very interesting right now.",
+        "Paper rustles like a polite \"oof.\"",
+        "Someone slides you a candy without making eye contact. Solidarity.",
+        "Your neighbor tilts their notes your way. Accidentally on purpose.",
+        "A brave slow clap begins, then dies after one clap. Respect.",
+        "Someone gives you a pity sticker shaped like a star. It still shines.",
+        "You trade a grimace for a grin with a classmate. Deal accepted."
+      ],
+      "teacherRight": [
+        "Correct. I'll alert the Nobel committee.",
+        "You got it right. Please don't strain your back carrying the class.",
+        "Huh. Competence. In *my* classroom. How novel.",
+        "Correct. Frame it. It may never happen again.",
+        "Right answer. Wrong attitude. I'll allow it.",
+        "Correct. I suppose miracles still come in weekday editions.",
+        "Yes. I'll add \"occasionally functional\" to your report card.",
+        "You got it. I'll schedule a parade. Budget: one sticker and a sigh.",
+        "Impressive. I'll pretend I didn't see you guess.",
+        "Correct. Please keep this up. My expectations get lonely.",
+        "Right. Try not to look *so* surprised. I can see it from here.",
+        "Correct. The bar was low, but you cleared it without tripping.",
+        "Correct. Tell your future biographer this was the turning point.",
+        "Right. I'm lowering my sarcasm by two percent. Don't squander it.",
+        "Correct. The chalk just applauded. In powder form."
+      ],
+      "teacherWrong": [
+        "No. Bold of you to be that confident *and* that wrong.",
+        "Incorrect. Your answer took the scenic route to nowhere.",
+        "Not quite. The target was over there. You waved at a lamppost.",
+        "Wrong. But you committed. To the wrong thing, but still.",
+        "Incorrect. A fascinating choice. In an alternate universe.",
+        "Not it. Good idea. The execution tripped over its own shoelaces.",
+        "Wrong. The hint was in the question. The question is now offended.",
+        "No. Thank you for your contribution to the museum of attempts.",
+        "Incorrect. I admire the confidence. I do not admire the result.",
+        "Not quite. You missed by a very romantic distance.",
+        "Nope. But the journey looked *dramatic.*",
+        "Wrong. Please release that answer back into the wild.",
+        "No. That was a creative writing prompt, not a fact.",
+        "Not it. Your guess and the truth are not currently on speaking terms.",
+        "Incorrect. But the courage was adorable.",
+        "No. I'll be grading that as \"ambitious fiction.\""
+      ],
+      "categories": {
+        "architecture": {
+          "label": "Architecture",
+          "boy": "haruto",
+          "questions": [
+            {
+              "q": "Which shape makes a roof truss rigid?",
+              "options": ["Triangle", "Circle", "Square", "Hexagon"],
+              "answer": "Triangle"
+            },
+            {
+              "q": "What do architects call a building's external face?",
+              "options": ["Facade", "Base", "Crown", "Void"],
+              "answer": "Facade"
+            },
+            {
+              "q": "Which material became popular for skyscrapers due to its strength-to-weight ratio?",
+              "options": ["Steel", "Brick", "Marble", "Wood"],
+              "answer": "Steel"
+            },
+            {
+              "q": "Which ancient civilization is famous for column orders like Doric and Ionic?",
+              "options": ["Greek", "Egyptian", "Mayan", "Chinese"],
+              "answer": "Greek"
+            },
+            {
+              "q": "Blueprints today are most often produced using?",
+              "options": ["CAD software", "Typewriters", "Charcoal", "Silk printing"],
+              "answer": "CAD software"
+            },
+            {
+              "q": "Which architectural style is known for flying buttresses?",
+              "options": ["Gothic", "Baroque", "Romanesque", "Modernist"],
+              "answer": "Gothic"
+            },
+            {
+              "q": "What is the top element of a column called?",
+              "options": ["Capital", "Base", "Shaft", "Entablature"],
+              "answer": "Capital"
+            },
+            {
+              "q": "Le Corbusier is most associated with which movement?",
+              "options": ["Modernism", "Postmodernism", "Brutalism", "Deconstructivism"],
+              "answer": "Modernism"
+            },
+            {
+              "q": "Which city is home to the Parthenon?",
+              "options": ["Athens", "Rome", "Istanbul", "Cairo"],
+              "answer": "Athens"
+            },
+            {
+              "q": "What do we call a self-supporting curved structure spanning an opening?",
+              "options": ["Arch", "Lintel", "Truss", "Beam"],
+              "answer": "Arch"
+            },
+            {
+              "q": "Which architect designed the Guggenheim Museum Bilbao?",
+              "options": ["Frank Gehry", "Zaha Hadid", "I. M. Pei", "Santiago Calatrava"],
+              "answer": "Frank Gehry"
+            },
+            {
+              "q": "What is a 'cantilever'?",
+              "options": [
+                "A projecting beam fixed at only one end",
+                "A decorative column",
+                "A roof vent",
+                "A window type"
+              ],
+              "answer": "A projecting beam fixed at only one end"
+            },
+            {
+              "q": "Which material characterizes Brutalist architecture?",
+              "options": ["Exposed concrete", "Polished marble", "Timber cladding", "Adobe"],
+              "answer": "Exposed concrete"
+            },
+            {
+              "q": "What is the main interior space of a church called?",
+              "options": ["Nave", "Apse", "Narthex", "Transept"],
+              "answer": "Nave"
+            },
+            {
+              "q": "Which famous house did Frank Lloyd Wright design over a waterfall?",
+              "options": ["Fallingwater", "Glass House", "Villa Savoye", "Maison La Roche"],
+              "answer": "Fallingwater"
+            }
+          ]
+        },
+        "sports": {
+          "label": "Sports",
+          "boy": "ryu",
+          "questions": [
+            {
+              "q": "How many players are on a soccer team on the field?",
+              "options": ["11", "9", "7", "12"],
+              "answer": "11"
+            },
+            {
+              "q": "In basketball, how many points is a shot from beyond the arc worth?",
+              "options": ["3", "2", "1", "4"],
+              "answer": "3"
+            },
+            {
+              "q": "In baseball, how many outs does each team get per half-inning?",
+              "options": ["3", "2", "4", "6"],
+              "answer": "3"
+            },
+            {
+              "q": "In volleyball, what is the maximum number of touches before the ball must go over?",
+              "options": ["3", "2", "4", "5"],
+              "answer": "3"
+            },
+            {
+              "q": "In tennis, what is the term for 40-40?",
+              "options": ["Deuce", "Tie", "All", "Level"],
+              "answer": "Deuce"
+            },
+            {
+              "q": "What is the distance of a marathon?",
+              "options": ["42.195 km", "26.0 km", "21.097 km", "50.0 km"],
+              "answer": "42.195 km"
+            },
+            {
+              "q": "In American football, how many points is a touchdown worth?",
+              "options": ["6", "3", "7", "2"],
+              "answer": "6"
+            },
+            {
+              "q": "Which country won the first FIFA World Cup (1930)?",
+              "options": ["Uruguay", "Brazil", "Germany", "Argentina"],
+              "answer": "Uruguay"
+            },
+            {
+              "q": "In golf, what is one stroke under par on a hole called?",
+              "options": ["Birdie", "Eagle", "Par", "Bogey"],
+              "answer": "Birdie"
+            },
+            {
+              "q": "How many rings are on the Olympic flag?",
+              "options": ["5", "4", "6", "7"],
+              "answer": "5"
+            },
+            {
+              "q": "In bowling, what do you call three strikes in a row?",
+              "options": ["Turkey", "Hat trick", "Triple K", "Golden sombrero"],
+              "answer": "Turkey"
+            },
+            {
+              "q": "In basketball, what violation is moving without dribbling called?",
+              "options": ["Traveling", "Double dribble", "Carrying", "Charging"],
+              "answer": "Traveling"
+            },
+            {
+              "q": "In soccer, what is it called when one player scores three goals in a game?",
+              "options": ["Hat trick", "Triple double", "Turkey", "Grand slam"],
+              "answer": "Hat trick"
+            },
+            {
+              "q": "In cricket, how many balls are in an over?",
+              "options": ["6", "5", "8", "10"],
+              "answer": "6"
+            },
+            {
+              "q": "Which swimming stroke is swum on the back?",
+              "options": ["Backstroke", "Breaststroke", "Freestyle", "Butterfly"],
+              "answer": "Backstroke"
+            }
+          ]
+        },
+        "rock": {
+          "label": "Rock Music",
+          "boy": "kaoru",
+          "questions": [
+            {
+              "q": "Which band wrote 'Stairway to Heaven'?",
+              "options": ["Led Zeppelin", "The Beatles", "The Who", "Queen"],
+              "answer": "Led Zeppelin"
+            },
+            {
+              "q": "Who is known as the 'King of Rock and Roll'?",
+              "options": ["Elvis Presley", "Mick Jagger", "Chuck Berry", "Eric Clapton"],
+              "answer": "Elvis Presley"
+            },
+            {
+              "q": "Which band's logo features a tongue and lips?",
+              "options": ["The Rolling Stones", "Pink Floyd", "AC/DC", "Aerosmith"],
+              "answer": "The Rolling Stones"
+            },
+            {
+              "q": "A classic rock 'power trio' is guitar, bass, and...?",
+              "options": ["Drums", "Keyboard", "Saxophone", "Violin"],
+              "answer": "Drums"
+            },
+            {
+              "q": "Which guitarist is famous for playing a Stratocaster upside down?",
+              "options": ["Jimi Hendrix", "Jimmy Page", "Pete Townshend", "Slash"],
+              "answer": "Jimi Hendrix"
+            },
+            {
+              "q": "Which band released the album 'Dark Side of the Moon'?",
+              "options": ["Pink Floyd", "Queen", "Genesis", "Yes"],
+              "answer": "Pink Floyd"
+            },
+            {
+              "q": "Who was the lead singer of Queen?",
+              "options": ["Freddie Mercury", "Robert Plant", "Axl Rose", "Bono"],
+              "answer": "Freddie Mercury"
+            },
+            {
+              "q": "Which rock band is known for the anthem 'Smells Like Teen Spirit'?",
+              "options": ["Nirvana", "Pearl Jam", "Soundgarden", "Foo Fighters"],
+              "answer": "Nirvana"
+            },
+            {
+              "q": "AC/DC are originally from which country?",
+              "options": ["Australia", "USA", "UK", "Canada"],
+              "answer": "Australia"
+            },
+            {
+              "q": "Which Beatle was the lead guitarist of The Beatles?",
+              "options": ["George Harrison", "John Lennon", "Paul McCartney", "Ringo Starr"],
+              "answer": "George Harrison"
+            },
+            {
+              "q": "Which band wrote 'Hotel California'?",
+              "options": ["Eagles", "The Doors", "The Beach Boys", "The Byrds"],
+              "answer": "Eagles"
+            },
+            {
+              "q": "What is the name of the Rolling Stones' legendary guitarist nicknamed 'Keef'?",
+              "options": ["Keith Richards", "Ronnie Wood", "Eric Clapton", "Jeff Beck"],
+              "answer": "Keith Richards"
+            },
+            {
+              "q": "Which artist is known as the 'Boss'?",
+              "options": ["Bruce Springsteen", "Bob Dylan", "Billy Joel", "Tom Petty"],
+              "answer": "Bruce Springsteen"
+            },
+            {
+              "q": "Which band created the rock opera 'Tommy'?",
+              "options": ["The Who", "Queen", "Rush", "Genesis"],
+              "answer": "The Who"
+            },
+            {
+              "q": "Which instrument did John Bonham famously play?",
+              "options": ["Drums", "Guitar", "Bass", "Keyboard"],
+              "answer": "Drums"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

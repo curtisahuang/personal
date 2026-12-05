@@ -1,0 +1,282 @@
+{
+  "scenes": {
+    "resume": [
+      { "if": "day <= 0", "then": [{ "goto": "ending" }] },
+      { "goto": "morning" }
+    ],
+    "morning": [
+      { "save": true },
+      {
+        "eval": {
+          "special": "pick(data.lunch.menu)",
+          "who": "pick(data.classroom.classmates)",
+          "subtitle": "data.days.subtitles.special[day] || pick(data.days.subtitles.any)"
+        }
+      },
+      {
+        "transition": {
+          "bg": "classroom",
+          "card": {
+            "jp": "十二月{kanji(25 - day)}日",
+            "kicker": "Day {15 - day} · December {25 - day}",
+            "title": "<span class=\"num\">{day}</span> {day == 1 ? 'day' : 'days'} until Christmas",
+            "sub": "{subtitle}"
+          }
+        }
+      },
+      { "speaker": "Narrator", "pick": "classroom.openers" },
+      { "speaker": "Yui", "pick": "classroom.yuiPepTalks" },
+      { "speaker": "Classmate", "pick": "classroom.classmateGrumbles" },
+      { "pick": "mei.morning" },
+      { "speaker": "Classmate", "pick": "gossip.classmates" },
+      { "speaker": "Hallway Rumor", "pick": "gossip.boys" },
+      { "speaker": "Teacher", "pick": "classroom.quizIntros" },
+      { "goto": "quiz" }
+    ]
+  },
+  "data": {
+    "days": {
+      "subtitles": {
+        "special": {
+          "1": "Last day. No pressure. (Some pressure.)",
+          "2": "Two days. Your heart has started doing cardio on its own.",
+          "3": "Three days. Every shop window is a snow globe now.",
+          "7": "One week left. Mei has started a spreadsheet. About you.",
+          "10": "Double digits, barely. The shops have switched to full jingle mode.",
+          "14": "The countdown begins. Mei is already planning double dates."
+        },
+        "any": [
+          "Frost on the windows. Hope in the forecast.",
+          "The convenience store is playing the same carol for the ninth time.",
+          "Light snow overnight. Your scarf is doing its best.",
+          "Crisp, clear, and cold enough to see your own sighs.",
+          "Somewhere, someone is already wrapping presents. Show-off.",
+          "The streetlights went festive overnight. So did the cats, somehow.",
+          "Cocoa weather. Every weather is cocoa weather now.",
+          "Grey sky, pink cheeks, big plans."
+        ]
+      }
+    },
+    "classroom": {
+      "openers": [
+        "Homeroom chatter curls around you like steam off a cup of tea.",
+        "Morning light puddles across the desks. Whispers skate across it.",
+        "You slide into your seat. Winter is still clinging to your sleeves.",
+        "Someone's scarf smells like oranges and laundry soap.",
+        "You breathe in pencil shavings and possibility.",
+        "Your planner looks braver than you feel.",
+        "You draw a heart in the condensation on your water bottle, then wipe it away. Fast.",
+        "The heater rattles bravely. The room forgives it.",
+        "You doodle snowflakes in the margin and call it research."
+      ],
+      "yuiPepTalks": [
+        "Focus, Yui. You can do this.",
+        "Okay, brain. Be gentle with me today.",
+        "I'm going to make today count.",
+        "Smile first. Panic later.",
+        "New plan: try, fail, learn, tea.",
+        "If I look confident, it's because I'm practicing."
+      ],
+      "classmateGrumbles": [
+        "Did you study? I... did not.",
+        "Is it Friday yet? Please say it's Friday.",
+        "Trade you snacks for answers?",
+        "It's so cold I can hear my thoughts cracking.",
+        "The vending machine ate my coin and called it breakfast.",
+        "Me and the heater are in a committed relationship now."
+      ],
+      "quizIntros": [
+        "Pop quiz! Let's wake those brains up.",
+        "One quick question to sharpen your morning.",
+        "A tiny quiz, before the day runs away from us.",
+        "Let's measure this room's brain cells with a simple question.",
+        "One question. Low stakes. High dignity.",
+        "Consider this a warm-up lap for the mind."
+      ],
+      "classmates": [
+        "Sakura",
+        "Takumi",
+        "Aiko",
+        "Sota",
+        "Mina",
+        "Ren",
+        "Natsuki",
+        "Yuta",
+        "Hana",
+        "Kenta",
+        "Jun",
+        "Emi",
+        "Daichi",
+        "Rika",
+        "Yuri",
+        "Hiro",
+        "Kei",
+        "Aya",
+        "Noa"
+      ]
+    },
+    "gossip": {
+      "classmates": [
+        "{who} forgot their indoor shoes again. Third time this week. They're in socks. Thriving.",
+        "{who}'s scarf is so fluffy it could retire as a cloud.",
+        "{who} aced the kanji quiz and is *trying* very hard not to look smug about it.",
+        "{who} brought homemade onigiri, and half the class has suddenly become very generous.",
+        "{who} dozed off and answered roll call in a whisper. Teacher let it slide. Respect.",
+        "{who} binged a drama last night and cried at the mid-episode twist. Twice.",
+        "{who} swears the detective in that show is the real culprit. Bold. Unhinged. Possibly right.",
+        "{who} stayed up for a late stream and now communicates only in emotes.",
+        "{who}'s favorite VTuber announced new merch. Wallets observed a moment of silence.",
+        "{who} tried a productivity app and became a pomodoro cult leader for one entire day.",
+        "The group chat is split over last night's cooking show elimination. {who} is leading the appeal.",
+        "{who} has the new idol anime opening stuck in their head. It's contagious. You can feel it coming.",
+        "{who} found a stray cat near the station and now has a small, fuzzy shadow.",
+        "{who} brought a thermos labeled \"ROCKET FUEL.\" It's cocoa. It's always cocoa.",
+        "{who} switched to gel pens and is now taking frankly *legendary* notes.",
+        "{who} is practicing a dance challenge in the corridor mirrors. The mirrors are fully booked.",
+        "{who}'s lunchbox has tiny penguin-shaped onigiri. Art you can eat.",
+        "{who} claims their houseplant, Pepper, passed the morning vibe check.",
+        "{who} wore mismatched socks \"for luck\" and found a coin within the hour. Science.",
+        "{who} recommended a slice-of-life anime, and now half the class is emotionally soft.",
+        "{who} solved a math problem using speedrun logic. It worked. Nobody knows why.",
+        "{who} tried meditating to a rain soundscape and fell asleep in a personal-best time.",
+        "{who} is convinced the new superhero show is secretly a love story. {who} is not wrong.",
+        "{who}'s umbrella flipped inside out on the way in, like a tragic character arc.",
+        "{who} says their cat subscribed to a streamer by walking across the keyboard.",
+        "{who} brought extra highlighters \"for democracy.\" Sharing ensued."
+      ],
+      "boys": [
+        "They say Ryu's being scouted by a couple of schools. Coach is pretending not to grin.",
+        "Rumor is Haruto's model won a regional architecture award. He hasn't told *anyone.*",
+        "Someone saw Kaoru near the old arcade. Story goes he broke up a fight, not started one.",
+        "Ryu set a new sprint record at morning practice. The track squeaked in protest.",
+        "The art teacher borrowed Haruto's sketchbook \"for reference.\" He's mortified.",
+        "Kaoru's band rehearsed in the roof stairwell. The janitor is now their first fan.",
+        "Ryu watched a pro relay replay last night and took notes like it was exam season.",
+        "Haruto stayed up sketching after a documentary about wooden temples.",
+        "Kaoru streamed a late acoustic set. Chat spammed hearts until he hid behind his hair.",
+        "Ryu tried a new shoelace technique from a video and swears it adds a tenth of a second.",
+        "Kaoru argued online about \"best guitar tone,\" then apologized to his amp.",
+        "Coach banned energy drinks after Ryu's \"science experiment.\" Water reigns.",
+        "Haruto bookmarked a video on daylighting. The librarian called it \"romantic.\" He blushed.",
+        "Ryu taught the first-years proper starts. Now they salute when he walks by. He hates it.",
+        "Haruto 3D-printed a tiny arch. It holds exactly one cookie. \"Research,\" he claims.",
+        "Kaoru wrote a chorus over a lo-fi beat. Apparently it sounds like winter.",
+        "Haruto muttered corrections at a floor plan on TV. The remote pretended not to hear.",
+        "Kaoru's band might open at a café night. Payment: cocoa and applause.",
+        "Ryu was spotted jogging with a stray dog. Both looked extremely determined.",
+        "Haruto left sticky notes in the study room: *Drink water. Breathe. Keep going.*",
+        "Kaoru helped a first-year tune a guitar, then pretended he hadn't.",
+        "Kaoru has a curry punch card at the cafeteria. One more stamp and lunch is free.",
+        "Ryu bought out the entire melon-pan tray again. The bakery lady just winked.",
+        "Haruto keeps recommending the new udon place by the station like it's a study hack."
+      ]
+    },
+    "mei": {
+      "morning": [
+        [
+          { "speaker": "Mei", "text": "Good morning! I didn't sleep. Tomo sent me a voice memo of himself reading poetry. *Bad* poetry. Adorable poetry." },
+          { "speaker": "Yui", "text": "That's either very romantic or a cry for help." }
+        ],
+        [
+          { "speaker": "Mei", "text": "So, don't be mad, but Tomo and I got matching mittens." },
+          { "speaker": "Yui", "text": "I'm not mad. I'm nauseous. Show me." }
+        ],
+        [
+          { "speaker": "Mei", "text": "If I start smiling in the middle of math, it's because Tomo texted me a snowman. With abs. *Why.*" },
+          { "speaker": "Yui", "text": "Because he knows you. That's the scary part." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Tomo tried to teach me guitar. I learned one chord and one blister." },
+          { "speaker": "Yui", "text": "One chord is how every great band starts." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Morning! Progress report, please. Operation Boyfriend By Christmas." },
+          { "speaker": "Yui", "text": "Operation is... ongoing. Classified. Shut up." }
+        ],
+        [
+          { "speaker": "Mei", "text": "I brought you a good-luck sticker. It's sparkly. Like your prospects." },
+          { "speaker": "Yui", "text": "I'm putting it on my forehead. For maximum luck." }
+        ],
+        [
+          { "speaker": "Mei", "text": "If today were a romcom, I'd predict a meet-cute at 3:17 p.m. Be ready." },
+          { "speaker": "Yui", "text": "I'll set an alarm. 3:16, just in case." }
+        ],
+        [
+          { "speaker": "Mei", "text": "I made you a pep talk: breathe, be brave, ask questions, say yes to cocoa." },
+          { "speaker": "Yui", "text": "That's also just how I order at cafés." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Want me to drop a pencil near your crush? I'm *very* good at accidentally-on-purpose." },
+          { "speaker": "Yui", "text": "Please do not weaponize stationery on my behalf." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Reminder: you're great, and trying counts as romance cardio." },
+          { "speaker": "Yui", "text": "Then my heart is training for a marathon." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Forecast for today: 80% chance of smiles. Bring an umbrella of charm." },
+          { "speaker": "Yui", "text": "My umbrella is broken. I'll bring charm and hope for the best." }
+        ],
+        [
+          { "speaker": "Mei", "text": "We are not giving up, okay? We are collecting moments. And snacks." },
+          { "speaker": "Yui", "text": "Mostly snacks. But okay. Moments too." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Need a wingwoman this afternoon? I can be subtle. Or... glitter." },
+          { "speaker": "Yui", "text": "Subtle. ^Please^ be subtle." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Quick check: any promising eyes across the room yesterday?" },
+          { "speaker": "Yui", "text": "...Maybe one or two. No follow-up questions." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Remember: ask about their interests. Then listen like it's dessert." },
+          { "speaker": "Yui", "text": "Listen like dessert. Got it. Wait, what does that mean." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Try the library, the gym, or the roof after school. Different floors, different fates." },
+          { "speaker": "Yui", "text": "You make the school sound like a dungeon crawler." }
+        ],
+        [
+          { "speaker": "Mei", "text": "Pick your lunch strategically. A favorite food is basically a love letter." },
+          { "speaker": "Yui", "text": "You've been reading too many manga." }
+        ],
+        {
+          "if": "love.ryu + love.haruto + love.kaoru >= 6",
+          "lines": [
+            { "speaker": "Mei", "text": "Oh-ho. That smile says *plot development.* Talk. Now." },
+            { "speaker": "Yui", "text": "It's a normal smile! It's my normal face!" }
+          ]
+        },
+        {
+          "if": "love.ryu + love.haruto + love.kaoru >= 6",
+          "lines": [
+            { "speaker": "Mei", "text": "You look like a crush happened near you. Or *to* you. Excellent." },
+            { "speaker": "Yui", "text": "Mei. It's eight in the morning." }
+          ]
+        },
+        {
+          "if": "love.ryu + love.haruto + love.kaoru >= 6",
+          "lines": [
+            { "speaker": "Mei", "text": "I can hear wedding bells and it isn't even Christmas yet." },
+            { "speaker": "Yui", "text": "Those are bike bells. From outside. Calm down." }
+          ]
+        },
+        {
+          "if": "love.ryu + love.haruto + love.kaoru >= 12",
+          "lines": [
+            { "speaker": "Mei", "text": "You're doing it, Yui. I can tell. I'm *so* proud of you." },
+            { "speaker": "Yui", "text": "Don't make me cry before first period." }
+          ]
+        },
+        {
+          "if": "love.ryu + love.haruto + love.kaoru >= 12",
+          "lines": [
+            { "speaker": "Mei", "text": "I've scheduled a happy dance for us on Christmas Eve. Advance booking." },
+            { "speaker": "Yui", "text": "I'll clear my calendar. Mostly." }
+          ]
+        }
+      ]
+    }
+  }
+}

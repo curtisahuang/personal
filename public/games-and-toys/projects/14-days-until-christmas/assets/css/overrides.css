@@ -1,0 +1,14 @@
+/* Loaded last on purpose: .hidden and the phone-size tweaks must win over every file above. */
+
+/* Utilities */
+.hidden { display: none; }
+
+@media (max-width: 720px) {
+  #scene { --dlg-h: clamp(170px, 25vh, 210px); }
+  #dialogueBox { padding: 26px 18px 18px; bottom: 10px; width: calc(100% - 16px); }
+  #speaker { left: 16px; }
+  #text { font-size: 1.6rem; line-height: 1.38; }
+  #advanceHint { left: 20px; }
+  #devPanel { width: calc(100% - 24px); right: 12px; left: 12px; }
+  #locationTag { top: 58px; font-size: 0.9rem; }
+}
