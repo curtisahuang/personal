@@ -4,13 +4,13 @@
   /**
    * Narrative text and logging helpers.
    * Handles:
-   * - flavour text for producers and upgrades
+   * - flavor text for producers and upgrades
    * - periodic morale messages
    * - gate status narration
    * - rendering the rolling log in the UI
    */
 
-  // Flavour pools for producer purchases.
+  // Flavor pools for producer purchases.
   var PRODUCER_FLAVOURS = {
     assistant_elf: [
       "An Assistant Elf clocks in, clutching a legally questionable contract.",
@@ -52,7 +52,7 @@
       "The new Workshop door sticks from dried cocoa. Someone calls it 'weatherproofing'.",
       "You add bunkhooks to the rafters preemptively. Space is efficient that way.",
       "Blueprints for the Workshop are just a scribbled square labeled 'More'.",
-      "An elf mutters that the workshops are breeding when you’re not looking.",
+      "An elf mutters that the workshops are breeding when you're not looking.",
       "A fresh Workshop opens with a ribbon cutting using industrial shears.",
       "Another Workshop is approved via a lightning-fast rubber stamp emoji."
     ],
@@ -98,7 +98,7 @@
       "Clouds above the Offshore complex form a pie chart labeled 'Productivity'.",
       "Shipping manifests from the new plant arrive already pre-approved by nobody you know.",
       "A cargo ship erupts from the fog carrying container-loads of wrapped inevitability.",
-      "The new Sweatshop’s break room contains a chair and a motivational poster about chairs."
+      "The new Sweatshop's break room contains a chair and a motivational poster about chairs."
     ],
     interdimensional_warehouse: [
       "An Interdimensional Fulfillment Center opens. Packages arrive before requests.",
@@ -106,20 +106,20 @@
       "A portal hiccups, and out pops an Interdimensional Warehouse supervisor.",
       "Your warehouse workers exist in four dimensions; morale in at least one is fine.",
       "Another Fulfillment Node phases into existence between seconds.",
-      "Shelves unfold like origami, stacking into directions you can’t name.",
+      "Shelves unfold like origami, stacking into directions you can't name.",
       "Packages from the new Warehouse arrive stamped with delivery dates from last week.",
       "A picker elf reports that aisle numbers now include imaginary digits.",
       "The Warehouse clock spins lazily, showing three times at once.",
-      "The new bay reports 102% capacity utilization. Everyone pretends that’s fine.",
-      "A forklift vanishes into a corridor labelled 'Shortcut'. It returns slightly older.",
+      "The new bay reports 102% capacity utilization. Everyone pretends that's fine.",
+      "A forklift vanishes into a corridor labeled 'Shortcut'. It returns slightly older.",
       "Reality paperwork for the new Warehouse arrives in a language that types itself.",
       "Inventory counts jump whenever someone tries to reconcile them.",
       "A door in the new Warehouse opens directly into 'Seasonal Storage: Eternity'.",
       "The floor plan updates itself every time someone looks away.",
       "An elf says they delivered a package to 'the customer who hasn't decided yet'.",
       "Gravity in the new Warehouse is described as 'context dependent'.",
-      "You approve the new logistics algorithm even though it’s technically a summoning.",
-      "The Warehouse lights flicker through wavelengths human eyes don’t have names for.",
+      "You approve the new logistics algorithm even though it's technically a summoning.",
+      "The Warehouse lights flicker through wavelengths human eyes don't have names for.",
       "A sign reads 'Thank you for visiting all possible locations of this Warehouse.'"
     ],
     ritual_circle: [
@@ -127,13 +127,13 @@
       "Chalk lines and candles mark a new Ritual Circle in the break room.",
       "You add a Ritual Circle. Somebody hums 'Jingle Bells' backwards.",
       "A Ritual Circle completes itself. You swear the presents look... haunted.",
-      "A new Ritual Circle appears where the floor plans insist there’s nothing.",
+      "A new Ritual Circle appears where the floor plans insist there's nothing.",
       "The chalk lines of the new Circle redraw themselves for better symmetry.",
       "Candles ignite in perfect unison, casting shadows that arrive slightly late.",
       "The Circle hums a chord that makes the stacks of paperwork align themselves.",
       "An elf steps over the new Circle and suddenly understands compound interest.",
       "Someone has written 'Do Not Feed' in tiny letters beside the Circle.",
-      "The new Ring of chalk stains refuses to be mopped away.",
+      "The chalk of the new Ring refuses to be mopped away.",
       "A stray bell rings every time the Circle completes a production cycle.",
       "The Circle's glow pulses in time with an unseen heartbeat, or perhaps a deadline.",
       "A faint smell of ozone and gingerbread hangs over the new sigils.",
@@ -151,7 +151,7 @@
       "Security cameras in the Mall watch you back. Production, however, soars.",
       "Another wing of the Abandoned Mall flickers on, directory maps already out of date.",
       "Escalators in the new Mall section run endlessly, carrying no one and receipts.",
-      "Old sale banners twitch into new slogans when you’re not looking.",
+      "Old sale banners twitch into new slogans when you're not looking.",
       "The food court kiosks light up one by one, offering meals that don't exist on menus.",
       "A carousel horse turns its head to watch quotas rise in the distance.",
       "Mall Santa thrones appear in the new wing, all facing the Ritual Circle.",
@@ -164,7 +164,7 @@
       "A forgotten lotion kiosk starts offering contracts instead of samples.",
       "Neon signs buzz themselves into sigils in the reflection of the floor.",
       "You hear a crowd in the new wing. The Mall, technically, is still empty.",
-      "The new Mall atrium echoes with distant carols sung in a key you don’t recognize."
+      "The new Mall atrium echoes with distant carols sung in a key you don't recognize."
     ],
     infernal_reindeer_ranch: [
       "An Infernal Reindeer Ranch opens. Hoofprints scorch their way across fresh snow.",
@@ -201,13 +201,13 @@
       "An auto-response email reads: 'Your complaint has been noted and weaponized.'"
     ],
     hellmouth_distribution_node: [
-      "A Hellmouth Distribution Node yaws open in the floor, eager for throughput.",
-      "Conveyor belts vanish into a glowing fissure labelled 'Priority Outbound'.",
+      "A Hellmouth Distribution Node yawns open in the floor, eager for throughput.",
+      "Conveyor belts vanish into a glowing fissure labeled 'Priority Outbound'.",
       "Packages rocket out of the Hellmouth already gift wrapped and faintly warm.",
       "Warning tape around the Node reads: 'Do Not Cross Streams. Or Anything.'",
       "Pick lists now include aisles named 'Below' and 'Much Further Below'.",
       "A forklift edges too close to the Hellmouth and comes back with singed tires.",
-      "The Node burps up a pallet of returns from a customer who hasn’t ordered yet.",
+      "The Node burps up a pallet of returns from a customer who hasn't ordered yet.",
       "Loading bay doors slam themselves shut whenever the Node clears its throat.",
       "Heat shimmer above the Node forms the company logo, then a sigil, then the logo again.",
       "Someone drops a clipboard into the Node; it comes back stamped 'Approved'.",
@@ -236,7 +236,7 @@
     ]
   };
 
-  // Flavour pools for upgrade purchases.
+  // Flavor pools for upgrade purchases.
   var UPGRADE_FLAVOURS = {
     better_gloves: [
       "You slip on Padded Mittens. Pain goes down, productivity goes up.",
@@ -309,11 +309,11 @@
     phantom_clicks: [
       "Phantom Clicks begin echoing through the workshop.",
       "You feel the mouse move on its own. The presents agree it's fine.",
-      "Somewhere, a click happens that you definitely didn’t make.",
+      "Somewhere, a click happens that you definitely didn't make.",
       "The sound of clicking lingers in rooms you've already left.",
       "Mouse usage reports show activity at hours you definitely slept through.",
       "The present counter ticks upward when your hands are folded.",
-      "You start apologizing to the button even when you’re not touching it.",
+      "You start apologizing to the button even when you're not touching it.",
       "Support tickets mention ghost cursors signing off with your initials.",
       "Screensavers now include you, clicking intently, over and over.",
       "Colleagues swear they saw your desk chair move on its own.",
@@ -326,18 +326,18 @@
     quantum_pointer: [
       "The Quantum Pointer exists in all positions at once. So does your guilt.",
       "You move the mouse a millimeter; the pointer traverses dimensions.",
-      "The Quantum Pointer clicks buttons you haven’t even seen yet.",
+      "The Quantum Pointer clicks buttons you haven't even seen yet.",
       "You move the mouse and several cursors obey, most of them yours.",
-      "Tooltips appear where you almost hovered but didn’t, technically.",
+      "Tooltips appear where you almost hovered but didn't, technically.",
       "The pointer exists in a state of 'clicked' and 'about to click'.",
-      "Bug reports describe actions you don’t remember taking. Yet.",
+      "Bug reports describe actions you don't remember taking. Yet.",
       "The Quantum Pointer's packaging assures you all paradoxes are 'work-related'.",
       "Screenshots capture multiple cursors arguing over which button to press.",
       "Your undo history fills with choices from alternate workdays.",
-      "The Pointer trails faint afterimages labelled with possible outcomes.",
+      "The Pointer trails faint afterimages labeled with possible outcomes.",
       "You swear the pointer just took a shortcut across the taskbar.",
       "Keyboard shortcuts occasionally trigger memo drafts you haven't typed yet.",
-      "Help docs for the Pointer end with 'You’ll understand later.'",
+      "Help docs for the Pointer end with 'You'll understand later.'",
       "Some clicks only happen in your peripheral vision and still count."
     ],
     saint_nick_knuckles: [
@@ -362,7 +362,7 @@
       "You taste twelve colors and eight kinds of regret.",
       "The drink claims to be 'seasonally safe.' The fine print disagrees.",
       "The can lists the flavour as 'festive uncertainty'.",
-      "Your tongue glows briefly in twelve holiday-safe colours.",
+      "Your tongue glows briefly in twelve holiday-safe colors.",
       "The drink fizzes in a suspiciously pentagram-shaped pattern.",
       "A legal notice on the label reads: 'Not intended for continuous timelines.'",
       "You can suddenly hear the hum of distant neon reindeer signs.",
@@ -370,26 +370,18 @@
       "The can keeps vibrating long after you set it down.",
       "Colleagues claim to see antlers in your reflection. You claim to see progress.",
       "You read the entire terms-of-service scroll bar without blinking.",
-      "The drink’s marketing slogan: 'Sleep is seasonal.'",
+      "The drink's marketing slogan: 'Sleep is seasonal.'",
       "The empty can rolls uphill into the recycling bin.",
       "The reindeer mascot winks at you from the label, then from your taskbar."
     ],
     assistant_whip: [
-      "Assistant Whips acquired. HR drafts a plausible deniability memo.",
-      "The crack of a whip echoes through the workshop. Productivity spikes.",
-      "You insist it's 'motivational snapping.' No one believes you.",
-      "Whip cracks echo through the spreadsheets like punctuation marks.",
-      "Performance reviews suddenly include the word 'velocity'.",
-      "An HR addendum defines 'motivational snap' as non-contact encouragement.",
-      "The Assistants develop a synchronized flinch, which management labels 'teamwork'.",
-      "The Whips come with adjustable settings: 'pep talk' through 'legendary crunch'.",
-      "Noise complaints about whip cracks are refiled as 'celebratory sounds'.",
-      "You hang a small bell on the whip handle to make it 'festive'. It doesn’t help.",
-      "Productivity dashboards display a sharp upward line each time the whip sounds.",
-      "Someone suggests a 'no-whip Wednesday'. The suggestion box eats the memo.",
-      "The Whips are technically ergonomic: they curve to fit your conscience.",
-      "Assistants start finishing sentences before you finish snapping.",
-      "The sound system adds a jingle after each crack to soften the optics."
+      "Motivational Lanyards distributed. Each one is slightly too short.",
+      "Every lanyard reads 'I'm Here For The Kids'. The kids are not here.",
+      "The Assistants clip on their lanyards like medals from a war no one won.",
+      "HR announces lanyard colors now reflect performance tier. Everyone gets beige.",
+      "A lanyard snags in the conveyor. Its owner is fine. The lanyard is promoted.",
+      "Swag committee confirms lanyards count as this year's bonus.",
+      "An Assistant asks if the lanyard comes with a raise. It comes with a badge reel."
     ],
     assistant_espresso_machine: [
       "An Assistant Espresso Machine appears. Sleep files for bankruptcy.",
@@ -403,10 +395,10 @@
       "The machine proudly offers 'Triple Shot Seasonal Compliance Blends'.",
       "Someone adds flavored syrups labeled 'Hope' and 'Denial'.",
       "The espresso line becomes the new unofficial stand-up meeting.",
-      "Assistants begin typing at a frame rate the eye can’t follow.",
+      "Assistants begin typing at a frame rate the eye can't follow.",
       "The machine outputs a tiny printed receipt: 'You owe one night of rest.'",
       "Cups stack in pyramids that shake in time with the production graph.",
-      "The espresso drip tray has a 'Tears Only' section that’s always full."
+      "The espresso drip tray has a 'Tears Only' section that's always full."
     ],
     assistant_clone_program: [
       "Assistant Clone Program online. Names are now optional.",
@@ -415,7 +407,7 @@
       "A new Assistant arrives wearing your old Assistant's nametag and memories.",
       "Attendance sheets loop in on themselves as clones sign in for each other.",
       "The cloning interface includes a checkbox: 'Copy burnout? (default: yes)'.",
-      "HR’s headcount graph goes non-Euclidean for a moment, then stabilizes upward.",
+      "HR's headcount graph goes non-Euclidean for a moment, then stabilizes upward.",
       "An Assistant mutters that they remember quitting once. Must have been another you.",
       "Shift handovers now involve mirrors and identity disclaimers.",
       "The training manual shrinks to a single page: 'Ask your previous iteration.'",
@@ -487,7 +479,7 @@
       "Pickers swear the shortest path between two points involves a third aisle.",
       "The warehouse map has a note that says 'scale: subjective'.",
       "Someone places a 'You Are Here' sticker that appears everywhere at once.",
-      "A shelf labelled 'Miscellaneous' contains both last year and next Tuesday.",
+      "A shelf labeled 'Miscellaneous' contains both last year and next Tuesday.",
       "The forklift route solidifies into a Möbius loop of efficiency.",
       "GPS devices simply display a shrug emoji indoors now.",
       "Inventory accuracy improves as Euclidean geometry resigns in defeat.",
@@ -496,7 +488,7 @@
     ritual_blood_signed_contracts: [
       "Blood-Signed Contracts introduced. Quotas become sacrosanct.",
       "The ink in the contract shimmers like something living.",
-      "You sign on a dotted line that wasn’t there a moment ago.",
+      "You sign on a dotted line that wasn't there a moment ago.",
       "The signature line now includes a small, tasteful drop icon.",
       "Legal elves insist the new ink is 'technically within policy'.",
       "Contracts shuffle themselves into neat stacks whenever a quota is hit.",
@@ -508,7 +500,7 @@
       "The contract whispers that it's non-transferable and very, very binding.",
       "There's a checkbox for 'Read and Understood', but the text never stops changing.",
       "The last page of the contract is just a mirror.",
-      "The document dates itself in a calendar system you don’t recognize."
+      "The document dates itself in a calendar system you don't recognize."
     ],
     mall_food_court_entity: [
       "The Mall Food Court wakes up. It is hungry and generous.",
@@ -530,7 +522,7 @@
     infernal_reindeer_anomaly: [
       "Flight paths from the Infernal Reindeer Ranch begin intersecting with themselves usefully.",
       "Reindeer from the Ranch now exit chimneys before they enter them. Delivery time improves.",
-      "A new flight plan labelled 'Anomaly Route' shaves hours off and years off life expectancy.",
+      "A new flight plan labeled 'Anomaly Route' shaves hours off and years off life expectancy.",
       "Flaming hoofprints appear on rooftops you haven't scheduled yet.",
       "The Ranch's schedule board now includes a column for 'Nonlinear Departures'.",
       "Reindeer report seeing themselves on adjacent routes, waving politely.",
@@ -663,16 +655,16 @@
       "Security cameras show tools moving themselves with impeccable safety compliance.",
       "Someone adds 'ghost shift liaison' to their title just to feel included.",
       "The punch clock occasionally stamps a translucent name tag.",
-      "Rumours spread that the ghost shift gets better music and fewer meetings."
+      "Rumors spread that the ghost shift gets better music and fewer meetings."
     ],
     compliance_wreaths: [
       "Compliance Wreaths appear above every doorway, bristling with tiny printed policies.",
       "Each wreath rustles softly when someone almost violates procedure.",
-      "Festive ribbons highlight sections of the handbook you swore weren’t there yesterday.",
+      "Festive ribbons highlight sections of the handbook you swore weren't there yesterday.",
       "Visitors compliment the decor; internal auditors compliment the enforcement rate.",
       "A holly sprig lights up whenever someone says 'technically' in a meeting.",
       "The wreaths release a faint jingle whenever quotas align with regulations, however briefly.",
-      "An elf tries to remove one and finds it’s stapled directly to the concept of 'Best Practice'.",
+      "An elf tries to remove one and finds it's stapled directly to the concept of 'Best Practice'.",
       "The compliance office sends a fruit basket and a 43-page addendum.",
       "Every wreath includes a tasteful, embossed 'By entering you consent...' plaque.",
       "Reports of 'policy-induced déjà vu' rise sharply and are filed in triplicate."
@@ -687,14 +679,14 @@
       "Elves receive an FAQ titled 'How To Be Grateful For Efficiency'.",
       "Customer surveys add 'delighted under duress' as a response option.",
       "Every complaint now includes a checkbox: 'At least it was on brand'.",
-      "The Department's slogan: 'If you can’t fix it, narrate it cheerfully.'"
+      "The Department's slogan: 'If you can't fix it, narrate it cheerfully.'"
     ],
     inventory_singularity: [
       "The Inventory Singularity Closet opens. Everything fits; nothing quite leaves.",
       "Pickers swear they can feel gravity bend near the supply room door.",
       "Misplaced stock now reappears inside one very smug closet.",
       "The inventory system lists the closet as 'Location: ALL'.",
-      "Shelves inside the closet appear to extend into next quarter’s forecast.",
+      "Shelves inside the closet appear to extend into next quarter's forecast.",
       "Audits take twice as long and conclude with 'technically accurate' findings.",
       "Someone drops a box of labels inside; it comes back already applied to everything.",
       "Restock requests now simply say 'see closet' and hope for the best.",
@@ -713,22 +705,32 @@
       "The cover art shows a relaxed elf staring out a window. No one recognizes the setting.",
       "Management cites the pamphlets as evidence of a robust wellness initiative."
     ],
-    dyslexia: [
-      "For a moment, 'Santa' looks like someone else on the letterhead.",
-      "The logo on the wall flickers; a horned shadow passes behind the hat.",
-      "You blink, and the words 'Workshop' and 'Worship' trade places.",
-      "Letters on the noticeboard dance just enough to spell something else.",
-      "A festive banner flickers between 'SANTA' and something with horns.",
-      "You reread a contract header three times and like it less each time.",
-      "The logo on your badge tilts sideways, revealing an unsettling silhouette.",
-      "You flip a page and swear the paragraphs swapped places while you blinked.",
-      "Someone jokes about seeing 'Satan's Workshop' on the sign. No one laughs.",
-      "The spell-check underlines 'Santa' as if suggesting an alternative.",
-      "The ink on gift tags ripples, rearranging letters into old names.",
-      "Your eye keeps snagging on the 'N' in Santa, certain it used to point down.",
-      "The orientation manual mentions 'upper management' in oddly sharp font.",
-      "A snowglobe on the desk shakes itself, spelling out a name you won't say.",
-      "You try to write 'holiday cheer' and the pen insists on 'holiday due'."
+    skip_proofreading: [
+      "The copy desk is cleared out. Someone leaves a single red pen behind, uncapped.",
+      "Memos now ship 40% faster and 300% more creatively spelled.",
+      "The last proofreader's farewell email reads 'Good lcuk.'",
+      "Finance celebrates the savings with a cake that says 'CONGRADULATIONS'.",
+      "Spell-check is reassigned to the loading dock. It does not go quietly."
+    ],
+    hell_dental: [
+      "The new dental plan covers cleanings, crowns, and fang maintenance.",
+      "Elves line up for their first checkup in centuries. The dentist is gentle and has six arms.",
+      "Satan personally signs off on 'two cleanings a year, minimum'. Santa never even asked."
+    ],
+    brimstone_heating: [
+      "The heating kicks on. For the first time ever, nobody can see their breath indoors.",
+      "Elves gather around the vents, slowly thawing decades of seasonal stiffness.",
+      "Someone takes off their scarf. The room applauds."
+    ],
+    union_recognized: [
+      "The union is recognized in a ceremony involving a gavel, a contract, and a small, polite fire.",
+      "Satan reads the full list of demands, nods, and asks why there aren't more.",
+      "The first collective agreement includes breaks, raises, and a clause about pitchforks (ergonomic)."
+    ],
+    four_day_week: [
+      "The four-day week begins. Each day lasts 42 hours. The weekend is three days of 8.",
+      "Elves debate whether this is better. Most decide the extra weekend day settles it.",
+      "Calendars are reprinted. Thursday now feels like a lifetime, which it nearly is."
     ]
   };
 
@@ -745,7 +747,7 @@
     "{name} reports 'throughput nominal*'. The asterisk points to a scorched corner.",
     "A fresh log entry appears: '{name} upgraded to level {level}. Side effects: festive.'",
     "You swear the shadows around {name} lean in as the upgrade completes.",
-    "{name} sheds a few loose screws, like it didn’t need them anyway.",
+    "{name} sheds a few loose screws, like it didn't need them anyway.",
     "Calibration for {name} completes with a sound suspiciously like laughter.",
     "Someone scribbles 'do not upgrade further' on {name}. You ignore it."
   ];
@@ -753,55 +755,63 @@
   var storyTitleEl = document.getElementById("story-title");
   var storyParagraph1El = document.getElementById("story-paragraph-1");
   var storyParagraph2El = document.getElementById("story-paragraph-2");
+  var storyPanelEl = storyTitleEl ? storyTitleEl.parentElement : null;
 
   var STORY_STAGES = [
     {
       title: "Santa's Orders",
       paragraphs: [
         "Santa has a list. It is long. You are an elf with exactly one job: manufacture an impossible number of presents before dawn.",
-        "Start by clicking the present. Hire assistants. Build factories. Ignore the whispering from the shadows. Definitely do not misread Santa as Satan."
+        "Click the present. Hire assistants. Build factories. Read every memo carefully. Management is very particular about spelling."
       ]
     },
     {
       title: "Santa's Expectations",
       paragraphs: [
-        "The first contracts are signed. Assistants arrive. The spreadsheet gains new columns: Targets, Overages, Acceptable Losses.",
-        "Santa smiles the same way in every poster. You start skipping the part of orientation that mentions 'healthy work-life balance'. There is only work."
+        "The first contracts are signed. Assistants arrive. The spreadsheet grows new columns: Targets, Overages, Acceptable Losses.",
+        "Santa smiles the same way in every poster. You skip the part of orientation about 'healthy work-life balance'. There is only work."
       ]
     },
     {
       title: "Santa's Metrics",
       paragraphs: [
         "Dashboards bloom across the walls. Colored bars climb, or they don't, and your stomach rises and falls with them.",
-        "Your days become a sequence of reviews, corrective actions, and mandatory cheer. You talk about elves as 'headcount' and children as 'demand'."
+        "Your days become reviews, corrective actions, and mandatory cheer. You catch yourself calling elves 'headcount' and children 'demand'."
       ]
     },
     {
       title: "Santa's Quotas",
       paragraphs: [
         "Factories multiply. Sleep compresses into the gaps between status reports. Your worth is measured in throughput and incident-free hours.",
-        "You stop learning new names. Elves arrive, work, and vanish into the blur of shifts and metrics. Somewhere above you, someone keeps raising the target line."
+        "The memos are getting sloppier. Someone keeps raising the target line, and nobody has time to check how the boss's name is spelled."
       ]
     },
     {
-      title: "Santa's Fine Print",
+      title: "Snata's Fine Print",
       paragraphs: [
-        "You linger a little too long on the company letterhead. The curve of the hat, the shape of the letters—something is off, and then you decide it doesn’t matter.",
-        "New opportunities appear in the margins of policy documents: circles, candles, clauses that read like incantations. Compliance training calls them 'alternative fulfillment channels'."
+        "With the proofreaders gone, the letterhead drifts. The curve of the hat, the order of the letters: something is off, and then you decide it doesn't matter.",
+        "A memo announces a morale visit. Ritual instructions are attached, typed at 4 a.m. by an intern who has not slept since October."
       ]
     },
     {
-      title: "Santa's Bargain",
+      title: "Under New Management",
       paragraphs: [
-        "The first circles are drawn in out-of-the-way corners, then given asset tags. Incense smoke is logged as 'atmospheric variance'.",
-        "You tell yourself it’s still toy making, even if the raw materials now include ash, echo, and signatures that sting your fingertips."
+        "You summoned the wrong guy. He has horns, a borrowed hat, and a clipboard, and after one lap of the factory floor he looked genuinely shaken.",
+        "The quotas stay. The heating arrives. Somewhere far to the north, Santa is still waiting for the morale visit to start."
       ]
     },
     {
-      title: "Santa / Satan",
+      title: "Hell's Workshop",
       paragraphs: [
-        "The Gates are just another control now: OPEN for peak throughput, CLOSE for plausible deniability. The floor plan remembers the heat even when the doors shut.",
-        "Hell has a service-level agreement. Whether the name on the door reads Santa or Satan, shipments flow, targets rise, and you know you’ll open the Gates again. He knows it too."
+        "The summoning circle in the break room has an asset tag now. Rituals are just another production line, and they hit their numbers.",
+        "Satan remembers everyone's name. He approves time off. It is deeply unsettling how much better this is."
+      ]
+    },
+    {
+      title: "The Gates Are Open",
+      paragraphs: [
+        "The Gates are just another control now: OPEN for peak throughput, CLOSE for plausible deniability. The floor remembers the heat even when the doors shut.",
+        "Hell has a service-level agreement. Whatever name is on the door, the shipments flow, the targets rise, and you know you'll open the Gates again. He knows it too."
       ]
     }
   ];
@@ -811,12 +821,12 @@
     "An elf suggestion box overflows. Management installs a larger shredder.",
     "Someone writes 'UNION' on the whiteboard. It is swiftly erased, then underlined.",
     "The break room cocoa is now 80% caffeine by volume. Spirits are... energetic.",
-    "A poster reads 'Remember: You’re Replaceable, But We Appreciate You'.",
+    "A poster reads 'Remember: You're Replaceable, But We Appreciate You'.",
     "An elf asks about vacation days. Everyone laughs, then goes quiet.",
     "The workshop choir practices morale songs in a minor key.",
     "Management rolls out a 'Fun Friday'. It is identical to every other day.",
     "A memo announces 'Wellness Week'. The bullet points are just higher quotas.",
-    "Rumour: one factory has a window. Productivity there is considered suspicious.",
+    "Rumor: one factory has a window. Productivity there is considered suspicious.",
     "The time clock develops a small queue of sighs and distant stares.",
     "An elf decorates their workstation. The glitter gets into the machinery.",
     "Someone replaces the safety posters with inspirational quotes. No one notices.",
@@ -824,11 +834,11 @@
     "An anonymous survey says morale is 'seasonally adjusted'. No further data given.",
     "The suggestion box is reclassified as a 'wishful thinking archive'.",
     "Management installs a 'Fun Meter' that only points to 'Try Harder'.",
-    "Someone replaces the break room door with a revolving one labelled 'Shift'.",
+    "Someone replaces the break room door with a revolving one labeled 'Shift'.",
     "An elf hangs mistletoe over the time clock. No one dares stand under it.",
     "The secret Santa draw pairs everyone with 'Additional Responsibilities'.",
     "A new slogan appears on posters: 'Morale is a state of mind, not a budget line.'",
-    "An elf stares at the snow and whispers, 'At least it’s free.'",
+    "An elf stares at the snow and whispers, 'At least it's free.'",
     "The wellness newsletter suggests 'breathing in between shifts' as a tip.",
     "HR emails a survey titled 'How Happy Are You (Y/N)?'",
     "Somebody decorates their workstation with a tiny EXIT sign.",
@@ -838,7 +848,7 @@
     "An elf writes 'NOELF' on the whiteboard, then erases it before anyone sees.",
     "Management renames stress 'festive urgency'.",
     "The break room window is painted over with a mural of a break room window.",
-    "Someone starts a rumor that overtime comes with loyalty points. It doesn’t.",
+    "Someone starts a rumor that overtime comes with loyalty points. It doesn't.",
     "The vending machine adds a new selection: 'Mystery Snack (Probably Coffee)'.",
     "A long sigh echoes through the workshop. No one claims it.",
     "A banner appears: 'We Hit Our Numbers!' The fine print adds 'You, specifically.'",
@@ -857,7 +867,7 @@
     "Rumor spreads of a workshop where they have two fifteen-minute breaks. Legendary.",
     "The holiday party budget is repurposed into 'mandatory cheer initiatives'.",
     "An elf doodles a tiny union logo, then erases it, then redraws it smaller.",
-    "The phrase 'at least we’re busy' is used as a lullaby.",
+    "The phrase 'at least we're busy' is used as a lullaby.",
     "Management introduces 'Mindful Metrics Mondays'. No one asks what that means.",
     "The janitor finds glitter in places no crafts have been.",
     "A motivational quote appears on the wall overnight. So does a small crack.",
@@ -926,7 +936,7 @@
     [
       "The assembly line sings a carol in a language no one taught it.",
       "An invoice arrives pre-signed by 'Management, Infernal Division'.",
-      "The cocoa in the break room briefly catches fire, then apologises.",
+      "The cocoa in the break room briefly catches fire, then apologizes.",
       "The maintenance checklist now includes 'feed the thing in bay four'.",
       "A friendly voice on the intercom welcomes you to 'Tier 2 Operations'.",
       "The break room fridge hums a low, contented growl when restocked.",
@@ -935,9 +945,9 @@
       "An email from 'Facilities (Subterranean)' confirms your gate settings.",
       "The workshop playlist gains a track labeled only with a sigil.",
       "Safety rails are warm to the touch, like they've been holding something back.",
-      "The janitor’s closet door occasionally opens onto a hallway that isn't yours.",
+      "The janitor's closet door occasionally opens onto a hallway that isn't yours.",
       "Inventory sheets gain a new column called 'Unaccountable Surplus'.",
-      "The suggestion box spits out a neatly typed pact and then pretends it didn’t.",
+      "The suggestion box spits out a neatly typed pact and then pretends it didn't.",
       "Someone posts a sign: 'Do Not Look Under The Floorboards.' Someone has."
     ],
     // Stage 3: situation deteriorating
@@ -946,7 +956,7 @@
       "Quality control reports 'unusual but festive' manifestations.",
       "Elves report seeing hoofprints on the ceiling. No reindeer are present.",
       "Security cameras begin tracking things that aren't on the footage.",
-      "The workshop PA system occasionally speaks in your supervisor’s voice and someone else’s.",
+      "The workshop PA system occasionally speaks in your supervisor's voice and someone else's.",
       "Snowglobes on desks show different weather than outside.",
       "An entire aisle of toys begins facing the same direction: toward the Circle.",
       "Emergency drills now include the phrase 'in the event of partial reality failure'.",
@@ -961,7 +971,7 @@
     // Stage 4: almost fully taken over
     [
       "The world outside the windows looks slightly off-axis.",
-      "You’re pretty sure the globe on Santa’s desk just blinked.",
+      "You're pretty sure the globe on Santa's desk just blinked.",
       "Some of the presents pulse softly, as if breathing. Productivity remains excellent.",
       "The sky outside the windows appears to be on a slightly different schedule.",
       "The moon hangs low and red in every snowglobe, no matter the time.",
@@ -978,7 +988,69 @@
     ]
   ];
 
+  // Morale after the summoning: the new boss is, awkwardly, a better boss.
+  var HELL_MORALE_MESSAGES = [
+    "Satan holds his first all-hands. It ends five minutes early. Nobody knows what to do with the five minutes.",
+    "The suggestion box has been emptied, read, and answered. In writing. Elves are spooked.",
+    "Satan learns everyone's name in a single afternoon. It's mostly flattering, slightly terrifying.",
+    "A memo from Below: 'Breaks are mandatory. Skipping one is a sin. An actual one. I checked.'",
+    "The break room now has chairs. Plural. Some elves have never sat down at work before.",
+    "Morale survey results are posted publicly. The scale goes from 'Fine' to 'Suspiciously Good'.",
+    "An elf asks for a day off. Satan says yes before they finish the sentence. The elf faints.",
+    "The new performance review is just one question: 'Are you okay?' Several elves have had to lie down.",
+    "Santa's old motivational posters are taken down. Satan's replacements just say 'Go Home At Five.'",
+    "Someone whispers that Santa never once asked about their weekend. Satan asks every Monday.",
+    "The cocoa machine now dispenses actual cocoa. Productivity dips 2% from sheer shock.",
+    "HR is renamed Inhuman Resources. Response times improve dramatically.",
+    "Satan cancels the 2 a.m. motivational talk. 'Who was this for?' he asks. No one has an answer.",
+    "Hell's employee handbook is 6,000 pages long. Page one says 'Be reasonable.' The rest is examples.",
+    "An elf complains about the heat. Satan installs a fan and apologizes. The elf is now a lifer.",
+    "Rumor has it Santa has filed a complaint about poaching. The complaint is beautifully proofread.",
+    "Brimstone smells bad for about a week. Then it just smells like a workplace that pays overtime.",
+    "The 'Employee of the Month' wall now has a different employee every month. Revolutionary.",
+    "Satan reads the old Santa contracts aloud at a staff meeting. He has to stop twice to compose himself.",
+    "Team-building is now optional and held during work hours. Attendance is, somehow, 100%."
+  ];
+
+  // Interoffice memos. {BOSS} is the boss's name, which the typo engine
+  // gets progressively worse at spelling.
+  var MEMOS = [
+    "MEMO from {BOSS}: Reminder that the North Pole is a family. Families do not take lunch.",
+    "MEMO from {BOSS}: Quotas are up 12%. Morale is a choice. Choose it by Friday.",
+    "MEMO from {BOSS}: Please stop calling the night shift 'the second night shift'.",
+    "MEMO from {BOSS}: The holiday party is cancelled due to the holidays.",
+    "MEMO from {BOSS}: Mandatory fun is now mandatory. Attendance will be counted.",
+    "MEMO from {BOSS}: All elves must smile in the presence of children, cameras, or auditors.",
+    "MEMO from {BOSS}: The wellness room is now a storage room. Please be well elsewhere.",
+    "MEMO from {BOSS}: Overtime is its own reward. Literally. There is no other reward.",
+    "MEMO from {BOSS}: Whoever keeps writing 'UNION' in the snow: we know it's you, Gary.",
+    "MEMO from {BOSS}: Due to budget cuts, the light at the end of the tunnel is off.",
+    "MEMO from {BOSS}: The workshop thermostat is not a toy. It is a decoration.",
+    "MEMO from {BOSS}: Christmas is about giving. Please give one more shift."
+  ];
+
+  // Memos once the proofreaders are gone: getting very close to the point.
+  var DREAD_MEMOS = [
+    "MEMO from {BOSS}: To boost morale we will be summoning {BOSS} for an in-person visit. Ritual kit in the break room.",
+    "MEMO from {BOSS}: Candles for the morale visit have been ordered. Black was cheaper.",
+    "MEMO from {BOSS}: The intern will read the summoning words. Please do not correct the intern. We cannot afford to.",
+    "MEMO from {BOSS}: Reminder: the chalk circle in the break room is NOT a hopscotch court.",
+    "MEMO from {BOSS}: Whoever drew horns on the morale visit poster, please stop. Whoever keeps redrawing them, please also stop."
+  ];
+
+  var HELL_MEMOS = [
+    "MEMO from Satan: Breaks are mandatory. I will be checking. Gently.",
+    "MEMO from Satan: Whoever wrote the old overtime policy, please come to my office. I just want to talk. I have questions.",
+    "MEMO from Satan: Proofreaders have been rehired. Double salary. We have all learned something.",
+    "MEMO from Satan: The Santa hat stays. It's growing on me. Literally, I think it's fused.",
+    "MEMO from Satan: Reminder that 'eternal torment' is for the damned, not for the logistics team.",
+    "MEMO from Satan: Quotas remain unchanged. I'm evil, not stupid. These numbers are incredible.",
+    "MEMO from Satan: To whoever keeps writing 'UNION' in the ash: yes. Form it. I'll sign.",
+    "MEMO from Satan: Santa's lawyers called. I told them to put it in writing. Spelled correctly."
+  ];
+
   var recentMessages = [];
+  var MAX_LOG_ENTRIES = 80;
   var moraleAccumulator = 0;
   var lastStoryStageIndex = -1;
 
@@ -990,18 +1062,20 @@
     return array[index];
   }
 
-  function addLog(message) {
-    // Keep messages in chronological order and render newest at the bottom.
+  // kind: "" | "memo" | "system" | "ominous" | "hell"
+  function addLog(message, kind) {
     recentMessages.push(message);
+    if (recentMessages.length > MAX_LOG_ENTRIES) recentMessages.shift();
 
     if (!logListEl) return;
 
-    logListEl.innerHTML = "";
-    recentMessages.forEach(function (msg) {
-      var li = document.createElement("li");
-      li.textContent = msg;
-      logListEl.appendChild(li);
-    });
+    var li = document.createElement("li");
+    li.textContent = message;
+    li.className = "log-entry" + (kind ? " log-entry--" + kind : "");
+    logListEl.appendChild(li);
+    while (logListEl.children.length > MAX_LOG_ENTRIES) {
+      logListEl.removeChild(logListEl.firstChild);
+    }
 
     // Auto-scroll the visible log container so the latest entry is in view.
     var container = logListEl.parentElement;
@@ -1010,19 +1084,25 @@
     }
   }
 
+  function isTwist() {
+    var PC = window.PRESENT_CLICKER || {};
+    return !!(PC.state && PC.state.flags && PC.state.flags.satanSummoned);
+  }
+
   function logProducerPurchase(producer, ownedCount) {
-    // Special case: first ever Assistant Elf keeps its narrative hook.
     if (producer.id === "assistant_elf" && ownedCount === 1) {
-      addLog("You hire your first Assistant Elf. They look both eager and terrified.");
+      addLog(isTwist()
+        ? "You hire your first Imp-Elf. They ask about the dental plan before they ask about the job."
+        : "You hire your first Assistant Elf. They look both eager and terrified.");
       return;
     }
 
     var pool = PRODUCER_FLAVOURS[producer.id];
     var msg = randomFrom(pool);
     if (!msg) {
-      msg = "Another " + producer.name + " joins the production nightmare.";
+      msg = "Another " + producer.name + " joins the production line.";
     }
-    addLog(msg);
+    addLog(msg, producer.type === "ritual" ? "hell" : "");
   }
 
   function logUpgradePurchase(upgrade) {
@@ -1070,9 +1150,10 @@
     var shouldLog = Math.random() < 0.3 || moraleAccumulator > 60;
     if (!shouldLog) return;
 
-    var msg = randomFrom(MORALE_MESSAGES);
+    var twist = isTwist();
+    var msg = randomFrom(twist ? HELL_MORALE_MESSAGES : MORALE_MESSAGES);
     if (msg) {
-      addLog(msg);
+      addLog(msg, twist ? "hell" : "");
     }
 
     moraleAccumulator = 0;
@@ -1101,36 +1182,20 @@
       upgradesOwned = state.purchasedUpgrades.size;
     }
 
+    var flags = state.flags || {};
     var stage = 0;
 
-    // Stage 1: the moment you have any automation or upgrade at all.
-    if (totalOwned >= 1 || upgradesOwned >= 1) {
-      stage = 1;
-    }
-    // Stage 2: shops and upgrades begin to dominate your day-to-day.
-    if (totalOwned >= 10 || upgradesOwned >= 3) {
-      stage = 2;
-    }
-    // Stage 3: fully industrialized; quotas are the air you breathe.
-    if (totalOwned >= 25 || upgradesOwned >= 8) {
-      stage = 3;
-    }
-    // Stage 4: you've unlocked the dyslexia flag and started reading the fine print wrong/right.
-    if (state.flags && state.flags.dyslexiaUnlocked) {
-      stage = 4;
-    }
-    // Stage 5: you actually own ritual producers; the bargains are active infrastructure.
-    if (ritualOwnedCount >= 1) {
-      stage = 5;
-    }
-    // Stage 6: gates open while rituals run; the line between Santa and Satan blurs completely.
-    if (ritualOwnedCount >= 1 && state.gates && state.gates.open) {
-      stage = 6;
-    }
+    if (totalOwned >= 1 || upgradesOwned >= 1) stage = 1;
+    if (totalOwned >= 10 || upgradesOwned >= 3) stage = 2;
+    if (totalOwned >= 25 || upgradesOwned >= 8) stage = 3;
+    // The proofreaders are gone; the summoning memo is coming.
+    if (flags.proofreadingCut) stage = 4;
+    // You summoned the wrong guy.
+    if (flags.satanSummoned) stage = 5;
+    if (flags.satanSummoned && ritualOwnedCount >= 1) stage = 6;
+    if (flags.satanSummoned && ritualOwnedCount >= 1 && state.gates && state.gates.open) stage = 7;
 
-    if (stage < 0) stage = 0;
     if (stage >= STORY_STAGES.length) stage = STORY_STAGES.length - 1;
-
     return stage;
   }
 
@@ -1146,6 +1211,13 @@
     storyTitleEl.textContent = stage.title;
     storyParagraph1El.textContent = stage.paragraphs[0] || "";
     storyParagraph2El.textContent = stage.paragraphs[1] || "";
+
+    // Cross-fade the panel when the chapter changes (not on first paint).
+    if (storyPanelEl && lastStoryStageIndex !== -1) {
+      storyPanelEl.classList.remove("story-panel--swap");
+      void storyPanelEl.offsetWidth;
+      storyPanelEl.classList.add("story-panel--swap");
+    }
 
     lastStoryStageIndex = stageIndex;
   }
@@ -1170,7 +1242,7 @@
     state.gates.lastStageIndex = idx;
     var pool = GATES_STATUS_MESSAGES[idx] || [];
     var msg = randomFrom(pool);
-    if (msg) addLog(msg);
+    if (msg) addLog(msg, "ominous");
   }
 
   var PC = window.PRESENT_CLICKER || {};
@@ -1182,7 +1254,10 @@
     maybeLogMorale: maybeLogMorale,
     updateGatesStatus: updateGatesStatus,
     updateStoryForState: updateStoryForState,
-    randomFrom: randomFrom
+    randomFrom: randomFrom,
+    MEMOS: MEMOS,
+    DREAD_MEMOS: DREAD_MEMOS,
+    HELL_MEMOS: HELL_MEMOS
   };
   window.PRESENT_CLICKER = PC;
 })();

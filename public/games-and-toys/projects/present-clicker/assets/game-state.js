@@ -8,6 +8,7 @@
    * - Exposes state and helpers on window.PRESENT_CLICKER for other modules to use.
    */
 
+  var PC = window.PRESENT_CLICKER || {};
   var PRODUCERS = window.PRESENT_CLICKER_PRODUCERS || [];
   var UPGRADES = window.PRESENT_CLICKER_UPGRADES || [];
 
@@ -26,7 +27,8 @@
     },
     purchasedUpgrades: new Set(),
     flags: {
-      dyslexiaUnlocked: false
+      proofreadingCut: false,
+      satanSummoned: false
     },
     gates: {
       open: false,
@@ -144,6 +146,8 @@
     if (state.purchasedUpgrades.has(upgrade.id)) return false;
 
     var unlock = upgrade.unlock || {};
+    if (unlock.flag && !state.flags[unlock.flag]) return false;
+    if (unlock.upgrade && !state.purchasedUpgrades.has(unlock.upgrade)) return false;
     if (typeof unlock.totalPresents === "number" &&
         state.totalPresents < unlock.totalPresents) {
       return false;
@@ -166,9 +170,7 @@
     state.totalPresents += amount;
   }
 
-  function applyUpgradeEffect(upgrade) {
-    var effect = upgrade.effect;
-
+  function applySingleEffect(effect) {
     if (!effect || !effect.type) return;
 
     if (effect.type === "ppcMultiplier") {
@@ -185,22 +187,41 @@
       state.multipliers.global *= effect.value;
     } else if (effect.type === "setFlag") {
       state.flags[effect.flag] = effect.value;
-      if (effect.flag === "dyslexiaUnlocked" && effect.value === true) {
-        var pc = window.PRESENT_CLICKER;
-        var logger = pc && pc.log;
-        var addLog = logger && logger.addLog;
-        if (typeof addLog === "function") {
-          addLog("You stare at the word 'Santa' for too long. Something looks wrong.");
-          addLog("The workshop lights flicker. New procurement options whisper into existence.");
-        }
-      }
     }
+  }
 
+  // opts.silent: re-applying from a save, so skip any narrative side effects.
+  function applyUpgradeEffect(upgrade, opts) {
+    var effects = Array.isArray(upgrade.effect) ? upgrade.effect : [upgrade.effect];
+    effects.forEach(applySingleEffect);
     recalcPps();
+
+    if (!(opts && opts.silent) && typeof PC.onUpgradeApplied === "function") {
+      PC.onUpgradeApplied(upgrade);
+    }
+  }
+
+  // Back to a fresh hire: zero presents, nothing owned, no flags.
+  function resetState() {
+    state.presents = 0;
+    state.totalPresents = 0;
+    state.presentsPerClick = 1;
+    state.presentsPerSecond = 0;
+    state.multipliers.global = 1;
+    state.multipliers.byId = {};
+    PRODUCERS.forEach(function (p) {
+      state.multipliers.byType[p.type] = 1;
+      state.producersOwned[p.id] = 0;
+      state.producerLevels[p.id] = 1;
+    });
+    state.purchasedUpgrades = new Set();
+    Object.keys(state.flags).forEach(function (k) { state.flags[k] = false; });
+    state.gates.open = false;
+    state.gates.openedAtMs = 0;
+    state.gates.lastStageIndex = -1;
   }
 
   // Expose core state and helpers on a single namespace.
-  var PC = window.PRESENT_CLICKER || {};
   PC.PRODUCERS = PRODUCERS;
   PC.UPGRADES = UPGRADES;
   PC.state = state;
@@ -218,6 +239,7 @@
   PC.spendPresents = spendPresents;
   PC.earnPresents = earnPresents;
   PC.applyUpgradeEffect = applyUpgradeEffect;
+  PC.resetState = resetState;
 
   window.PRESENT_CLICKER = PC;
 })();
