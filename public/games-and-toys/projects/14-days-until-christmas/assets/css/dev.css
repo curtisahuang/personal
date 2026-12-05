@@ -1,0 +1,21 @@
+/* Dev panel (double-tap D). */
+
+/* Dev Panel */
+#devPanel {
+  position: absolute;
+  right: 12px;
+  top: 52px;
+  z-index: 60;
+  background: rgba(255,255,255,0.96);
+  border-radius: 12px;
+  padding: 10px 12px;
+  width: 360px;
+  border: 1px solid rgba(255,255,255,0.98);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+}
+#devPanel.hidden { display: none; }
+#devPanel h3 { margin: 6px 0 8px; }
+#devPanel .row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+#devPanel input { width: 84px; padding: 6px; }
+#devPanel button { padding: 6px 10px; border-radius: 8px; border: 0; background: #0b1220; color: #fff; cursor: pointer; }
+#debugLine { font-size: 12px; color: #333; }

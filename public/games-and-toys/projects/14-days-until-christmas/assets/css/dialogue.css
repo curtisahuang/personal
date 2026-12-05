@@ -1,0 +1,158 @@
+/* Dialogue window: message box, name tab, per-letter text effects (wavy, shake) and the advance cursor. */
+
+/* ---------- Dialogue window (classic ADV box, modern finish) ---------- */
+#scene { --dlg-h: clamp(170px, 24vh, 236px); }
+
+#dialogueBox {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 48;
+  width: min(1200px, calc(100% - 24px));
+  height: var(--dlg-h);            /* fixed: never grows or shrinks */
+  display: flex;
+  flex-direction: column;
+  padding: 28px 34px 20px;
+  background:
+    linear-gradient(180deg, rgba(20, 28, 54, 0.82) 0%, rgba(9, 13, 28, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 14px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px) saturate(1.1);
+  color: #f7f3ec;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  --accent: #d14b80;
+}
+/* thin inner frame, like the old-school message windows */
+#dialogueBox::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  pointer-events: none;
+}
+/* top accent line in the speaker's colour */
+#dialogueBox::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent) 18%, var(--accent) 82%, transparent);
+  opacity: 0.9;
+  transition: background 260ms ease;
+}
+#dialogueBox:focus-visible { box-shadow: 0 20px 50px rgba(0,0,0,0.45), 0 0 0 3px rgba(255, 210, 122, 0.7); }
+/* during a transition the window stays put; only its contents clear */
+#dialogueBox.away { cursor: default; }
+#dialogueBox.away #text, #dialogueBox.away #speaker, #dialogueBox.away #advanceHint { opacity: 0; }
+#dialogueBox.offstage { opacity: 0; pointer-events: none; transition: opacity 400ms ease; }
+
+#speaker {
+  position: absolute;
+  z-index: 3; /* above the window's frame + accent line pseudo-elements */
+  top: 0;
+  left: 28px;
+  transform: translateY(-50%);
+  padding: 6px 20px 7px;
+  border-radius: 8px;
+  background: var(--accent);
+  border: 2px solid #fff;
+  color: #fff;
+  font-family: "Fuzzy Bubbles", cursive;
+  font-weight: 700;
+  font-size: clamp(1.15rem, 0.95rem + 0.6vw, 1.5rem);
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: background 220ms ease, opacity 200ms ease;
+}
+#speaker.pop { animation: namePop 300ms cubic-bezier(.3,1.5,.5,1); }
+@keyframes namePop {
+  from { transform: translateY(-50%) scale(0.75); opacity: 0; }
+  to   { transform: translateY(-50%) scale(1); opacity: 1; }
+}
+/* narration has no name tab; animation: none stops the pop-in from flashing it */
+#dialogueBox.narration #speaker { opacity: 0; visibility: hidden; animation: none; }
+#dialogueBox.narration #text { color: #dfe4f5; }
+#dialogueBox.system #text { text-align: center; font-weight: 700; }
+
+#text {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
+  font-weight: 500;
+  /* sized from the window itself: a full box holds ~3 lines, like the classics */
+  font-size: clamp(1.6rem, calc(var(--dlg-h) * 0.17), 2.75rem);
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  color: #f7f3ec;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+  transition: opacity 200ms ease;
+}
+/* every glyph is laid out up-front (so words never jump lines), then revealed */
+#text .ch {
+  opacity: 0;
+  display: inline-block;
+  transform: translateY(0.15em);
+  filter: blur(2px);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(.22,1,.36,1), filter 220ms ease;
+  white-space: pre;
+}
+#text .ch.in { opacity: 1; transform: none; filter: none; }
+#text .w { display: inline-block; white-space: nowrap; }
+#text em { font-style: normal; font-weight: 700; color: #ffd27a; }
+#text .wavy .ch.in { animation: wavy 1.4s ease-in-out infinite; animation-delay: calc(var(--i) * -90ms); }
+#text .shake .ch.in { animation: shake 260ms linear infinite; animation-delay: calc(var(--i) * -37ms); }
+@keyframes wavy {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.22em); }
+}
+@keyframes shake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(0.8px, -0.8px); }
+  50% { transform: translate(-0.8px, 0.6px); }
+  75% { transform: translate(0.6px, 0.8px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* end-of-text cursor, inline like the classics: a little spinning snowflake */
+#text .caret {
+  display: inline-block;
+  margin-left: 0.35em;
+  color: #ffd27a;
+  font-size: 0.85em;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 180ms ease, transform 260ms cubic-bezier(.3,1.6,.5,1);
+}
+#dialogueBox.done #text .caret {
+  opacity: 1;
+  transform: scale(1);
+  animation: caretFloat 1.6s ease-in-out infinite;
+}
+@keyframes caretFloat {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 3px; rotate: 60deg; }
+}
+
+#advanceHint {
+  position: absolute;
+  left: 36px;
+  bottom: 8px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.5);
+  transition: opacity 400ms ease;
+}
+#advanceHint.gone { opacity: 0; }
+#advanceCaret { display: none; }

@@ -1,0 +1,57 @@
+/* Characters: sprite placement, fade-in, speaking bob, side-by-side spread, slide in/out on cast swaps. */
+
+/* ---------- Characters ---------- */
+#characters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.char {
+  position: absolute;
+  left: 50%;
+  /* every portrait shares a square, bottom-anchored canvas; pin it to the bottom of the screen
+     so the cropped edge of the body is never visible */
+  bottom: 0;
+  height: min(92vh, 150vw);
+  aspect-ratio: 1 / 1;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  filter: drop-shadow(0 0 22px rgba(0, 0, 0, 0.22));
+  transition: opacity 380ms ease, transform 380ms ease, filter 320ms ease;
+}
+/* classic sprite fade-in, with a small modern rise */
+.char.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition: opacity 560ms ease 80ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 80ms, filter 320ms ease,
+    left 1100ms cubic-bezier(0.22, 1, 0.36, 1), height 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* side by side (the ending's couple): evenly spaced slots, a little smaller so they fit together */
+.char.spread {
+  left: var(--slot-x, 50%);
+  height: min(84vh, 62vw);
+}
+/* mid-scene cast changes: the old character slides off left, the new one slides in from the right */
+.char.exit {
+  opacity: 0;
+  transform: translate(calc(-100% - 50vw), 0);
+  transition: transform 480ms cubic-bezier(0.55, 0, 0.75, 0.2), opacity 300ms ease 180ms, filter 320ms ease;
+}
+.char.enter { opacity: 0; transform: translate(50vw, 0); }
+.char.visible.slide-in {
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms),
+    opacity 300ms ease var(--enter-delay, 0ms), filter 320ms ease;
+}
+.char.listening { filter: drop-shadow(0 0 22px rgba(0, 0, 0, 0.22)) brightness(0.78) saturate(0.9); }
+.char.speaking { animation: talkBob 420ms cubic-bezier(.3,1.4,.5,1); }
+@keyframes talkBob {
+  0%   { translate: 0 0; }
+  40%  { translate: 0 -6px; }
+  100% { translate: 0 0; }
+}
+
+/* sprite images come from game.json "characters" */

@@ -1,0 +1,190 @@
+/* Title screen: art, logo animation, menu buttons, the snowfall canvas, the New Game confirm box. */
+
+/* Title Screen */
+#titleScreen {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: 1fr auto 2fr;
+  align-items: start;
+  justify-items: center;
+  background: #000;
+  background-image: url("../../images/bg/bg_title.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding-top: clamp(24px, 8vh, 120px);
+}
+#titleScreen.hidden { display: none; }
+#titleScreen.fade-in { animation: fadeIn 420ms ease forwards; }
+#titleScreen.fade-out { animation: fadeOut 320ms ease forwards; }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+#titleScreen .title-inner {
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 6px 24px rgba(0,0,0,0.65);
+  padding: 24px;
+  user-select: none;
+  position: relative;
+  z-index: 1; /* above the snowfall */
+}
+#titleScreen .game-title {
+  font-family: "Fuzzy Bubbles", cursive;
+  font-weight: 700;
+  font-size: clamp(44px, 8.8vw, 104px);
+  line-height: 1.02;
+  margin: 0 0 clamp(16px, 3.5vh, 32px);
+  letter-spacing: 0.01em;
+  position: relative;
+  display: inline-block;
+  filter: drop-shadow(0 8px 22px rgba(0,0,0,0.5));
+}
+
+/* Whole-title entrance animation (simple and compatible) */
+.game-title.title-entrance {
+  opacity: 0;
+  transform: translateY(26px) scale(0.98);
+  animation: titleIn 650ms cubic-bezier(.22,.75,.2,1) 120ms forwards;
+  will-change: transform, opacity;
+}
+@keyframes titleIn {
+  0% { opacity: 0; transform: translateY(26px) scale(0.98); }
+  60% { opacity: 1; transform: translateY(-6px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Snowfall canvas behind the title (engine/snow.js) */
+#titleScreen .snowfall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* subtle idle float after entrance (disabled for compatibility) */
+/*
+.game-title .char::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  transform: translateY(0);
+  opacity: 0.12;
+  filter: blur(2px);
+  pointer-events: none;
+}
+*/
+
+@keyframes titlePop {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) rotate(-8deg) scale(0.7);
+    filter: saturate(0.9) brightness(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-8px) rotate(3deg) scale(1.06);
+    filter: saturate(1.15) brightness(1.05);
+  }
+  80% {
+    transform: translateY(2px) rotate(-1deg) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+/* gentle shimmer sweep across the whole title (disabled for compatibility) */
+/* .game-title .shine { display: none !important; } */
+@keyframes shineSweep {
+  0% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Title screen actions */
+#titleScreen .title-actions {
+  margin-top: clamp(10px, 2vh, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-items: center;
+  align-items: center;
+}
+#titleScreen .title-actions button {
+  appearance: none;
+  border: 2px solid rgba(255,255,255,0.85);
+  border-radius: 24px;
+  padding: 16px 24px;
+  font-weight: 800;
+  cursor: pointer;
+  background: transparent;
+  color: #ffffff;
+  font-family: "Fuzzy Bubbles", cursive;
+  font-size: clamp(18px, 3.5vw, 28px);
+  text-shadow: 0 2px 0 #000, 0 -2px 0 #000, 2px 0 0 #000, -2px 0 0 #000, 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease, border-color 120ms ease;
+}
+#titleScreen .title-actions button[hidden] { display: none; }
+/* "Start over?" check before New Game overwrites a game in progress */
+#titleScreen .title-confirm {
+  max-width: min(560px, 92vw);
+  padding: 16px 20px 20px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.55);
+  text-align: center;
+  color: #fff;
+}
+#titleScreen .title-confirm p {
+  margin: 0 0 14px;
+  font-family: "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(16px, 2.6vw, 20px);
+  line-height: 1.45;
+}
+#titleScreen .title-confirm-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#titleScreen .title-confirm-buttons button { font-size: clamp(16px, 3vw, 22px); padding: 12px 20px; }
+#titleScreen .title-actions button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+  border-color: #ffffff;
+}
+
+#titleScreen .title-hardmode-hint {
+  display: none; /* hidden until hard mode is on */
+  margin: 16px auto 0;
+  font-size: clamp(12px, 2.5vw, 16px);
+  color: #fff;
+  opacity: 0.95;
+  background: rgba(0,0,0,0.45);
+  padding: 12px 16px;
+  border-radius: 12px;
+  line-height: 1.5;
+  max-width: min(720px, 92vw);
+  text-align: center;
+}
+#titleScreen .title-hardmode-hint.active { display: block; margin-left: auto; margin-right: auto; }
+#titleScreen .title-hardmode-hint ul {
+  margin: 8px auto 0;
+  padding-left: 20px;
+  display: inline-block;
+  text-align: left;
+}
+#titleScreen .title-hardmode-hint li {
+  margin: 4px 0;
+}
+
+/* subtle bounce */
+@keyframes bounceY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}

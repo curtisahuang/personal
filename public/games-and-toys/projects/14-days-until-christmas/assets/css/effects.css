@@ -1,0 +1,67 @@
+/* Effects: candy-cane wipe, flash and quake, and the reduced-motion overrides. */
+
+/* ---------- Candy-cane wipe ---------- */
+#wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  pointer-events: none;
+}
+#wipe .band {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -100%;
+  width: 300%;
+  transform: translateX(-110%) skewX(-22deg);
+  /* stripe edges, a gold pinline, then a solid evergreen body dusted with snow */
+  background:
+    repeating-linear-gradient(-45deg, #c8102e 0 22px, #fff6ec 22px 44px) left / 150px 100% no-repeat,
+    repeating-linear-gradient(-45deg, #c8102e 0 22px, #fff6ec 22px 44px) right / 150px 100% no-repeat,
+    linear-gradient(90deg, transparent 150px, #e2b65a 150px, #e2b65a 156px, transparent 156px) left / 100% 100% no-repeat,
+    linear-gradient(270deg, transparent 150px, #e2b65a 150px, #e2b65a 156px, transparent 156px) right / 100% 100% no-repeat,
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,0.16) 0 2px, transparent 3px) 0 0 / 90px 90px,
+    radial-gradient(circle at 70% 75%, rgba(255,255,255,0.10) 0 1.5px, transparent 2.5px) 0 0 / 60px 60px,
+    linear-gradient(180deg, var(--wipe-a) 0%, var(--wipe-b) 100%);
+}
+#wipe { --wipe-a: #17402a; --wipe-b: #0f2e1e; }
+#wipe.warm { --wipe-a: #6a1a2c; --wipe-b: #3a0d18; }
+#wipe.cover .band {
+  transform: translateX(0) skewX(-22deg);
+  transition: transform 640ms cubic-bezier(.75, 0, .25, 1);
+}
+#wipe.leave .band {
+  transform: translateX(110%) skewX(-22deg);
+  transition: transform 640ms cubic-bezier(.75, 0, .25, 1);
+}
+
+/* ---------- Dramatic effects ---------- */
+#flash {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#flash.go { animation: flash 900ms ease-out; }
+@keyframes flash {
+  0% { opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+#scene.quake #bgWrap, #scene.quake #characters { animation: quake 420ms cubic-bezier(.36,.07,.19,.97); }
+@keyframes quake {
+  10%, 90% { translate: -2px 1px; }
+  20%, 80% { translate: 4px -2px; }
+  30%, 50%, 70% { translate: -7px 2px; }
+  40%, 60% { translate: 7px -1px; }
+  100% { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bgWrap, .snow, #text .wavy .ch.in, #text .shake .ch.in, .char.speaking, #scene.quake #bgWrap, #scene.quake #characters, #flash.go { animation: none !important; }
+  /* cast swaps become a plain crossfade */
+  .char.exit, .char.enter { transform: translate(-50%, 0); }
+}
