@@ -160,7 +160,7 @@ export function createStage(config, audio, flags) {
   }
   function hideVeil() {
     byId("sceneCard")?.classList.remove("show");
-    byId("veil")?.classList.remove("show", "interactive", "ending", "credits", "on-art");
+    byId("veil")?.classList.remove("show", "interactive", "ending", "credits", "on-art", "blackout");
     byId("endingArt")?.remove();
   }
 
@@ -267,7 +267,7 @@ export function createStage(config, audio, flags) {
     // A beat on the cast, then the title card -> rolling credits -> a final card with a Return to Title button.
     // cast: characters who stand side by side in the scene behind the cards (e.g. the couple);
     // without one, the cards sit on a warm full-screen backdrop instead.
-    // image: a picture that replaces the cast once the credits start, centered behind them and the final card.
+    // image: once the credits start the scene fades to black and this picture sits centered behind them and the final card.
     async theEnd({ kicker = "", title = "The End", sub = "", after = {}, cast = [], image = "" }, credits = {}, onReturn) {
       const mine = ++token;
       flags.transitioning = true;
@@ -305,11 +305,10 @@ export function createStage(config, audio, flags) {
       roll.style.setProperty("--roll", `${credits.seconds || 32}s`);
       await wait(1200); // let the card fade fully before the roll starts
       if (mine !== token) return;
-      veil.classList.add("credits"); // dim the scene a little more while text scrolls over it
-      if (art) {
-        showOnly([]);
-        art.classList.add("show", "dim");
-      }
+      // the scene fades to black; the ending picture (if any) sits centered while the credits roll
+      veil.classList.add("credits", "blackout");
+      showOnly([]);
+      art?.classList.add("show", "dim");
       roll.classList.add("rolling");
       await new Promise((r) => roll.addEventListener("animationend", r, { once: true }));
       if (mine !== token) return;
