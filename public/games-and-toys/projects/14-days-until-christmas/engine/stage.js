@@ -303,18 +303,24 @@ export function createStage(config, audio, flags) {
         (credits.roles || []).map(([role, who]) => `<div class="role">${role}</div><div class="who">${who}</div>`).join("");
       roll.classList.remove("rolling");
       roll.style.setProperty("--roll", `${credits.seconds || 32}s`);
-      await wait(1200); // let the card fade fully before the roll starts
+      // one step at a time so nothing crossfades over anything else:
+      // the card fades out, the whole scene fades to black, the picture fades in, then the roll starts
+      await wait(800);
       if (mine !== token) return;
-      // the scene fades to black; the ending picture (if any) sits centered while the credits roll
-      veil.classList.add("credits", "blackout");
-      showOnly([]);
-      art?.classList.add("show", "dim");
+      veil.classList.add("blackout");
+      await wait(1600);
+      if (mine !== token) return;
+      showOnly([]); // already hidden behind the black
+      if (art) {
+        art.classList.add("show", "dim");
+        await wait(1400);
+        if (mine !== token) return;
+      }
       roll.classList.add("rolling");
       await new Promise((r) => roll.addEventListener("animationend", r, { once: true }));
       if (mine !== token) return;
 
       roll.classList.remove("rolling");
-      veil.classList.remove("credits");
       art?.classList.remove("dim");
       setCard({ title: after.title || "", sub: after.sub || "" });
       const cardNode = byId("sceneCard");

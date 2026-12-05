@@ -387,10 +387,9 @@ body {
   opacity: 0;
   transition: opacity 900ms ease;
 }
-#veil.ending.credits::before { opacity: 1; }
 /* credits and the final card: the scene behind is gone, just black (and the ending picture) */
-#veil.blackout::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 1; transition: opacity 1400ms ease; }
-#veil.blackout .snow, #veil.ending.blackout .snow { opacity: 0; transition: opacity 1400ms ease; }
+#veil.blackout::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 1; transition: opacity 1500ms ease; }
+#veil.blackout .snow, #veil.ending.blackout .snow { opacity: 0; transition: opacity 1500ms ease; }
 #veil.ending .snow { opacity: 0.5; }
 #veil.ending #sceneCard, #veil.ending #creditsRoll { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75); }
 /* the couple's ending illustration: centered behind the credits and the final card */
