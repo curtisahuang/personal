@@ -391,7 +391,8 @@ body {
 #veil.blackout::before { content: ""; position: absolute; inset: 0; background: #000; opacity: 1; transition: opacity 1500ms ease; }
 #veil.blackout .snow, #veil.ending.blackout .snow { opacity: 0; transition: opacity 1500ms ease; }
 #veil.ending .snow { opacity: 0.5; }
-#veil.ending #sceneCard, #veil.ending #creditsRoll { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+#veil.ending #sceneCard { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+#veil.ending #creditsRoll { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.6); }
 /* the couple's ending illustration: centered behind the credits and the final card */
 #endingArt {
   position: absolute;

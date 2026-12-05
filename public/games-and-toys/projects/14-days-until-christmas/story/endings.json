@@ -25,7 +25,7 @@
             "hint": "{hard ? '' : 'Psst… press H on the title screen (or double-click the title) to turn on Hard Mode and unlock the secret endings.'}"
           },
           "cast": ["yui", "{winner || 'kaito'}"],
-          "image": "{data.ending.images[winner]}"
+          "image": "{data.ending.images[winner || 'kaito']}"
         }
       }
     ],
@@ -367,7 +367,7 @@
   },
   "data": {
     "ending": {
-      "images": { "ryu": "images/char/ryu_c.png", "haruto": "images/char/haruto_c.png", "kaoru": "images/char/kaoru_c.png" },
+      "images": { "ryu": "images/char/ryu_c.png", "haruto": "images/char/haruto_c.png", "kaoru": "images/char/kaoru_c.png", "kaito": "images/char/kaito_c.png" },
       "threshold": { "normal": 20, "hard": 29 },
       "tieBreak": ["ryu", "haruto", "kaoru"],
       "favLunchOrder": ["Melon-pan", "Udon", "Curry", "Gyoza", "Ramen"]
