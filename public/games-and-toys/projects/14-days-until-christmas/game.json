@@ -104,9 +104,16 @@
   },
   "dev": {
     "fields": [
-      { "label": "Ryu", "var": "love.ryu" },
-      { "label": "Haruto", "var": "love.haruto" },
-      { "label": "Kaoru", "var": "love.kaoru" }
+      { "group": "Love", "label": "Ryu", "var": "love.ryu" },
+      { "group": "Love", "label": "Haruto", "var": "love.haruto" },
+      { "group": "Love", "label": "Kaoru", "var": "love.kaoru" },
+      { "group": "Trivia", "label": "Correct", "var": "stats.quizzes.correct" },
+      { "group": "Trivia", "label": "Asked", "var": "stats.quizzes.total" },
+      { "group": "Lunches eaten", "label": "Melon-pan", "var": "stats.lunches.Melon-pan" },
+      { "group": "Lunches eaten", "label": "Curry", "var": "stats.lunches.Curry" },
+      { "group": "Lunches eaten", "label": "Udon", "var": "stats.lunches.Udon" },
+      { "group": "Lunches eaten", "label": "Gyoza", "var": "stats.lunches.Gyoza" },
+      { "group": "Lunches eaten", "label": "Ramen", "var": "stats.lunches.Ramen" }
     ],
     "actions": [
       { "label": "Next Day", "scene": "dev.nextDay" },
@@ -114,7 +121,7 @@
     ],
     "disabledIf": "hard && day == 14",
     "disabledMessage": "Dev Console is disabled for Hard Mode!",
-    "debug": "Dev: day={day} | ryu={love.ryu} haruto={love.haruto} kaoru={love.kaoru}"
+    "debug": "Dev: day={day} | ryu={love.ryu} haruto={love.haruto} kaoru={love.kaoru} | trivia {stats.quizzes.correct}/{stats.quizzes.total}"
   },
   "credits": {
     "title": "14 Days Until Christmas",

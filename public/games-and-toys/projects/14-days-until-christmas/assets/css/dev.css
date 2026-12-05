@@ -16,6 +16,10 @@
 #devPanel.hidden { display: none; }
 #devPanel h3 { margin: 6px 0 8px; }
 #devPanel .row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-#devPanel input { width: 84px; padding: 6px; }
+#devPanel .group { margin-bottom: 6px; }
+#devPanel .caption { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6a7288; margin-bottom: 4px; }
+#devPanel .group .row { gap: 6px 10px; margin-bottom: 4px; }
+#devPanel label { font-size: 13px; }
+#devPanel input { width: 56px; padding: 5px; }
 #devPanel button { padding: 6px 10px; border-radius: 8px; border: 0; background: #0b1220; color: #fff; cursor: pointer; }
 #debugLine { font-size: 12px; color: #333; }

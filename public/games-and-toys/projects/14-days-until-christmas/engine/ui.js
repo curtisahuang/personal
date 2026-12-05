@@ -166,12 +166,20 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
     if (!devPanel) return;
     const fields = devCfg.fields || [];
     const actions = devCfg.actions || [];
+    // fields with the same "group" share a captioned row; one Set button applies them all
+    const groups = [];
+    fields.forEach((f, i) => {
+      let g = groups.find((x) => x.name === (f.group || ""));
+      if (!g) groups.push((g = { name: f.group || "", items: [] }));
+      g.items.push(`<label>${f.label} <input data-field="${i}" type="number" min="0" step="1"></label>`);
+    });
     devPanel.innerHTML = `
       <h3>Developer Mode</h3>
-      <div class="row">
-        ${fields.map((f, i) => `<label>${f.label}: <input data-field="${i}" type="number" step="1"></label>`).join("")}
-        ${fields.length ? `<button data-act="apply">Set</button>` : ""}
-      </div>
+      ${groups.map((g) => `
+      <div class="group">${g.name ? `<div class="caption">${g.name}</div>` : ""}
+        <div class="row">${g.items.join("")}</div>
+      </div>`).join("")}
+      ${fields.length ? `<div class="row"><button data-act="apply">Set</button></div>` : ""}
       <div class="row">
         ${actions.map((a, i) => `<button data-act="${i}">${a.label}</button>`).join("")}
         <button data-act="reset">Reset Game</button>
@@ -183,9 +191,10 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
       if (act === "apply") {
         // Read every field before setting any: each set refreshes the panel from the current values
         const values = [...devPanel.querySelectorAll("input[data-field]")]
-          .map((input) => [fields[input.dataset.field].var, parseInt(input.value || "0", 10) || 0]);
+          .map((input) => [fields[input.dataset.field].var, Math.max(0, parseInt(input.value || "0", 10) || 0)]);
         for (const [path, value] of values) store.set(path, value);
         store.save();
+        syncDev(true); // show what was actually stored, including the box still being typed in
       } else if (act === "reset") {
         resetGame();
       } else {
@@ -195,10 +204,10 @@ export function createUI({ config, store, audio, stage, text, choice, runner, fl
     });
   }
 
-  function syncDev() {
+  function syncDev(all = false) {
     if (!devPanel || !devOpen) return;
     devPanel.querySelectorAll("input[data-field]").forEach((input) => {
-      if (document.activeElement !== input) input.value = String(store.get(devCfg.fields[input.dataset.field].var) ?? "");
+      if (all || document.activeElement !== input) input.value = String(store.get(devCfg.fields[input.dataset.field].var) ?? "");
     });
     const line = byId("debugLine");
     if (line && devCfg.debug) line.textContent = runner.tpl(devCfg.debug);
