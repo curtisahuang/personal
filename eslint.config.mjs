@@ -23,6 +23,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".tmp-imports/**",
     "public/games-and-toys/projects/**",
+    "public/tw-mahjong/**",
   ]),
 ]);
 

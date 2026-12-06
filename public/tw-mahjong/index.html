@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台灣麻雀番數表 · HK-Style Taiwanese Mahjong Rules</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #fffdf8;
+    --ink: #22252a;
+    --muted: #6b6f76;
+    --line: #e6e0d3;
+    --accent: #17603f;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* language switching */
+  body.lang-zh .en { display: none !important; }
+  body.lang-en .zh:not(.keep) { display: none !important; }
+
+  /* top bar */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .7rem clamp(1rem, 4vw, 2.5rem);
+    background: rgba(244, 241, 234, .92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .title { font-weight: 800; font-size: 1.05rem; letter-spacing: .02em; }
+  .bar .title small { font-weight: 500; color: var(--muted); margin-left: .5rem; font-size: .85rem; }
+  .toggle { display: inline-flex; background: #e7e2d6; border-radius: 999px; padding: 3px; }
+  .toggle button {
+    border: 0; background: transparent; font: inherit; font-size: .85rem; font-weight: 600;
+    padding: .32rem .9rem; border-radius: 999px; color: var(--muted); cursor: pointer;
+  }
+  .toggle button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  .toggles { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* table view */
+  body.view-table .grid { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  body.view-table .card {
+    display: grid; grid-template-columns: minmax(200px, 1.1fr) 2fr minmax(280px, 2fr); grid-template-areas: "head body foot";
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; background: transparent;
+  }
+  body.view-table .card:last-child { border-bottom: 0; }
+  body.view-table .card-head { grid-area: head; padding: .75rem 1rem; }
+  body.view-table .card-head h4 { font-size: 1.02rem; }
+  body.view-table .card-body { grid-area: body; padding: .75rem 1rem; }
+  body.view-table .card-foot { grid-area: foot; background: transparent; border-top: 0; padding: .75rem 1rem; }
+  body.view-table .pill { width: 2.9rem; height: 2.6rem; font-size: 1rem; }
+  body.view-table .pill.split { width: 4.4rem; }
+  body.view-table .pill.amt { width: auto; }
+  @media (max-width: 760px) {
+    body.view-table .card { grid-template-columns: 1fr; grid-template-areas: "head" "body" "foot"; }
+    body.view-table .card-body, body.view-table .card-foot { padding-top: 0; }
+  }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+
+  .hero { padding: 1.2rem 0 .4rem; }
+  .hero h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: .03em; }
+  .hero p { margin: .3rem 0 0; color: var(--muted); max-width: 60ch; }
+
+  h2 {
+    font-size: 1.35rem; margin: 2.6rem 0 1rem; display: flex; align-items: baseline; gap: .6rem;
+  }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  h3.group {
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent);
+    margin: 1.8rem 0 .7rem; font-weight: 700;
+  }
+
+  /* card grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 1px 2px rgba(60, 50, 20, .05);
+    transition: box-shadow .15s, transform .15s;
+  }
+  body.view-cards .card:hover { box-shadow: 0 6px 18px rgba(60, 50, 20, .09); transform: translateY(-1px); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .9rem; padding: .95rem 1.05rem .55rem; }
+  .card-head .names { min-width: 0; }
+  .card-head h4 { margin: 0; font-size: 1.12rem; line-height: 1.35; font-weight: 700; }
+  .card-head .sub { color: var(--muted); font-size: .8rem; margin-top: .1rem; }
+  .card-body { padding: 0 1.05rem 1rem; flex: 1; display: flex; flex-direction: column; gap: .35rem; font-size: .92rem; }
+  .card-body p { margin: 0; }
+  .card-body p.en { color: #3b4047; }
+  .card-foot { background: #f6f2e8; border-top: 1px solid var(--line); padding: .7rem 1.05rem .75rem; }
+
+  .pill {
+    flex: none; width: 3.3rem; height: 3rem; border-radius: 10px; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.15rem; line-height: 1.1;
+  }
+  .pill small { font-size: .6rem; font-weight: 600; opacity: .85; letter-spacing: .05em; margin-top: .1rem; }
+  .t1 { background: #6f8f7e; } .t2 { background: #2f8a6a; } .t3 { background: #1f6f8b; }
+  .t4 { background: #6b4fa0; } .t5 { background: #b8412c; } .t0 { background: #a7a29a; }
+  .pill.split { width: 4.7rem; padding: 0 .5rem; align-items: stretch; }
+  .pill.split small { display: none; }
+  .pill.split .row { display: flex; justify-content: space-between; align-items: baseline; font-size: .98rem; line-height: 1.25; }
+  .pill.split .k { font-size: .66rem; font-weight: 600; opacity: .85; }
+  .pill.amt { width: auto; min-width: 3.3rem; padding: 0 .65rem; font-size: .88rem; white-space: nowrap; background: #3f4a55; }
+
+  .cap { font-size: .8rem; color: var(--muted); margin-bottom: .35rem; line-height: 1.4; }
+  .cap .zh, .cap .en { display: block; }
+  .hand { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+  .hand + .hand { margin-top: 4px; }
+  .hand .lbl { font-size: .76rem; color: var(--muted); margin-right: .3rem; }
+  .or { font-size: .72rem; font-weight: 700; color: var(--muted); margin: .3rem 0 .25rem; letter-spacing: .04em; }
+  svg.tile { width: 25px; height: 34px; flex: none; }
+  .q { font-size: .78rem; color: #7a6200; background: #fff6d6; border-radius: 8px; padding: .4rem .6rem; margin-top: .25rem; }
+
+  /* text sections */
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .3rem 1.2rem; }
+  .rules { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .3rem 1.2rem; }
+  .rule { padding: .85rem 0; border-bottom: 1px solid var(--line); }
+  .rule:last-child { border-bottom: 0; }
+  .rule .zh, .rule .en { display: block; }
+  .rule .en { color: #3b4047; margin-top: .15rem; }
+  .calc { background: #f1f5f1; border-radius: 8px; padding: .6rem .8rem; margin-top: .55rem; font-size: .9rem; }
+  ol.rulelist { margin: 0; padding: .4rem 0 .4rem 1.4rem; }
+  ol.rulelist li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  ol.rulelist li:last-child { border-bottom: 0; }
+  ol.rulelist .zh, ol.rulelist .en { display: block; }
+  ol.rulelist .en { color: #3b4047; margin-top: .1rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 2rem 1rem 3rem; }
+
+  .bar .title { white-space: nowrap; }
+  @media (max-width: 520px) {
+    .bar { padding: .55rem .8rem; gap: .5rem; }
+    .bar .title small { display: none; }
+    .toggles { flex-wrap: nowrap; gap: .3rem; }
+    .toggle button { padding: .28rem .55rem; font-size: .78rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .bar { position: static; }
+    .toggle { display: none; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="lang-en view-table">
+
+<div class="bar">
+  <div class="title">台灣麻雀 <small>HK-Style Taiwanese Mahjong</small></div>
+  <div class="toggles">
+    <div class="toggle" role="group" aria-label="Layout">
+      <button type="button" data-view="table" aria-pressed="true"><span class="en">Table</span><span class="zh">列表</span></button>
+      <button type="button" data-view="cards" aria-pressed="false"><span class="en">Cards</span><span class="zh">卡片</span></button>
+    </div>
+    <div class="toggle" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="hero">
+    <h1>台灣麻雀番數表</h1>
+    <p class="en">Official house rules. Add up every item that applies to a winning hand; payment = base 底 + fan 番 × value per fan.</p>
+    <p class="zh">本會正式規則。食胡時將所有適用番數相加；計錢 = 一底 + 番數 × 每番金額。</p>
+  </div>
+
+  <h2><span class="en">Scoring</span><span class="zh">番數表</span></h2>
+  <div id="scoring"></div>
+
+  <h2><span class="en">Instant Payments</span><span class="zh">下列項目需即時付錢</span></h2>
+  <div class="grid" id="instant"></div>
+
+<section id="rules">
+  <h2><span class="zh">規則</span><span class="en">General Rules</span></h2>
+  <div class="rules" id="rules-body"></div>
+</section>
+
+<section id="money">
+  <h2><span class="zh">計錢方法</span><span class="en">How Payouts Are Calculated</span></h2>
+  <div class="rules">
+    <div class="rule">
+      <span class="zh">先決定打幾多錢一底。然後決定每一番幾多錢，通常一底的五分之一為每一番的錢。例如$10一底就$2一番，$50一底就$10一番。胡牌時，將番數乘以每一番的錢再加每一底的錢。</span>
+      <span class="en">First agree on the value of one base (底). Then agree on the value per fan — usually one-fifth of the base. E.g. $10 base → $2 per fan; $50 base → $10 per fan. When a hand wins, payment = fan × value per fan + base.</span>
+      <div class="calc">例 Example: $10 base, $1 per fan, win with 16 fan → 16 × $1 + $10 = <b>$26</b></div>
+    </div>
+    <div class="rule">
+      <span class="zh">不過輸了或贏了一鋪不是立刻俾錢的，這叫做「拉」。上一鋪胡出的，今鋪又胡出，上一鋪其他家輸了錢要先乘大1.5倍，再加上這鋪輸的錢。不過，如果這一家自摸或上一鋪胡出的今鋪出沖，輸了的錢可以扣回一半。</span>
+      <span class="en"><b>「拉」(carry-over):</b> money from a hand is not paid immediately. If the previous hand's winner wins again, each loser's outstanding amount is first multiplied by 1.5, then this hand's loss is added. However, if a player self-draws, or the previous winner deals in (discards the winning tile to someone), that player's outstanding debt is cut in half.</span>
+      <div class="calc">
+        例 Example: $10 base, $2 per fan.<br>
+        <b>Hand 1:</b> East self-draws 13 fan. South, West and North each owe 13 × $2 + $10 = <b>$36</b> (placed in their corner).<br>
+        <b>Hand 2:</b> South deals in to East for 5 fan. South now owes $36 × 1.5 + $5 × 2 + $10 = <b>$74</b>; West and North still owe $36.
+      </div>
+    </div>
+    <div class="rule">
+      <span class="zh">第三鋪：<br>
+      情況一：南、西、北家其中一家出沖俾另一家，東家就收齊一述的錢。<br>
+      情況二：東家出沖俾南、西或北家，這一家就輸少一半，例如東家出沖俾南家，南家只需俾$74/2=$37東家，西及北家就要俾$36。若果南、西或北家其中一家自摸，也是可以扣一半。<br>
+      情況三：東家繼續胡牌，就繼續將之前輸的乘倍半。</span>
+      <span class="en"><b>Hand 3:</b><br>
+      <b>Case 1:</b> South, West or North deals in to another of them → East collects everything owed above.<br>
+      <b>Case 2:</b> East deals in to South, West or North → that player's debt is halved. E.g. East deals in to South: South only pays East $74 / 2 = $37; West and North pay $36. If South, West or North self-draws, their debt is also halved.<br>
+      <b>Case 3:</b> East wins again → everyone's outstanding debt is multiplied by 1.5 again.</span>
+    </div>
+  </div>
+</section>
+
+<section id="dealer">
+  <h2><span class="zh">做莊</span><span class="en">Dealer Bonus &amp; Consecutive Dealer Wins</span></h2>
+  <div class="rules">
+    <div class="rule">
+      <span class="zh">除以上番數表外，凡做莊胡牌額外加一番。如果連莊，就需要將一粒骰放在牌尾上，骰仔「一」朝上。這情況叫做「連一」，額外加的番數是三番。若繼續連莊，叫做「連二」，將一粒骰放在牌尾上，將骰仔「二」朝上，額外加五番。如此類推，額外加的番數，亦即時將骰仔的數字乘二再加一。例如：「連五」= 5 x 2 + 1 = 11番</span>
+      <span class="en">On top of the table above, the dealer gets <b>+1 fan</b> whenever they win. If the dealer keeps the deal (連莊), place one die at the end of the wall with "1" facing up — this is "連一" (streak 1) and the bonus becomes <b>+3 fan</b>. Next consecutive win is "連二": die shows "2", bonus <b>+5 fan</b>. In general, bonus = die number × 2 + 1. E.g. "連五" = 5 × 2 + 1 = <b>11 fan</b>.</span>
+      <div class="calc">Streak 0 → +1 · 連一 → +3 · 連二 → +5 · 連三 → +7 · 連四 → +9 · 連五 → +11 …</div>
+    </div>
+    <div class="rule">
+      <span class="zh">以上加番，如遇上其他家自摸或做莊出沖，就變成胡牌的那家加這額外的番數。例如現時是東家「連三」，西家自摸十番。南家及北家只需俾十番的錢，東家就需要俾十七番的錢 (10 + 3 x 2 + 1 = 17)。</span>
+      <span class="en">If someone else self-draws, or the dealer deals in, the dealer's bonus goes the other way — it is added to what the <b>dealer pays</b> the winner. E.g. East is on 連三 and West self-draws 10 fan: South and North each pay 10 fan, but East pays 17 fan (10 + 3 × 2 + 1).</span>
+    </div>
+  </div>
+</section>
+
+<section id="glossary">
+  <h2><span class="zh">詞彙</span><span class="en">Glossary</span></h2>
+  <div class="rules">
+    <div class="rule"><b>番 fan</b> — scoring points. <b>底 base</b> — fixed base payment unit.</div>
+    <div class="rule"><b>筒 dots · 索 bamboo · 萬 characters</b> — the three suits (門). <b>番子 honors</b> — winds 東南西北 and dragons 中發白.</div>
+    <div class="rule"><b>刻子 pung</b> — three identical tiles. <b>順子 chow</b> — three in sequence, same suit. <b>槓 kong</b> — four identical tiles. <b>眼 pair / eyes</b>.</div>
+    <div class="rule"><b>碰 pung (claim)</b> — claim a discard to complete a pung. <b>上 chow (claim)</b> — take the previous player's discard to complete a chow.</div>
+    <div class="rule"><b>食胡 / 胡 win</b>. <b>自摸 self-draw</b> — win on a tile you drew. <b>出沖 deal in</b> — discard the tile someone wins on.</div>
+    <div class="rule"><b>莊家 dealer</b> · <b>閒家 non-dealer</b>. <b>連莊</b> — dealer keeps the deal after winning. <b>鋪 hand / round</b>.</div>
+    <div class="rule"><b>叮 / 聽牌 ready</b> — one tile away from winning (declared). <b>單釣 single wait</b> — waiting on the pair tile. <b>偏章 edge / closed wait</b>.</div>
+    <div class="rule"><b>么九 terminals</b> — 1s and 9s. <b>門前清 concealed</b> — no claimed tiles.</div>
+  </div>
+</section>
+
+
+</main>
+
+<footer>Based on the printed rules from twmahjong.com (2014-04-17), with our house rules.</footer>
+
+<script>
+const FAN = [
+  { zh:"無花", en:"No Flowers", fan:"1",
+    dz:"沒有花牌", de:"No flower tiles." },
+  { zh:"正花", en:"Own Flower", fan:"2",
+    dz:"花牌數字同坐位相同", de:"Each flower whose number matches your seat position." },
+  { zh:"爛花", en:"Other Flower", fan:"1",
+    dz:"花牌數字同坐位不同", de:"Each flower whose number does not match your seat." },
+  { zh:"碰出東、南、西或北 (正風)", en:"Seat-Wind Pung", fan:"2",
+    dz:"正風牌刻子", de:"Pung of your own seat wind." },
+  { zh:"碰出東、南、西或北 (不是正風)", en:"Other Wind Pung", fan:"1",
+    dz:"非正風牌刻子", de:"Pung of a wind that is not your seat wind." },
+  { zh:"碰出中、發或白", en:"Dragon Pung", fan:"2",
+    dz:"中、發或白刻子", de:"Pung of Red (中), Green (發) or White (白) dragon." },
+  { zh:"聽牌 (叮)", en:"Declared Ready", fan:"5",
+    dz:"聲明已經叫胡，不得轉章，不得暗槓，可以睇其他家的牌",
+    de:"Declare that you are one tile from winning. You may not change your hand or make a concealed kong; you may look at the other players' tiles." },
+  { zh:"天叮", en:"Heavenly Ready", fan:"40",
+    dz:"只限莊家：開局即聲明聽牌。", de:"Dealer only: declaring ready at the start of the hand." },
+  { zh:"地叮", en:"Earthly Ready", fan:"30",
+    dz:"只限閒家 (其他三家)：開局即聲明聽牌。", de:"Non-dealers only (the other three players): declaring ready at the start of the hand." },
+  { zh:"雞胡", en:"Chicken Hand", fan:"30",
+    dz:"胡出時(不計莊前)只得一番。不可以自摸；只能一隻花或無花。",
+    de:"A winning hand worth only 1 fan (not counting the dealer bonus). Must be won on a discard — a self-drawn win is never a chicken hand. The hand may have one flower or no flowers.",
+    cap:"食一筒或四筒都是雞胡。如果自摸或已叫了聽牌就一定不是雞胡：",
+    capEn:"Winning on 1筒 or 4筒 is a chicken hand. If self-drawn, or after declaring ready, it is never a chicken hand.",
+    hands:["345s 111m 333m 678m 23p FF"] },
+  { zh:"對碰", en:"Two-Pair Wait", fan:"1",
+    dz:"叫胡叫對碰", de:"Waiting on either of two pairs to become a pung.",
+    cap:"在下列例子，對碰一萬及發財：", capEn:"Waiting on either 一萬 or 發.",
+    hands:["345s 11m 333m 678m 234p FF"] },
+  { zh:"假獨", en:"False Single Wait", fan:"1",
+    dz:"可以砌到叫單釣或叫偏章", de:"The hand can be arranged as a single wait or edge/closed wait, but has other ways to win as well.",
+    cap:"在下列例子，食一索就是假獨，四索就不是假獨：", capEn:"Winning on 1索 is 假獨; winning on 4索 is not.",
+    hands:["1123s 111m 333m 234p FFF"] },
+  { zh:"獨獨", en:"True Single Wait", fan:"2",
+    dz:"單釣或叫偏章", de:"Only one possible winning tile: a single (pair) wait, or an edge / closed wait.",
+    capEn:"Only 2索 can win.",
+    hands:["13s 111m 333m 678m 234p FF"] },
+  { zh:"平胡", en:"All Chows", fan:"3",
+    dz:"沒有刻子，全部順子", de:"No pungs — every set is a chow.",
+    hands:["123s 789s 123m 678m 234p FF"] },
+  { zh:"將眼", en:"2-5-8 Pair", fan:"1",
+    dz:"以一對二、五或八做眼", de:"Pair (eyes) of 2, 5 or 8.",
+    hands:["123s 789s 123m 678m 234p 55p"] },
+  { zh:"老少", en:"Old & Young", fan:"2",
+    dz:"同門一、二、三加七、八、九 (有同門牌亦可)",
+    de:"1-2-3 + 7-8-9 in the same suit (other tiles of that suit may also be present).",
+    hands:["123m 789m"] },
+  { zh:"大老少", en:"Big Old & Young", fan:"3",
+    dz:"同門一、一、一加九、九、九",
+    de:"1-1-1 + 9-9-9 in the same suit.",
+    hands:["111m 999m"] },
+  { zh:"無字", en:"No Honors", fan:"1",
+    dz:"沒有番子", de:"No wind or dragon tiles." },
+  { zh:"無字花", en:"No Honors, No Flowers", fan:"5",
+    dz:"沒有番子及沒有花", de:"No honor tiles and no flowers." },
+  { zh:"無字花平胡 (大平胡)", en:"Great All Chows", fan:"15",
+    dz:"沒有番子，沒有花，又是平胡", de:"No honors, no flowers, and all chows." },
+  { zh:"門清", en:"Concealed Hand", fan:"3",
+    dz:"門前清，暗槓亦可", de:"Nothing claimed from discards. Concealed kongs are allowed." },
+  { zh:"海底撈月", en:"Moon from the Bottom of the Sea", fan:"20",
+    dz:"最後一隻牌自摸", de:"Self-draw win on the very last tile of the wall." },
+  { zh:"河底撈魚", en:"Fish from the Bottom of the River", fan:"5",
+    dz:"最後一隻牌打出 (食胡)", de:"Win on the very last discarded tile." },
+  { zh:"自摸", en:"Self-Draw", fan:"1",
+    dz:"自己摸食出", de:"Win on a tile you drew yourself." },
+  { zh:"門清自摸", en:"Concealed Self-Draw", fan:"5",
+    dz:"門前清自摸", de:"Self-draw with a fully concealed hand." },
+  { zh:"槓", en:"Kong", fan:"2", split:[["明","Open","1"],["暗","Concealed","2"]],
+    dz:"明槓：自己摸到三張相同牌，碰出第四張。暗槓：自己摸到四張相同牌。",
+    de:"Open: holding three identical tiles, claim the fourth from a discard. Concealed: draw all four identical tiles yourself." },
+  { zh:"花上食胡", en:"Win on Flower Replacement", fan:"1",
+    dz:"摸花時自摸", de:"Self-draw win on the replacement tile after drawing a flower." },
+  { zh:"槓上食胡", en:"Win on Kong Replacement", fan:"1",
+    dz:"開槓時自摸", de:"Self-draw win on the replacement tile after a kong." },
+  { zh:"搶槓食胡", en:"Robbing the Kong", fan:"1",
+    dz:"搶槓不當自摸，搶槓只當是被搶那家出沖，不過加一番",
+    de:"Win by taking the tile someone adds to make a kong. Not a self-draw — the robbed player pays as if they dealt in — but +1 fan." },
+  { zh:"槓上槓食胡", en:"Kong upon Kong", fan:"30",
+    dz:"開槓後再開槓時自摸", de:"Kong, then another kong from the replacement tile, then self-draw win." },
+  { zh:"搶槓上槓食胡", en:"Robbing a Kong upon Kong", fan:"30",
+    dz:"也是不當自摸，當槓上槓的那家出沖", de:"Also not a self-draw; the player making the second kong pays as if they dealt in." },
+  { zh:"二暗刻", en:"Two Concealed Pungs", fan:"3",
+    dz:"刻子就是三隻一樣的牌。明槓、暗槓或在自己手上三隻一樣的牌叫做暗刻",
+    de:"A pung is three identical tiles. An exposed kong, concealed kong, or three identical tiles held in hand count as a concealed pung.",
+    cap:"以下例子，如果七索及八索都不是碰出，而是在自己手裡(即是暗刻)：",
+    capEn:"If the 7索 and 8索 pungs were not claimed but held in hand (concealed):",
+    hands:["123s 777s 888s 678m 23455p"] },
+  { zh:"三暗刻", en:"Three Concealed Pungs", fan:"10",
+    dz:"三個刻子在自己手裡", de:"Three pungs held in hand.",
+    hands:[{lbl:"(手裡)", t:"111s 777s 888s 55p"}] },
+  { zh:"四暗刻", en:"Four Concealed Pungs", fan:"30",
+    dz:"四個刻子在自己手裡", de:"Four pungs held in hand.",
+    hands:[{lbl:"(手裡)", t:"111s 777s 888s 666m 55p"}] },
+  { zh:"五暗刻", en:"Five Concealed Pungs", fan:"80",
+    dz:"五個刻子在自己手裡", de:"Five pungs held in hand.",
+    hands:["111s 777s 888s 888m 666m 55p"] },
+  { zh:"兩般高", en:"Two Identical Chows", fan:"3",
+    dz:"兩個一樣的順子", de:"Two identical chows (same suit, same numbers).",
+    hands:["789s 789s"] },
+  { zh:"三般高", en:"Three Identical Chows", fan:"15",
+    dz:"三個一樣的順子", de:"Three identical chows.",
+    hands:["789s 789s 789s"] },
+  { zh:"四般高", en:"Four Identical Chows", fan:"30",
+    dz:"四個一樣的順子", de:"Four identical chows.",
+    hands:["789s 789s 789s 789s"] },
+  { zh:"二相逢 (順子)", en:"Two Mixed Chows", fan:"2",
+    dz:"二個款式不同的但數字一樣順子", de:"Two chows with the same numbers in different suits." },
+  { zh:"三相逢 (順子)", en:"Three Mixed Chows", fan:"10",
+    dz:"三個款式不同的但數字一樣順子", de:"Three chows with the same numbers in different suits.",
+    hands:["123s 123m 123p"] },
+  { zh:"四同順", en:"Four Same-Number Chows", fan:"20",
+    dz:"四個數字一樣順子，不論款式，不再計三相逢/兩般高/三般高",
+    de:"Four chows with the same numbers, any suits. Do not also count 三相逢 / 兩般高 / 三般高.",
+    hands:["123s 123s 123m 123p", "或", "123s 123s 123m 123m"] },
+  { zh:"五同順", en:"Five Same-Number Chows", fan:"40",
+    dz:"五個數字一樣順子，不論款式，不再計三相逢/兩般高/三般高",
+    de:"Five chows with the same numbers, any suits. Do not also count 三相逢 / 兩般高 / 三般高.",
+    hands:["123s 123s 123m 123m 123p FF", "或", "123s 123s 123s 123m 123p FF"] },
+  { zh:"二兄弟 (刻子)", en:"Two Brothers", fan:"3",
+    dz:"兩款數字一樣的刻子", de:"Two pungs of the same number in different suits.",
+    hands:["111s 111p"] },
+  { zh:"小三兄弟 (刻子)", en:"Small Three Brothers", fan:"10",
+    dz:"二兄弟再加上另一個兄弟做眼", de:"Two Brothers plus a pair of the same number in the third suit.",
+    hands:["111s 111p 11m"] },
+  { zh:"大三兄弟 (刻子)", en:"Big Three Brothers", fan:"15",
+    dz:"三款數字一樣的刻子", de:"Three pungs of the same number, one in each suit.",
+    hands:["111s 111m 111p"] },
+  { zh:"小三姊妹", en:"Small Three Sisters", fan:"8",
+    dz:"兩副同款而數字相連樣的刻子，另加一對數字相連的眼", de:"Two consecutive pungs in the same suit, plus a pair continuing the run.",
+    hands:["111s 222s 33s"] },
+  { zh:"大三姊妹", en:"Big Three Sisters", fan:"15",
+    dz:"三副同款而數字相連樣的刻子", de:"Three consecutive pungs in the same suit.",
+    hands:["111s 222s 333s"] },
+  { zh:"小四姊妹", en:"Small Four Sisters", fan:"20",
+    dz:"三副同款而數字相連樣的刻子，另加一對數字相連的眼", de:"Three consecutive pungs in the same suit, plus a pair continuing the run.",
+    hands:["111s 222s 333s 44s"] },
+  { zh:"大四姊妹", en:"Big Four Sisters", fan:"40",
+    dz:"四副同款而數字相連樣的刻子", de:"Four consecutive pungs in the same suit.",
+    hands:["111s 222s 333s 444s"] },
+  { zh:"小五姊妹", en:"Small Five Sisters", fan:"60",
+    dz:"四副同款而數字相連樣的刻子，另加一對數字相連的眼", de:"Four consecutive pungs in the same suit, plus a pair continuing the run.",
+    hands:["111s 222s 333s 444s 55s"] },
+  { zh:"大五姊妹", en:"Big Five Sisters", fan:"80",
+    dz:"五副同款而數字相連樣的刻子", de:"Five consecutive pungs in the same suit.",
+    hands:["111s 222s 333s 444s 555s"] },
+  { zh:"小六姊妹", en:"Small Six Sisters", fan:"100",
+    dz:"五副同款而數字相連樣的刻子，另加一對數字相連的眼", de:"Five consecutive pungs in the same suit, plus a pair continuing the run.",
+    hands:["111s 222s 333s 444s 555s 66s"] },
+  { zh:"四歸一", en:"Four into One", fan:"10", split:[["明","Open","5"],["暗","Concealed","10"]],
+    dz:"用盡同一隻牌的四隻牌", de:"All four copies of one tile used in the hand (without declaring a kong).",
+    hands:["1111s 23s"] },
+  { zh:"四歸二", en:"Four into Two", fan:"20", split:[["明","Open","10"],["暗","Concealed","20"]],
+    dz:"用盡同一隻牌的四隻牌，兩隻做眼", de:"All four copies of one tile used, two of them as the pair.",
+    hands:["11123s 123s"] },
+  { zh:"四歸四", en:"Four into Four", fan:"40", split:[["明","Open","20"],["暗","Concealed","40"]],
+    dz:"用盡同一隻牌的四隻牌 (順子)", de:"All four copies of one tile used, spread across chows.",
+    hands:["123s 123s 234s 345s"] },
+  { zh:"龍", en:"Dragon (1-9 Straight)", fan:"20", split:[["明","Open","10"],["暗","Concealed","20"]],
+    dz:"同一個款式，只有一至九。明龍：其中有些是上回來的。暗龍：全部是手裡的，食胡那隻可以是其他家打出。",
+    de:"1 through 9 in one suit. Open: some tiles were claimed (chowed). Concealed: all from your own hand — the winning tile may be another player's discard.",
+    hands:["123456789m"] },
+  { zh:"雜龍", en:"Mixed Dragon", fan:"15", split:[["明","Open","8"],["暗","Concealed","15"]],
+    dz:"一至九分三個款式。明雜龍：其中有些是上回來的。暗雜龍：全部是手裡的，食胡那隻可以是其他家打出。",
+    de:"1-2-3, 4-5-6, 7-8-9 spread across the three suits. Open: some tiles were claimed. Concealed: all from your own hand — the winning tile may be a discard.",
+    hands:["123s 456m 789p"] },
+  { zh:"大五門齊", en:"Big Five Gates", fan:"10",
+    dz:"東南西北為一門，中發白為一門，筒索萬各三門。全副牌五門都有齊，而且番子 (風及中發白) 都要係刻子。",
+    de:"Winds are one gate, dragons one gate, and dots / bamboo / characters three more. The hand contains all five gates, and the honors (wind and dragon) must both be pungs.",
+    hands:["WWW 789s 123m 678m CCC 11p"] },
+  { zh:"小五門齊", en:"Small Five Gates", fan:"5",
+    dz:"五門都有齊，但番子不是全部刻子 (例如番子做眼)。",
+    de:"All five gates present, but the honors are not all pungs (e.g. an honor is the pair).",
+    hands:["WWW 789s 123m 678m 111p FF"] },
+  { zh:"大七門齊", en:"Big Seven Gates", fan:"20",
+    dz:"五門齊再加花 (梅蘭菊竹) 及季 (春夏秋冬) 各至少一隻，共七門，而且番子都要係刻子。",
+    de:"The five gates plus at least one flower (梅蘭菊竹) and one season (春夏秋冬) — seven gates in all — and the honors must be pungs.",
+    hands:["WWW 789s 123m 678m CCC 11p", "f2 g3"] },
+  { zh:"小七門齊", en:"Small Seven Gates", fan:"15",
+    dz:"七門都有齊 (包括花及季)，但番子不是全部刻子。",
+    de:"All seven gates present (including a flower and a season), but the honors are not all pungs.",
+    hands:["WWW 789s 123m 678m 111p FF", "f2 g3"] },
+  { zh:"缺一門", en:"Missing One Suit", fan:"5",
+    dz:"不計番子而缺少筒、索或萬一門", de:"Ignoring honors, the hand lacks one of dots, bamboo or characters.",
+    hands:["111s 222s 333s 123m 67888m"] },
+  { zh:"混一色", en:"Half Flush", fan:"30",
+    dz:"只有一門牌及番子", de:"One suit plus honor tiles only." },
+  { zh:"清一色", en:"Full Flush", fan:"80",
+    dz:"只有一門牌及沒有番子", de:"One suit only, no honors." },
+  { zh:"對對胡", en:"All Pungs", fan:"30",
+    dz:"全副牌是刻子", de:"Every set is a pung (or kong)." },
+  { zh:"全求人", en:"All Claimed", fan:"15",
+    dz:"全副牌落地，單釣而其他家打出胡牌 (明槓亦可，暗槓不可)", de:"Every set melded, single wait on the pair, and win on another player's discard. Exposed kongs OK; concealed kongs not." },
+  { zh:"半求人", en:"Half Claimed", fan:"8",
+    dz:"全副牌落地，單釣而自摸 (明槓亦可，暗槓不可)", de:"Every set melded, single wait, win by self-draw. Exposed kongs OK; concealed kongs not." },
+  { zh:"十只內", en:"Within Ten", fan:"10",
+    dz:"拿走食胡牌後，地下只有十隻牌內食胡 (算至第十隻)，不計上及碰了的牌", de:"After removing the winning tile, there are 10 or fewer discards on the table (counting the 10th). Claimed tiles don't count." },
+  { zh:"七只內", en:"Within Seven", fan:"20",
+    dz:"拿走食胡牌後，地下只有七隻牌內食胡 (算至第七隻)，不計上及碰了的牌", de:"Same as above but within 7 discards (counting the 7th)." },
+  { zh:"四只內", en:"Within Four", fan:"40",
+    dz:"拿走食胡牌後，地下只有四隻牌內食胡 (算至第四隻)，不計上及碰了的牌", de:"Same as above but within 4 discards (counting the 4th)." },
+  { zh:"小三元", en:"Small Three Dragons", fan:"30",
+    dz:"中、發、白其中兩組刻子及一對子", de:"Pungs of two dragons plus a pair of the third.",
+    hands:["CCC FFF PP"] },
+  { zh:"大三元", en:"Big Three Dragons", fan:"60",
+    dz:"中、發、白三組刻子", de:"Pungs of all three dragons.",
+    hands:["CCC FFF PPP"] },
+  { zh:"小三風", en:"Small Three Winds", fan:"15",
+    dz:"有東、南、西、北其中兩組刻子及一對做眼", de:"Pungs of two winds plus a pair of a third wind.",
+    hands:["EEE SSS WW"] },
+  { zh:"大三風", en:"Big Three Winds", fan:"30",
+    dz:"有東、南、西、北其中三組刻子", de:"Pungs of three winds.",
+    hands:["EEE SSS WWW"] },
+  { zh:"小四喜", en:"Small Four Winds", fan:"60",
+    dz:"有東、南、西、北其中三組刻子及一對做眼", de:"Pungs of three winds plus a pair of the fourth.",
+    hands:["EEE SSS WWW NN"] },
+  { zh:"大四喜", en:"Big Four Winds", fan:"80",
+    dz:"有東、南、西、北四組刻子", de:"Pungs of all four winds.",
+    hands:["EEE SSS WWW NNN"] },
+  { zh:"字一色", en:"All Honors", fan:"100",
+    dz:"全副牌都是番子", de:"Hand made entirely of winds and dragons.",
+    hands:["EEE SSS WWW NNN CCC FF"] },
+  { zh:"十三么", en:"Thirteen Orphans", fan:"80",
+    dz:"十三么，另三隻是自己摸回來的順子或暗刻，不能上或碰回來",
+    de:"One of each terminal and honor plus a pair, and the remaining three tiles form a chow or pung you drew yourself — not claimed by chow or pung.",
+    hands:["119s 19m 19p ESWNCFP 456m"] },
+  { zh:"十六不搭 (九唔搭八)", en:"Sixteen Unrelated", fan:"40",
+    dz:"東南西北中發白，其他三門每樣三隻，但不能搭上，例如一、四、九或二、五、九，再加一對眼。叫十六飛 +20番。可計暗雜龍：例如一四七萬、二五八索、三六九筒。",
+    de:"All seven honors, plus three tiles of each suit that cannot connect (e.g. 1-4-9 or 2-5-9), plus one pair. Waiting on 16 different tiles: +20 fan. Can also count the concealed mixed dragon (暗雜龍), e.g. 1-4-7 characters, 2-5-8 bamboo, 3-6-9 dots.",
+    hands:["258s 169m 159p ESWNCFPP", "或", {lbl:"+ 暗雜龍", t:"147m 258s 369p ESWNCFPP"}] },
+  { zh:"間間胡", en:"Concealed All Pungs Self-Draw", fan:"100",
+    dz:"自摸門前對對糊", de:"Fully concealed all-pungs hand, won by self-draw." },
+  { zh:"嚦咕嚦咕", en:"Eight Pairs", fan:"40",
+    dz:"八對子，三隻一樣的不能碰出。叫8飛 +10番。可暗四歸；可小三元，要符合小三元要求。",
+    de:"Eight pairs plus one more tile making a triplet; the triplet cannot be from a claimed pung. Waiting on 8 different tiles: +10 fan. Concealed Four-into-One/Two (暗四歸) can be counted. Small Three Dragons can be counted if the hand meets its requirements.",
+    hands:["11s 22s 33s 99p 11m 33m 88m WWW"] },
+  { zh:"一台花", en:"One Flower Set", fan:"10",
+    dz:"四隻同系列的花", de:"All four flowers of one set.",
+    hands:["f1 f2 f3 f4"] },
+  { zh:"兩台花 (花胡)", en:"Two Flower Sets (Flower Win)", fan:"30",
+    dz:"二台花可以立刻食胡，不須要計手上的牌。八仙過海優先：集齊八隻花當八仙過海計 (80番)。",
+    de:"Collecting all eight flowers is an instant win — the tiles in hand don't matter. 八仙過海 takes priority: all eight flowers scores as 八仙過海 (80 fan).",
+    hands:["f1 f2 f3 f4 g1 g2 g3 g4"] },
+  { zh:"七搶一", en:"Seven Robs One", fan:"30",
+    dz:"一家有六隻花，另一家有一隻花，有六隻花的一家摸到第七隻花，就可以搶那一隻花。牌局必須完結，計花，當一般食糊；小遊戲照計。",
+    de:"One player has six flowers and another has one. When the player with six draws their seventh flower, they rob the other player's single flower. The hand ends and is scored as a normal win, counting flowers; instant payments (小遊戲) still count." },
+  { zh:"一搶七", en:"One Robs Seven", fan:"30",
+    dz:"一家已有七隻花，另一家摸到最後一隻花，就可以搶那七隻花。牌局必須完結，計花，當一般食糊；小遊戲照計。",
+    de:"One player already has seven flowers and another player draws the last (eighth) flower — that player robs the seven. The hand ends and is scored as a normal win, counting flowers; instant payments still count." },
+  { zh:"八仙過海", en:"Eight Immortals Cross the Sea", fan:"80",
+    dz:"集齊八隻花。優先於兩台花計算。牌局必須完結，計花，當一般食糊；小遊戲照計。",
+    de:"Collecting all eight flowers. Takes priority over 兩台花 (score 80, not 30). The hand ends and is scored as a normal win; instant payments still count.",
+    hands:["f1 f2 f3 f4 g1 g2 g3 g4"] },
+  { zh:"斷么", en:"All Simples", fan:"5",
+    dz:"全副牌沒有么九及番子", de:"No terminals (1s, 9s) and no honors.",
+    hands:["234s 888s 234m 567m 222p 44s"] },
+  { zh:"全帶混么", en:"Mixed Outside Hand", fan:"10",
+    dz:"全副牌每一組合都有么九或番子", de:"Every set and the pair contains a terminal or an honor.",
+    hands:["111s 123m 789m WWW CCC 99p"] },
+  { zh:"全帶么", en:"Pure Outside Hand", fan:"15",
+    dz:"全副牌每一組合都有么九，無番子", de:"Every set and the pair contains a terminal; no honors." },
+  { zh:"混么", en:"All Terminals & Honors", fan:"30",
+    dz:"全副牌都是么九及番子", de:"Every tile is a terminal or honor.",
+    hands:["111s 111m 999m WWW CCC 99p"] },
+  { zh:"混帶X", en:"Mixed Carry X", fan:"20",
+    dz:"每組非番子的牌 (順子、刻子或眼) 都帶同一個數字X，可有番子。可與其他番數一齊計。最少要有三組用到X。",
+    de:"Every non-honor set and pair (chow, pung or eyes) contains the same number X; honors are allowed. Stacks with other fan. X must be used in at least three sets.",
+    capEn:"Mixed Carry 5:",
+    hands:["345s 567m 555p 456m EEE 55s"] },
+  { zh:"清么", en:"All Terminals", fan:"80",
+    dz:"全副牌都是么九", de:"Every tile is a 1 or 9.",
+    hands:["111s 111m 999m 111p 999s 99p"] },
+  { zh:"全帶X", en:"Pure Carry X", fan:"40",
+    dz:"沒有番子，每組牌 (眼、刻子或順子) 都帶同一個數字X。",
+    de:"No honors, and every pair, pung and chow contains the same number X.",
+    capEn:"Pure Carry 5:",
+    hands:["345s 456s 567m 555p 345m 55p"] },
+  { zh:"天胡", en:"Heavenly Win", fan:"100",
+    dz:"莊家一開牌補花後即吃糊 (開牌開槓後吃糊唔計天糊)", de:"Dealer wins right after the deal and replacing flowers. (Winning after a kong at the start doesn't count.)" },
+  { zh:"地胡", en:"Earthly Win", fan:"80",
+    dz:"莊家打出第一隻牌出沖給其他家", de:"Another player wins on the dealer's very first discard." },
+  { zh:"人胡", en:"Human Win", fan:"80",
+    dz:"不是莊家獨有的牌類，閒家在四隻牌內吃糊", de:"A non-dealer wins within the first four tiles (not a dealer-only hand)." },
+  { zh:"雙響", en:"Double Win", fan:"5",
+    dz:"一隻牌兩家同時食胡", de:"Two players win on the same discard." },
+  { zh:"三響", en:"Triple Win", fan:"10",
+    dz:"一隻牌三家同時食胡", de:"Three players win on the same discard." },
+];
+
+const INSTANT = [
+  { zh:"追", en:"Follow", amt:"1 底",
+    dz:"四家打同一隻牌，第一家俾其他三家每人一個底", de:"All four players discard the same tile in a row: the first player pays each of the other three 1 base." },
+  { zh:"暗槓", en:"Concealed Kong", amt:"1 底",
+    dz:"暗槓在完結時須打開讓其他家知道，否則罰二個底", de:"Each player pays 1 base for a concealed kong. It must be revealed to everyone at the end of the hand, otherwise a 2-base penalty." },
+  { zh:"一台草", en:"Mixed Flower Set", amt:"½ 底",
+    dz:"拿到一台草時，其他三家每人俾半個底，可以再拿", de:"Flowers numbered 1-2-3-4 from mixed sets: each other player pays ½ base. You can still collect more.",
+    hands:["f1 f2 g3 g4"] },
+  { zh:"一台花", en:"Full Flower Set", amt:"1 底",
+    dz:"拿到一台花時，其他三家每人俾一個底，拿了花不能再拿草", de:"All four flowers of one set: each other player pays 1 base. If you take the 花 payment you can't also take 草.",
+    hands:["f1 f2 f3 f4", "或", "g1 g2 g3 g4"] },
+  { zh:"順子骰 (一二三)", en:"Dice Straight", amt:"俾 1 底 × 3",
+    dz:"做莊擲骰，擲到任何順子 (一二三、二三四、三四五、四五六)，俾其他三家每人一個底", de:"When the dealer rolls any straight (1-2-3, 2-3-4, 3-4-5 or 4-5-6), the dealer pays each of the other three 1 base." },
+  { zh:"圍骰", en:"Triple Dice", amt:"收 1 底 × 3",
+    dz:"做莊擲骰，擲到圍骰，其他三家每人俾莊家一個底", de:"When the dealer rolls a triple, the other three each pay the dealer 1 base." },
+  { zh:"詐胡", en:"False Win", amt:"俾 50 番 × 3",
+    dz:"詐胡俾其他三家每人50番。拉莊維持原狀，連莊，骰維持不變。",
+    de:"Declaring a win with an invalid hand: pay each of the other three 50 fan. The dealer streak stays as it was, the dealer keeps the deal, and the dice stay the same." },
+  { zh:"叫碰不碰", en:"Called Pung but Didn't", amt:"1 底",
+    dz:"食糊的人收取", de:"Penalty for calling 碰 and not taking it — collected by whoever wins the hand." },
+];
+
+const RULES = [
+  ["每局起手取四次牌(每次四隻)，莊家摸多一隻尾牌十七隻牌，閒家十六隻牌。",
+   "Deal four rounds of four tiles each. The dealer also takes one extra tile from the end of the wall (17 tiles); everyone else has 16."],
+  ["每局起手要莊家補花後叫「請」，下家先可補花，後再叫「請」如此類推，直至最後一家補花後叫「請」，莊家才可打牌。",
+   "At the start, the dealer replaces flowers first and says “請”. Only then does the next player replace flowers and say “請”, and so on. Once the last player has said “請”, the dealer may discard."],
+  ["食胡時不可將食胡該隻牌拍在自己牌內，要放開一旁，否則不能食胡。",
+   "When you win, don't mix the winning tile into your hand — place it to one side. Otherwise the win doesn't count."],
+  ["如莊家食胡可加多1翻及拉莊，拉莊為第一鋪食胡加1翻，第二鋪食胡加3翻，以1、3、5、7、9、11計，如此類推！",
+   "The dealer gets +1 fan for winning, plus a streak bonus: 1st win +1, 2nd +3, then 5, 7, 9, 11, and so on (see Dealer section)."],
+  ["如食胡拉莊，莊家要放骰於自己牌前，拉一鋪放1粒骰的1數，拉二鋪放1粒骰的2數，否則莊家食胡時不能計該鋪拉莊之翻數，而莊家出沖則要俾該拉莊之翻數予食胡那家。",
+   "On a streak, the dealer must place a die in front of their tiles showing the streak count (1 for the first, 2 for the second…). If they forget, they can't claim the streak bonus when they win — but if they deal in, they still pay the streak bonus to the winner."],
+  ["打牌只為娛樂，不會責罰斷橋。",
+   "We play for fun — no penalty for 斷橋."],
+  ["如果你叫3、6、9筒，其中一家打了6筒，之後在同一巡內其他人打出3、6、9筒都唔可以食胡，要過了一個圈後才可再食胡，因為防止揀人食胡。",
+   "If you are waiting on 3/6/9 筒 and pass on a 6 筒, you can't win on 3, 6 or 9 筒 from anyone else in that same go-around. You must wait one full round. This stops players from choosing whom to win from."],
+  ["台灣牌於食胡計翻時是以「一底」再加「翻數」計，所以於開始打牌時一定要講明金額大細，以免爭吵！(如不聲明，則$10底$10一番)",
+   "Taiwanese scoring is base + fan, so agree on stakes before starting to avoid arguments! (If not stated: $10 base, $10 per fan.)"],
+  ["上家打牌後，除非有人叫碰，否則可以繼續摸牌打牌。",
+   "After the previous player discards, you may draw and play unless someone calls 碰."],
+  ["上家打牌後，如果要上牌，請拿上牌隻牌放自己前，翻開自己另外兩隻牌後才打牌，打牌後其他不能再碰。",
+   "To chow the previous player's discard, place it in front of you and reveal your other two tiles before discarding. Once you discard, no one can pung that tile."],
+  ["聽牌者出沖或被別人自摸，不需輸多加番。",
+   "A player who has declared ready doesn't pay extra fan when they deal in, or when someone else self-draws."],
+  ["不能重複計算類似番數，例如缺一門不能計無字。",
+   "Similar fan can't be double-counted — e.g. Missing One Suit (缺一門) can't also count No Honors (無字)."],
+  ["可以博自摸，但不能揀人食胡，例如下家打出你要胡的牌，你不食胡，同一圈上家即打也不能食，隔了自己摸牌就可以。",
+   "You may pass to go for a self-draw, but you can't choose whom to win from. If the next player discards your winning tile and you pass, you can't win on it from the previous player in that same go-around either. After your own next draw, you can."],
+  ["叫碰得碰，否則罰一底子，置台面中央，由胡家收取。",
+   "If you call 碰 you must take it. Otherwise you are fined 1 base, placed in the middle of the table and collected by the hand's winner."],
+  ["做莊擲骰如果全部係紅色 (三粒骰都係一點或四點)，該鋪要換牌。北圈每一鋪都要換牌。",
+   "<b>Shuffle round:</b> if the dealer's roll is all red (every die shows 1 or 4), that hand is a shuffle round. Every hand in the North round is a shuffle round."],
+  ["換牌方法 (開牌後)：擲一粒骰，點數就係每家要蓋住拿出的牌數。點數除以三 (取整數)，就係你向其他每一家各拿幾多隻。如果點數不能被三整除 (例如四點)，再擲一粒骰決定你向邊個位置多拿一隻，令每家交出同收回的牌數一樣。",
+   "<b>How to shuffle (right after the deal):</b> roll one die — each player puts that many tiles face down. Divide the number by 3 and round down: that's how many tiles you take from each other player. If it isn't divisible by 3 (e.g. a roll of 4), roll a second die to decide which position you draw your extra tile from, so everyone gives and receives the same number of tiles."],
+];
+
+/* ---------------- Tile drawing (SVG) ---------------- */
+const GREEN = "#1e8a3c", RED = "#c62828", BLUE = "#1f4f8f", DARK = "#263238";
+
+function parseHand(str) {
+  const out = [];
+  for (const tok of str.trim().split(/\s+/)) {
+    let m;
+    if ((m = tok.match(/^(\d+)([mps])$/))) for (const d of m[1]) out.push(d + m[2]);
+    else if (/^[ESWNCFP]+$/.test(tok)) for (const c of tok) out.push(c);
+    else out.push(tok);
+  }
+  return out;
+}
+
+const NUM = ["", "一", "二", "三", "四", "伍", "六", "七", "八", "九"];
+const HONOR = { E:["東",DARK], S:["南",DARK], W:["西",DARK], N:["北",DARK], C:["中",RED], F:["發",GREEN] };
+const FLOWER = { f:["梅","蘭","菊","竹"], g:["春","夏","秋","冬"] };
+
+const DOTS = {
+  2:[[17,13,GREEN],[17,33,BLUE]],
+  3:[[9,10,GREEN],[17,23,RED],[25,36,BLUE]],
+  4:[[10,13,BLUE],[24,13,GREEN],[10,33,GREEN],[24,33,BLUE]],
+  5:[[9,11,BLUE],[25,11,GREEN],[17,23,RED],[9,35,GREEN],[25,35,BLUE]],
+  6:[[11,10,GREEN],[23,10,GREEN],[11,23,RED],[23,23,RED],[11,36,RED],[23,36,RED]],
+  7:[[8,8,GREEN],[17,12,GREEN],[26,16,GREEN],[11,27,RED],[23,27,RED],[11,38,RED],[23,38,RED]],
+  8:[[11,8,BLUE],[23,8,BLUE],[11,18,BLUE],[23,18,BLUE],[11,28,BLUE],[23,28,BLUE],[11,38,BLUE],[23,38,BLUE]],
+  9:[[8,10,GREEN],[17,10,GREEN],[26,10,GREEN],[8,23,RED],[17,23,RED],[26,23,RED],[8,36,BLUE],[17,36,BLUE],[26,36,BLUE]],
+};
+const STICKS = { // [x, y, color] centres; h = stick height
+  2:{h:14, s:[[17,13,GREEN],[17,33,DARK]]},
+  3:{h:14, s:[[17,13,DARK],[11,33,GREEN],[23,33,GREEN]]},
+  4:{h:14, s:[[11,13,DARK],[23,13,GREEN],[11,33,GREEN],[23,33,DARK]]},
+  5:{h:14, s:[[9,13,DARK],[25,13,GREEN],[17,23,RED],[9,33,GREEN],[25,33,DARK]]},
+  6:{h:14, s:[[9,13,GREEN],[17,13,DARK],[25,13,GREEN],[9,33,GREEN],[17,33,DARK],[25,33,GREEN]]},
+  7:{h:11, s:[[17,8,RED],[9,23,GREEN],[17,23,DARK],[25,23,GREEN],[9,37,GREEN],[17,37,DARK],[25,37,GREEN]]},
+  8:{h:14, s:[[8,13,GREEN],[14,13,GREEN],[20,13,GREEN],[26,13,GREEN],[8,33,DARK],[14,33,DARK],[20,33,DARK],[26,33,DARK]]},
+  9:{h:11, s:[[9,9,DARK],[17,9,RED],[25,9,GREEN],[9,23,DARK],[17,23,RED],[25,23,GREEN],[9,37,DARK],[17,37,RED],[25,37,GREEN]]},
+};
+
+function face(code) {
+  const txt = (t, x, y, size, fill, weight = 700) =>
+    `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="middle" font-family="'PingFang TC','Noto Serif TC','Songti TC',serif">${t}</text>`;
+  if (HONOR[code]) return txt(HONOR[code][0], 17, 31, 22, HONOR[code][1]);
+  if (code === "P") return `<rect x="8" y="8" width="18" height="30" fill="none" stroke="${BLUE}" stroke-width="2"/><rect x="11" y="11" width="12" height="24" fill="none" stroke="${BLUE}" stroke-width=".8"/>`;
+  let m = code.match(/^([fg])([1-4])$/);
+  if (m) return txt(m[2], 27, 11, 8, m[1] === "f" ? BLUE : RED) +
+                txt(FLOWER[m[1]][m[2] - 1], 16, 33, 18, m[1] === "f" ? GREEN : RED);
+  m = code.match(/^([1-9])([mps])$/);
+  if (!m) return txt("?", 17, 30, 18, DARK);
+  const n = +m[1], suit = m[2];
+  if (suit === "m") return txt(NUM[n], 17, 17, 12, DARK) + txt("萬", 17, 39, 17, RED);
+  if (suit === "p") {
+    if (n === 1) return `<circle cx="17" cy="23" r="12" fill="none" stroke="${GREEN}" stroke-width="2"/><circle cx="17" cy="23" r="8" fill="${RED}"/><circle cx="17" cy="23" r="3.5" fill="#fff"/>`;
+    const r = n >= 7 ? 3.6 : 4.4;
+    return DOTS[n].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r * .45}" fill="#fff"/>`).join("");
+  }
+  // bamboo
+  if (n === 1) return txt("🦚", 17, 33, 26, GREEN, 400);
+  const { h, s } = STICKS[n];
+  return s.map(([x, y, c]) =>
+    `<rect x="${x - 1.8}" y="${y - h / 2}" width="3.6" height="${h}" rx="1.6" fill="${c}"/><rect x="${x - 2.4}" y="${y - .6}" width="4.8" height="1.2" fill="${c}"/>`).join("");
+}
+
+function tileSVG(code) {
+  return `<svg class="tile" viewBox="0 0 34 46" role="img" aria-label="${code}">
+    <rect x="1.5" y="2.5" width="31" height="42" rx="4" fill="#c9c08a"/>
+    <rect x="1" y="1" width="31" height="42" rx="4" fill="#fbfaf2" stroke="#b5ab6c" stroke-width="1"/>
+    ${face(code)}</svg>`;
+}
+
+function renderHands(hands) {
+  if (!hands) return "";
+  return hands.map(h => {
+    if (h === "或") return `<div class="or">或 or</div>`;
+    const t = typeof h === "string" ? h : h.t;
+    const lbl = typeof h === "string" ? "" : `<span class="lbl">${h.lbl}</span>`;
+    return `<div class="hand">${lbl}${parseHand(t).map(tileSVG).join("")}</div>`;
+  }).join("");
+}
+
+
+
+/* ---------------- Layout ---------------- */
+const GROUPS = [
+  ["Flowers & Honor Pungs", "花及番子刻子", ["無花","正花","爛花","碰出東、南、西或北 (正風)","碰出東、南、西或北 (不是正風)","碰出中、發或白"]],
+  ["Ready & Waits", "叮及叫胡", ["聽牌 (叮)","天叮","地叮","雞胡","對碰","假獨","獨獨"]],
+  ["Basic Hands", "基本牌型", ["平胡","將眼","老少","大老少","無字","無字花","無字花平胡 (大平胡)","缺一門","斷么"]],
+  ["How You Win", "食胡方式", ["門清","自摸","門清自摸","海底撈月","河底撈魚","花上食胡","槓上食胡","搶槓食胡","槓上槓食胡","搶槓上槓食胡","十只內","七只內","四只內","雙響","三響"]],
+  ["Kongs & Pungs", "槓及刻子", ["槓","二暗刻","三暗刻","四暗刻","五暗刻","對對胡","間間胡","全求人","半求人"]],
+  ["Matching Chows", "順子", ["兩般高","三般高","四般高","二相逢 (順子)","三相逢 (順子)","四同順","五同順"]],
+  ["Brothers, Sisters & Four-of-a-Kind", "兄弟、姊妹、四歸", ["二兄弟 (刻子)","小三兄弟 (刻子)","大三兄弟 (刻子)","小三姊妹","大三姊妹","小四姊妹","大四姊妹","小五姊妹","大五姊妹","小六姊妹","四歸一","四歸二","四歸四"]],
+  ["Straights & Gates", "龍及門齊", ["龍","雜龍","大五門齊","小五門齊","大七門齊","小七門齊"]],
+  ["Flushes & Terminals", "一色及么九", ["混一色","清一色","全帶混么","全帶么","混么","混帶X","全帶X","清么"]],
+  ["Dragons & Winds", "三元及四喜", ["小三元","大三元","小三風","大三風","小四喜","大四喜","字一色"]],
+  ["Special Hands", "特殊牌型", ["十三么","十六不搭 (九唔搭八)","嚦咕嚦咕","天胡","地胡","人胡"]],
+  ["Flower Hands", "花胡", ["一台花","兩台花 (花胡)","七搶一","一搶七","八仙過海"]],
+];
+
+function tier(f) {
+  const n = parseInt(f, 10);
+  if (isNaN(n)) return "t0";
+  return n <= 3 ? "t1" : n <= 10 ? "t2" : n <= 30 ? "t3" : n <= 60 ? "t4" : "t5";
+}
+
+function tilesBlock(r) {
+  if (!r.hands && !r.cap && !r.capEn) return "";
+  const cap = r.cap || r.capEn
+    ? `<div class="cap">${r.cap ? `<span class="zh">${r.cap}</span>` : ""}${r.capEn ? `<span class="en">${r.capEn}</span>` : ""}</div>` : "";
+  return `<div class="tiles">${cap}${renderHands(r.hands)}</div>`;
+}
+
+function fanPill(r) {
+  if (!r.split) return `<div class="pill ${tier(r.fan)}">${r.fan}<small>番</small></div>`;
+  return `<div class="pill split ${tier(r.fan)}">` + r.split.map(([zh, en, v]) =>
+    `<div class="row"><span class="k"><span class="zh">${zh}</span><span class="en">${en === "Open" ? "Open" : "Conc."}</span></span><b>${v}</b></div>`).join("") + `<small>番</small></div>`;
+}
+
+function card(r, pill) {
+  const body = (r.dz ? `<p class="zh">${r.dz}</p>` : "") + (r.de ? `<p class="en">${r.de}</p>` : "") +
+    (r.q ? `<div class="q"><b>?</b> ${r.q}</div>` : "");
+  const tiles = tilesBlock(r);
+  return `<article class="card">
+    <div class="card-head">
+      <div class="names"><h4>${r.zh}</h4><div class="sub en">${r.en}</div></div>
+      ${pill}
+    </div>
+    <div class="card-body">${body}</div>
+    ${tiles ? `<div class="card-foot">${tiles}</div>` : ""}
+  </article>`;
+}
+
+const byName = Object.fromEntries(FAN.map(r => [r.zh, r]));
+const used = new Set();
+let html = "";
+for (const [en, zh, names] of GROUPS) {
+  const rows = names.map(n => byName[n]).filter(Boolean);
+  rows.forEach(r => used.add(r.zh));
+  html += `<h3 class="group"><span class="en">${en}</span><span class="zh">${zh}</span></h3><div class="grid">` +
+    rows.map(r => card(r, fanPill(r))).join("") + `</div>`;
+}
+const rest = FAN.filter(r => !used.has(r.zh));
+if (rest.length) html += `<h3 class="group">Other 其他</h3><div class="grid">` +
+  rest.map(r => card(r, fanPill(r))).join("") + `</div>`;
+document.getElementById("scoring").innerHTML = html;
+
+document.getElementById("instant").innerHTML =
+  INSTANT.map(r => card(r, `<div class="pill amt">${r.amt}</div>`)).join("");
+
+document.getElementById("rules-body").innerHTML = `<ol class="rulelist">` +
+  RULES.map(([zh, en, q]) => `<li><span class="zh">${zh}</span><span class="en">${en}</span>${q ? `<div class="q" style="margin-top:.4rem"><b>?</b> ${q}</div>` : ""}</li>`).join("") + `</ol>`;
+
+/* ---------------- Toggles (language + layout) ---------------- */
+const state = { lang: "en", view: "table" };
+try { state.lang = localStorage.getItem("mj-lang") || "en"; state.view = localStorage.getItem("mj-view") || "table"; } catch (e) {}
+function apply() {
+  document.body.className = `lang-${state.lang} view-${state.view}`;
+  document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === state.lang));
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === state.view));
+  try { localStorage.setItem("mj-lang", state.lang); localStorage.setItem("mj-view", state.view); } catch (e) {}
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { state.lang = b.dataset.lang; apply(); }));
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; apply(); }));
+apply();
+</script>
+</body>
+</html>
