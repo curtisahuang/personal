@@ -79,7 +79,7 @@ const SocialLinks = ({
           </h5>
           <h5>
             <a className="hover-underline-animation" href="/tw-mahjong/index.html">
-              <strong>TW Mahjong</strong>
+              <strong>tw mahjong</strong>
             </a>
           </h5>
         </div>
