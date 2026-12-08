@@ -71,11 +71,30 @@
     return Math.ceil(cost);
   }
 
-  // Upgrade cost scales with producer base cost and current level.
-  // Current formula: baseCost * 5 * level^2
+  // Level-up cost: baseCost * 10 * 3^(level - 1).
+  // Each level adds one more basePps per unit owned, so the payoff grows
+  // linearly while the cost grows exponentially. That keeps levels a handful
+  // of meaningful purchases (~10-15 per producer over a full run) instead of
+  // something income outruns until you are clicking "Level up" thousands
+  // of times (the old baseCost * 5 * level^2 curve did exactly that).
+  //
+  // Past LEVEL_COST_SOFTCAP the curve eases from exponential to polynomial
+  // (continuous at the switch) so the price keeps climbing but stays a finite
+  // number. 3^(level-1) alone overflows to Infinity around level 640, which
+  // only old saves from the quadratic era can reach. Nobody can afford a
+  // level that high anyway: level 60 already costs ~1e29 x baseCost.
+  var LEVEL_COST_BASE = 10;
+  var LEVEL_COST_GROWTH = 3;
+  var LEVEL_COST_SOFTCAP = 60;
+  var LEVEL_COST_TAIL_POWER = 8;
+
   function getProducerUpgradeCost(producer) {
     var level = getProducerLevel(producer.id);
-    var cost = producer.baseCost * 5 * Math.pow(level, 2);
+    var expLevel = Math.min(level, LEVEL_COST_SOFTCAP);
+    var cost = producer.baseCost * LEVEL_COST_BASE * Math.pow(LEVEL_COST_GROWTH, expLevel - 1);
+    if (level > LEVEL_COST_SOFTCAP) {
+      cost *= Math.pow(level / LEVEL_COST_SOFTCAP, LEVEL_COST_TAIL_POWER);
+    }
     return Math.ceil(cost);
   }
 

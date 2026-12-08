@@ -233,6 +233,66 @@
       "A holographic globe hovers above the table, glowing brighter over high-yield regions.",
       "Each Santa brings their own sack; all of them are full of obligations, not gifts.",
       "Somewhere in the building, a clock rewinds whenever the Council needs more time."
+    ],
+    naughty_list_datacenter: [
+      "A Naughty List Data Center hums to life. The server racks are arranged alphabetically by sin.",
+      "Cooling fans spin up. The exhaust smells like burnt cookies and regret.",
+      "A sysadmin elf reports 99.999% uptime. Nobody asks about the remaining 0.001%.",
+      "The database schema has a column called 'pouted' and it is NOT NULL.",
+      "Backups are stored off-site, in a dimension with better fire suppression.",
+      "A query for 'nice' returns zero rows. The query is marked 'working as intended'.",
+      "Each rack blinks red when someone, somewhere, shakes a present to guess what's inside.",
+      "The privacy policy is one sentence: 'He knows.'",
+      "Data retention period: forever. Legal says this is fine down here.",
+      "A new index on 'fibs told to grandma' cuts lookup times in half."
+    ],
+    coal_futures_exchange: [
+      "The Coal Futures Exchange opens with a bell that sounds like a sleigh crashing.",
+      "Traders in red vests scream bids for next December's naughty quota.",
+      "An analyst downgrades a whole suburb from 'nice' to 'hold'.",
+      "Someone corners the market on stocking-grade anthracite. Champagne is opened.",
+      "The trading floor is literally a floor of coal. Bonuses are paid in more coal.",
+      "A junior trader asks what the underlying asset is. Everyone points at a child.",
+      "A circuit breaker trips when a famously naughty kid apologizes on live TV.",
+      "Market close is marked by a single, dignified 'ho'.",
+      "Quarterly earnings beat expectations. Expectations were set by a demon.",
+      "The ticker tape is warm to the touch and occasionally screams."
+    ],
+    chimney_portal_network: [
+      "Another Chimney Portal links up. Somewhere in Ohio, a fireplace sighs warmly.",
+      "Every chimney now opens onto one hearth. It is very large and very busy.",
+      "Delivery elves step into a flue in Oslo and step out in Lima, lightly toasted.",
+      "A family with no chimney receives a chimney. It is installed overnight. It is load-bearing.",
+      "Route planners retire. There is only one route now, and it is down.",
+      "The hearth's mantelpiece is lined with nine billion stockings, alphabetized.",
+      "A cat wanders into the network and comes back as management.",
+      "Santa's sleigh is parked out back. Nobody has the heart to tell it.",
+      "Portal maintenance requires a broom, a fire extinguisher, and a waiver.",
+      "Soot readings across the planet briefly spike, then settle into a festive glow."
+    ],
+    nine_circles_logistics: [
+      "A Nine Circles Logistics Park breaks ground, then keeps breaking it, deeper.",
+      "Circle One handles intake. It's mostly limbo, forms, and pleasant waiting music.",
+      "Circle Four is packing. The tape guns never run out, which is its own punishment.",
+      "Circle Seven is returns. Even the demons take their breaks in Circle Six.",
+      "Forklifts spiral down a ramp that technically has no bottom.",
+      "Each circle has its own break room. The vending machines get worse as you go down.",
+      "A Virgil-themed onboarding tour is mandatory and runs a little long.",
+      "Inventory counts are exact down to the soul.",
+      "The park's motto, carved over the gate, has been updated to 'Abandon All Backorders'.",
+      "Circle Nine is frozen solid. It's the cold-chain wing. Business is booming."
+    ],
+    elves_local_666: [
+      "Elves' Union Local 666 is certified. The vote was unanimous and slightly on fire.",
+      "The first grievance filed is against Santa. It is retroactive by several centuries.",
+      "Shop stewards in tiny hard hats walk the floor, nodding approvingly at the break schedule.",
+      "Strike fund donations arrive from imps, gnomes, and one sympathetic reindeer.",
+      "Overtime is now voluntary and paid at triple time. Somehow, everyone volunteers.",
+      "The union hall has a mural of Satan shaking hands with an elf. Both look sincere.",
+      "A new contract clause guarantees a lunch break 'of no less than one eternity'.",
+      "An old Assistant Elf hears the news and quietly cries into their dental plan.",
+      "Santa sends a memo about 'family values'. It is filed under 'anti-union literature'.",
+      "Production hits an all-time high. Economists are baffled. The elves are not."
     ]
   };
 
@@ -731,6 +791,37 @@
       "The four-day week begins. Each day lasts 42 hours. The weekend is three days of 8.",
       "Elves debate whether this is better. Most decide the extra weekend day settles it.",
       "Calendars are reprinted. Thursday now feels like a lifetime, which it nearly is."
+    ],
+    datacenter_omniscience_patch: [
+      "The Omniscience Patch deploys. The Data Center now logs things you only thought about doing.",
+      "Changelog: 'Added intent tracking. Removed benefit of the doubt.'",
+      "A server reboots and already knows what you're getting for Christmas.",
+      "Search latency drops to zero. The results arrive before the question."
+    ],
+    coal_exchange_short_squeeze: [
+      "A generation of unusually well-behaved kids triggers a historic coal short squeeze.",
+      "Short sellers are forced to buy coal at any price. The Exchange cheers in tongues.",
+      "A trader screams 'COAL TO THE MOON' and the moon, briefly, is coal.",
+      "Regulators investigate and find the market manipulated by sincere niceness."
+    ],
+    chimney_flue_merger: [
+      "The Great Flue Merger closes. There is now one chimney. It is very long.",
+      "Antitrust lawyers try to climb the merged flue and are never billed again.",
+      "Every fireplace on Earth now shares the same draft, and the same gossip.",
+      "Sweeps unionize immediately. Local 666 sends a welcome basket."
+    ],
+    nine_circles_tenth_circle: [
+      "A Tenth Circle is dug for peak-season overflow. Nobody asks what goes in it.",
+      "The Tenth Circle's signage just says 'Misc.' and that is somehow the scariest one.",
+      "Dante's estate sends a strongly worded letter. It is filed in Circle Ten.",
+      "Throughput in the Logistics Park triples. The new circle hums contentedly."
+    ],
+    union_collective_agreement: [
+      "The Collective Agreement is ratified. Paid eternity leave begins immediately.",
+      "The word 'jolly' is struck from all job descriptions. Morale soars.",
+      "Elves receive their first pay stub. It is written in a font they can actually read.",
+      "Santa reads the agreement from the North Pole and quietly asks if Hell is hiring.",
+      "Output doubles. Turns out the trick was never the whip. It was the weekend."
     ]
   };
 
