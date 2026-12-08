@@ -5,7 +5,6 @@
     "description": "A roguelike Minesweeper adventure with characters, items, shops, and music.",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/minesweeper-rogue.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/curtisahuang/mindsweeper-rogue",
     "tags": [
       "games"
     ]
@@ -16,18 +15,16 @@
     "description": "Just a walk through a 3D forest with zero monsters in sight!",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/3d-forest-with-enemy.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/3d-forest-with-enemy",
     "tags": [
       "games"
     ]
   },
   {
-    "title": "Bookworm",
-    "url": "/games-and-toys/projects/bookworm/index.html",
+    "title": "Voxsmith",
+    "url": "/games-and-toys/projects/voxsmith/index.html",
     "description": "Word-focused game inspired by classic bookish puzzlers",
-    "screenshotUrl": "/games-and-toys/assets/thumbnails/bookworm.jpg",
+    "screenshotUrl": "/games-and-toys/assets/thumbnails/voxsmith.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/bookworm",
     "tags": [
       "games"
     ]
@@ -38,7 +35,6 @@
     "description": "A retro turn-based RPG with a secret quest!",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/rpg-game-custom.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/rpg-game-custom",
     "tags": [
       "games"
     ]
@@ -49,7 +45,6 @@
     "description": "A droning experimental music maker with numerous filters.",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/another-music-toy-noise.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/another-music-toy-noise",
     "tags": [
       "music"
     ]
@@ -60,7 +55,6 @@
     "description": "Upload an mp3 and play it!",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/rhythm-game-test.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/rhythm-game-test",
     "tags": [
       "games",
       "music"
@@ -72,7 +66,6 @@
     "description": "A dating simulator with music and choices that determine whether you can get a date by Christmas!",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/14-days-until-christmas.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/14-days-until-christmas",
     "tags": [
       "games"
     ]
@@ -83,7 +76,6 @@
     "description": "Generative music toy powered by Markov-style sequencing",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/markov-music-maker.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/markov-music-maker",
     "tags": [
       "music",
       "toys"
@@ -95,7 +87,6 @@
     "description": "Old school escape room text adventure game",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/escape-room.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/escape-room",
     "tags": [
       "games"
     ]
@@ -106,7 +97,6 @@
     "description": "A basic engine with some testing for sprite animations and isometric movements",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/isometric-walker.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/isometric-walker",
     "tags": [
       "games"
     ]
@@ -117,7 +107,6 @@
     "description": "Funny graphs grabbing random public data sets to find correlations",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/strange-correlations.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/strange-correlations",
     "tags": [
       "toys",
       "data"
@@ -129,7 +118,6 @@
     "description": "Make beats and drones",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/music-maker.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/music-maker",
     "tags": [
       "music"
     ]
@@ -140,7 +128,6 @@
     "description": "Self evolving car algorithm simulation",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/car-ml.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/car-ML",
     "tags": [
       "toys",
       "machine learning"
@@ -152,7 +139,6 @@
     "description": "A holiday clicker game with festive progression",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/present-clicker.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/present-clicker",
     "tags": [
       "games"
     ]
@@ -163,7 +149,6 @@
     "description": "A playful drinks inspiration toy",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/cocktail-inspo.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/cocktail-inspo",
     "tags": [
       "toys"
     ]
@@ -174,7 +159,6 @@
     "description": "A puzzle game with quick sessions and satisfying combos",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/puzzle-league.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/battle-jewels",
     "tags": [
       "games"
     ]
@@ -185,7 +169,6 @@
     "description": "Convert text into playful beep melodies",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/text2beeps.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/text2beeps",
     "tags": [
       "music",
       "toys"
@@ -197,7 +180,6 @@
     "description": "Poke the bear.",
     "screenshotUrl": "/games-and-toys/assets/thumbnails/poke-the-bear.jpg",
     "author": "curtisahuang",
-    "githubUrl": "https://github.com/CosineAI/poke-the-bear",
     "tags": [
       "games"
     ]

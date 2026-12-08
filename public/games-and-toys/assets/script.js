@@ -21,7 +21,6 @@
   const win98FileArea = document.getElementById("win98FileArea");
   const win98ContextMenu = document.getElementById("win98ContextMenu");
   const win98CtxVisitSite = document.getElementById("win98CtxVisitSite");
-  const win98CtxVisitGithub = document.getElementById("win98CtxVisitGithub");
 
   let win98ContextTarget = null;
   let win98IsDragging = false;
@@ -118,7 +117,6 @@
     win98ContextMenu.hidden = false;
     win98ContextMenu.style.left = `${x}px`;
     win98ContextMenu.style.top = `${y}px`;
-    win98CtxVisitGithub.disabled = !String(site.githubUrl || "").trim();
   }
 
   function renderWin98Files(items) {
@@ -619,15 +617,6 @@
       const url = String(win98ContextTarget.url || "").trim();
       hideWin98ContextMenu();
       if (url) window.open(url, "_blank", "noopener,noreferrer");
-    });
-  }
-
-  if (win98CtxVisitGithub) {
-    win98CtxVisitGithub.addEventListener("click", () => {
-      if (!win98ContextTarget) return;
-      const githubUrl = String(win98ContextTarget.githubUrl || "").trim();
-      hideWin98ContextMenu();
-      if (githubUrl) window.open(githubUrl, "_blank", "noopener,noreferrer");
     });
   }
 
