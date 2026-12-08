@@ -87,6 +87,48 @@ window.PRESENT_CLICKER_UPGRADES = [
     effect: { type: "ppcMultiplier", value: 5 },
     unlock: { totalPresents: 15000000 }
   },
+  // Clicks that scale with production: each adds a share of presents/sec to every click.
+  {
+    id: "click_skim",
+    name: "Clicker's Skim",
+    description: "Every click quietly skims off the production line. Clicks also earn 1% of your presents/sec.",
+    cost: 20000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { totalPresents: 10000 }
+  },
+  {
+    id: "click_bonus_scheme",
+    name: "Per-Click Bonus Scheme",
+    description: "HR ties your bonus to click volume. Your bonus is more clicking. Clicks earn another 1% of presents/sec.",
+    dread: { name: "Per-Clik Bonus Sceme" },
+    cost: 2000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { totalPresents: 1000000 }
+  },
+  {
+    id: "click_hellforged_mouse",
+    name: "Hellforged Mouse",
+    description: "Forged in brimstone, double-clicks in two dimensions at once. Clicks earn another 1% of presents/sec.",
+    cost: 5000000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { flag: "satanSummoned", pps: 20000000 }
+  },
+  {
+    id: "click_pitchfork",
+    name: "Ergonomic Pitchfork",
+    description: "Three prongs, three times the clicking surface. Clicks earn another 1% of presents/sec.",
+    cost: 50000000000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { flag: "satanSummoned", pps: 50000000000 }
+  },
+  {
+    id: "click_rsi_settlement",
+    name: "Repetitive Strain Settlement",
+    description: "A class action pays out per click, retroactive to 1823. Clicks earn another 1% of presents/sec.",
+    cost: 500000000000000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { flag: "satanSummoned", pps: 50000000000000 }
+  },
 
   // --- Assistants ---------------------------------------------------------
   {

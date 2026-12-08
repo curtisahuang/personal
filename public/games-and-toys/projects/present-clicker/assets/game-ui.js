@@ -169,7 +169,7 @@
   function updateStatsUI() {
     kickCounter();
     setText(ppsCountEl, formatNumber(state.presentsPerSecond));
-    if (ppcHintEl) setText(ppcHintEl, "+" + formatNumber(state.presentsPerClick) + " per click");
+    if (ppcHintEl) setText(ppcHintEl, "+" + formatNumber(PC.getPresentsPerClick()) + " per click");
     updateConveyor();
   }
 
@@ -619,7 +619,7 @@
   var lastClickAt = 0;
 
   function registerClick(event) {
-    var gained = state.presentsPerClick;
+    var gained = PC.getPresentsPerClick();
     earnPresents(gained);
 
     var now = performance.now();
