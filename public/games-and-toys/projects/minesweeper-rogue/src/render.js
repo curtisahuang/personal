@@ -499,6 +499,23 @@ function createGameRenderer({ characters, devItems, state, formatGold, formatTim
       card.append(meta);
     }
 
+    const sellPrice = callbacks.getPassiveSellPrice(item);
+
+    if (sellPrice !== null) {
+      const sellMeta = document.createElement("div");
+      sellMeta.className = "item-meta";
+
+      const sellButton = document.createElement("button");
+      sellButton.type = "button";
+      sellButton.className = "primary-action";
+      sellButton.textContent = `Sell (${formatGold(sellPrice)})`;
+      sellButton.setAttribute("aria-label", `Sell ${item.name} for ${formatGold(sellPrice)} gold`);
+      sellButton.addEventListener("click", () => callbacks.sellPassiveItem(item));
+
+      sellMeta.append(sellButton);
+      card.append(sellMeta);
+    }
+
     return card;
   }
 

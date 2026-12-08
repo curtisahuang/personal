@@ -1,26 +1,40 @@
 (() => {
-const BASE_RUN_EFFECTS = {
-  bombPenaltyDelta: 0,
-  bombPenaltyMultiplier: 1,
-  levelCompleteTimeBonus: 0,
-  timeTickMultiplier: 1,
-  shopPriceMultiplier: 1,
-  goldMultiplier: 1,
-  lowTimeGoldBonus: 0,
-  chainRevealGoldBonus: 0,
-  unusedFlagGoldBonus: 0,
-  bombDetonationGoldBonus: 0,
-  bombDetonationEndsRun: false,
-  firstClickCrossReveal: false,
-  rerollAfterPurchase: false,
+// How each effect combines across items (and across copies of the same item).
+const EFFECT_RULES = {
+  bombPenaltyDelta: "add",
+  bombPenaltyMultiplier: "multiply",
+  levelCompleteTimeBonus: "add",
+  timeTickMultiplier: "multiply",
+  shopPriceMultiplier: "multiply",
+  goldMultiplier: "multiply",
+  lowTimeGoldBonus: "add",
+  overclockGoldBonus: "add",
+  chainRevealGoldBonus: "add",
+  bigChainGoldBonus: "add",
+  unusedFlagGoldBonus: "add",
+  noFlagClearGoldBonus: "add",
+  bombDetonationGoldBonus: "add",
+  firstDetonationGoldBonus: "add",
+  shopInterestRate: "add",
+  shopInterestCap: "add",
+  bombDetonationEndsRun: "or",
+  firstDetonationShield: "or",
+  firstClickCrossReveal: "or",
+  rerollAfterPurchase: "or",
 };
+
+const BASE_RUN_EFFECTS = Object.fromEntries(Object.entries(EFFECT_RULES).map(([key, rule]) => [
+  key,
+  rule === "multiply" ? 1 : rule === "or" ? false : 0,
+]));
 
 const SHOP_RARITY_WEIGHTS = {
   common: 60,
   rare: 30,
   epic: 10,
-  legendary: 0,
+  legendary: 8,
 };
+const LEGENDARY_SHOP_INTERVAL = 3;
 
 const SHOP_ITEM_DEFINITIONS = [
   {
@@ -309,6 +323,212 @@ const SHOP_ITEM_DEFINITIONS = [
       context.setTime(1, "Bought Zen. The timer is frozen at 1, but any detonation ends the run. Zen Sight finds a safe reveal each level.");
     },
   },
+  {
+    id: "hourglass",
+    name: "Hourglass",
+    description: "Gain 15 seconds every time you clear a level.",
+    rarity: "rare",
+    cost: 30,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "hourglass",
+        name: "Hourglass",
+        description: "Gain 15 seconds every time you clear a level.",
+        rarity: "rare",
+        effects: {
+          levelCompleteTimeBonus: 15,
+        },
+      });
+      context.setMessage("Bought Hourglass. Each level clear adds 15 seconds.");
+    },
+  },
+  {
+    id: "piggy-bank",
+    name: "Piggy Bank",
+    description: "When you leave the shop, earn 20% interest on unspent gold (max 2000).",
+    rarity: "common",
+    cost: 10,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "piggy-bank",
+        name: "Piggy Bank",
+        description: "When you leave the shop, earn 20% interest on unspent gold (max 2000).",
+        rarity: "common",
+        effects: {
+          shopInterestRate: 0.2,
+          shopInterestCap: 20,
+        },
+      });
+      context.setMessage("Bought Piggy Bank. Unspent gold earns interest when you leave the shop.");
+    },
+  },
+  {
+    id: "pawn-shop",
+    name: "Pawn Shop",
+    description: "Sell one passive item in a shop for half its price.",
+    rarity: "rare",
+    cost: 0,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "pawn-shop",
+        name: "Pawn Shop",
+        description: "Sell one passive item in a shop for half its price. Use the Sell button on an item card.",
+        rarity: "rare",
+        charges: 1,
+        maxCharges: 1,
+        sellCharges: true,
+      });
+      context.setMessage("Bought Pawn Shop. Sell a passive item from your item list while in a shop.");
+    },
+  },
+  {
+    id: "fuse-cutter",
+    name: "Fuse Cutter",
+    description: "Bomb penalties are 10 seconds shorter.",
+    rarity: "rare",
+    cost: 25,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "fuse-cutter",
+        name: "Fuse Cutter",
+        description: "Bomb penalties are 10 seconds shorter.",
+        rarity: "rare",
+        effects: {
+          bombPenaltyDelta: -10,
+        },
+      });
+      context.setMessage("Bought Fuse Cutter. Bomb penalties are 10 seconds shorter.");
+    },
+  },
+  {
+    id: "coin-flip",
+    name: "Coin Flip",
+    description: "One use. Pick a hidden tile. Heads: it's handled safely (opened, or flagged if a bomb). Tails: it's opened normally.",
+    rarity: "common",
+    cost: 6,
+    purchase(context) {
+      context.addActiveItem({
+        id: "coin-flip",
+        name: "Coin Flip",
+        description: "Pick a hidden tile. Heads: it's handled safely (opened, or flagged if a bomb). Tails: it's opened normally.",
+        rarity: "common",
+        charges: 1,
+        maxCharges: 1,
+        target: "tile",
+        activationMessage: "Coin Flip ready. Select a hidden tile to flip for.",
+        use(activeContext, tileIndex) {
+          return activeContext.coinFlipTile(tileIndex);
+        },
+      });
+      context.setMessage("Bought Coin Flip. Use it during a level, then select a hidden tile.");
+    },
+  },
+  {
+    id: "seismograph",
+    name: "Seismograph",
+    description: "Once per level. Shows the exact number of bombs in a selected 5 × 5 area.",
+    rarity: "rare",
+    cost: 20,
+    purchase(context) {
+      context.addActiveItem({
+        id: "seismograph",
+        name: "Seismograph",
+        description: "Once per level. Shows the exact number of bombs in a selected 5 × 5 area.",
+        rarity: "rare",
+        charges: 1,
+        maxCharges: 1,
+        rechargeEachLevel: true,
+        target: "tile",
+        activationMessage: "Seismograph armed. Select the center of a 5 × 5 area.",
+        use(activeContext, tileIndex) {
+          return activeContext.measureBombsInArea(tileIndex, 2);
+        },
+      });
+      context.setMessage("Bought Seismograph. Once per level, count the bombs in a 5 × 5 area.");
+    },
+  },
+  {
+    id: "domino",
+    name: "Domino",
+    description: "Chain Opens that open 4 or more tiles pay an extra 300 gold.",
+    rarity: "legendary",
+    cost: 45,
+    unique: true,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "domino",
+        name: "Domino",
+        description: "Chain Opens that open 4 or more tiles pay an extra 300 gold.",
+        rarity: "legendary",
+        effects: {
+          bigChainGoldBonus: 3,
+        },
+      });
+      context.setMessage("Bought Domino. Big Chain Opens pay extra gold.");
+    },
+  },
+  {
+    id: "mind-palace",
+    name: "Mind Palace",
+    description: "Clear a level without placing a flag to earn 50 gold per bomb.",
+    rarity: "legendary",
+    cost: 45,
+    unique: true,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "mind-palace",
+        name: "Mind Palace",
+        description: "Clear a level without placing a flag to earn 50 gold per bomb.",
+        rarity: "legendary",
+        effects: {
+          noFlagClearGoldBonus: 0.5,
+        },
+      });
+      context.setMessage("Bought Mind Palace. Clear levels without flags for a bonus.");
+    },
+  },
+  {
+    id: "lightning-rod",
+    name: "Lightning Rod",
+    description: "The first bomb you detonate each level has no penalty and pays 500 gold.",
+    rarity: "legendary",
+    cost: 45,
+    unique: true,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "lightning-rod",
+        name: "Lightning Rod",
+        description: "The first bomb you detonate each level has no penalty and pays 500 gold.",
+        rarity: "legendary",
+        effects: {
+          firstDetonationShield: true,
+          firstDetonationGoldBonus: 5,
+        },
+      });
+      context.setMessage("Bought Lightning Rod. Your first detonation each level is grounded.");
+    },
+  },
+  {
+    id: "overclock",
+    name: "Overclock",
+    description: "Timer drains 1.2× faster, but reveals pay an extra 100 gold below 90 seconds.",
+    rarity: "legendary",
+    cost: 45,
+    unique: true,
+    purchase(context) {
+      context.addPassiveItem({
+        id: "overclock",
+        name: "Overclock",
+        description: "Timer drains 1.2× faster, but reveals pay an extra 100 gold below 90 seconds.",
+        rarity: "legendary",
+        effects: {
+          timeTickMultiplier: 1.2,
+          overclockGoldBonus: 1,
+        },
+      });
+      context.setMessage("Bought Overclock. Time drains faster, but low-time reveals pay more.");
+    },
+  },
 ];
 
 function createEmptyRunItems() {
@@ -318,15 +538,31 @@ function createEmptyRunItems() {
   };
 }
 
-function createShopInventory(count, ownedUniqueItemIds = []) {
+function createShopInventory(count, ownedUniqueItemIds = [], level = 0) {
   const isAvailable = (item) => !ownedUniqueItemIds.includes(item.id);
-  const guaranteedItem = SHOP_ITEM_DEFINITIONS.find((item) => item.id === "watch-small");
-  const items = count > 0 && guaranteedItem
-    ? [
-      guaranteedItem,
-      ...createRandomShopItems(count - 1, (item) => item.id !== guaranteedItem.id && isAvailable(item)),
-    ]
-    : createRandomShopItems(count, isAvailable);
+  const guaranteedItems = [];
+  const watch = SHOP_ITEM_DEFINITIONS.find((item) => item.id === "watch-small");
+
+  if (count > 0 && watch) {
+    guaranteedItems.push(watch);
+  }
+
+  // Every few levels, one slot is a legendary to give the run a build direction.
+  if (count > guaranteedItems.length && level > 0 && level % LEGENDARY_SHOP_INTERVAL === 0) {
+    const legendary = createRandomShopItem((item) => item.rarity === "legendary" && isAvailable(item));
+
+    if (legendary) {
+      guaranteedItems.push(legendary);
+    }
+  }
+
+  const items = [
+    ...guaranteedItems,
+    ...createRandomShopItems(
+      count - guaranteedItems.length,
+      (item) => !guaranteedItems.includes(item) && isAvailable(item),
+    ),
+  ];
 
   return items.map(createShopOffer);
 }
@@ -408,26 +644,31 @@ function getShopItemDefinitions() {
   return SHOP_ITEM_DEFINITIONS;
 }
 
-function getRunEffects(passiveItems, temporaryModifiers) {
-  return [...passiveItems, ...temporaryModifiers].reduce((effects, source) => {
-    const sourceEffects = source.effects || source;
+function combineEffects(effects, sourceEffects = {}) {
+  const combined = { ...effects };
 
-    return {
-      bombPenaltyDelta: effects.bombPenaltyDelta + (sourceEffects.bombPenaltyDelta ?? 0),
-      bombPenaltyMultiplier: effects.bombPenaltyMultiplier * (sourceEffects.bombPenaltyMultiplier ?? 1),
-      levelCompleteTimeBonus: effects.levelCompleteTimeBonus + (sourceEffects.levelCompleteTimeBonus ?? 0),
-      timeTickMultiplier: effects.timeTickMultiplier * (sourceEffects.timeTickMultiplier ?? 1),
-      shopPriceMultiplier: effects.shopPriceMultiplier * (sourceEffects.shopPriceMultiplier ?? 1),
-      goldMultiplier: effects.goldMultiplier * (sourceEffects.goldMultiplier ?? 1),
-      lowTimeGoldBonus: effects.lowTimeGoldBonus + (sourceEffects.lowTimeGoldBonus ?? 0),
-      chainRevealGoldBonus: effects.chainRevealGoldBonus + (sourceEffects.chainRevealGoldBonus ?? 0),
-      unusedFlagGoldBonus: effects.unusedFlagGoldBonus + (sourceEffects.unusedFlagGoldBonus ?? 0),
-      bombDetonationGoldBonus: effects.bombDetonationGoldBonus + (sourceEffects.bombDetonationGoldBonus ?? 0),
-      bombDetonationEndsRun: effects.bombDetonationEndsRun || Boolean(sourceEffects.bombDetonationEndsRun),
-      firstClickCrossReveal: effects.firstClickCrossReveal || Boolean(sourceEffects.firstClickCrossReveal),
-      rerollAfterPurchase: effects.rerollAfterPurchase || Boolean(sourceEffects.rerollAfterPurchase),
-    };
-  }, BASE_RUN_EFFECTS);
+  for (const [key, rule] of Object.entries(EFFECT_RULES)) {
+    if (sourceEffects[key] === undefined) {
+      continue;
+    }
+
+    if (rule === "multiply") {
+      combined[key] = (combined[key] ?? 1) * sourceEffects[key];
+    } else if (rule === "or") {
+      combined[key] = Boolean(combined[key] || sourceEffects[key]);
+    } else {
+      combined[key] = (combined[key] ?? 0) + sourceEffects[key];
+    }
+  }
+
+  return combined;
+}
+
+function getRunEffects(passiveItems, temporaryModifiers) {
+  return [...passiveItems, ...temporaryModifiers].reduce(
+    (effects, source) => combineEffects(effects, source.effects || source),
+    BASE_RUN_EFFECTS,
+  );
 }
 
 function consumeTemporaryModifiers(temporaryModifiers, trigger) {
@@ -452,6 +693,7 @@ function shuffle(values) {
 }
 
 window.MinesweeperItems = {
+  combineEffects,
   consumeTemporaryModifiers,
   createEmptyRunItems,
   createShopInventory,
