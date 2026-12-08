@@ -6,6 +6,7 @@ const {
   createShopInventory,
   getOwnedUniqueItemIds,
   getShopItemDefinitions,
+  hasNewShopOffer,
   getRunEffects,
   purchaseShopItem,
 } = window.MinesweeperItems;
@@ -178,6 +179,7 @@ const renderer = createGameRenderer({
     selectCharacter,
     shuffleShopItems,
     expandShop,
+    canExpandShop,
     toggleFlag,
     useActiveItem,
   },
@@ -1327,8 +1329,12 @@ function shuffleShopItems() {
   render();
 }
 
+function canExpandShop() {
+  return hasNewShopOffer(state.shopItems.map((item) => item.id), getOwnedUniqueShopItemIds());
+}
+
 function expandShop() {
-  if (state.status !== "level-complete" || state.gold < state.shopExpandCost) {
+  if (state.status !== "level-complete" || state.gold < state.shopExpandCost || !canExpandShop()) {
     return;
   }
 
@@ -1359,7 +1365,7 @@ function rerollShopItemAfterPurchase() {
 
   const remainingItems = state.shopItems.filter((item) => !item.sold);
 
-  if (remainingItems.length === 0) {
+  if (remainingItems.length === 0 || !canExpandShop()) {
     return;
   }
 

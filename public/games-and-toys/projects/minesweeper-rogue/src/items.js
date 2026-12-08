@@ -576,6 +576,12 @@ function createRandomShopOffer(index, excludedItemIds = [], ownedUniqueItemIds =
   return createShopOffer(item, index);
 }
 
+function hasNewShopOffer(excludedItemIds = [], ownedUniqueItemIds = []) {
+  return SHOP_ITEM_DEFINITIONS.some((item) => (
+    !excludedItemIds.includes(item.id) && !ownedUniqueItemIds.includes(item.id)
+  ));
+}
+
 function getOwnedUniqueItemIds(ownedItemIds) {
   return SHOP_ITEM_DEFINITIONS
     .filter((item) => item.unique && ownedItemIds.includes(item.id))
@@ -700,6 +706,7 @@ window.MinesweeperItems = {
   createRandomShopOffer,
   getOwnedUniqueItemIds,
   getShopItemDefinitions,
+  hasNewShopOffer,
   getRunEffects,
   purchaseShopItem,
 };

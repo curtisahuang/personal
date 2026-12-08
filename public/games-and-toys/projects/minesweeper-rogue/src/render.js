@@ -230,11 +230,17 @@ function createGameRenderer({ characters, devItems, state, formatGold, formatTim
   function renderShopActions() {
     const remainingItemCount = state.shopItems.filter((item) => !item.sold).length;
 
-    elements.shopExpandButton.textContent = `Expand shop (${formatGold(state.shopExpandCost)} gold)`;
-    elements.shopExpandButton.disabled = state.gold < state.shopExpandCost;
+    const canExpand = callbacks.canExpandShop();
+
+    elements.shopExpandButton.textContent = canExpand
+      ? `Expand shop (${formatGold(state.shopExpandCost)} gold)`
+      : "Shop fully stocked";
+    elements.shopExpandButton.disabled = !canExpand || state.gold < state.shopExpandCost;
     elements.shopExpandButton.setAttribute(
       "aria-label",
-      `Add 1 item to the shop for ${formatGold(state.shopExpandCost)} gold`,
+      canExpand
+        ? `Add 1 item to the shop for ${formatGold(state.shopExpandCost)} gold`
+        : "Every available item is already in the shop",
     );
     elements.shopExpandButton.onclick = callbacks.expandShop;
 
