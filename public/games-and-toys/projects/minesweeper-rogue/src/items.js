@@ -7,7 +7,6 @@ const BASE_RUN_EFFECTS = {
   shopPriceMultiplier: 1,
   goldMultiplier: 1,
   lowTimeGoldBonus: 0,
-  criticalTimeGoldBonus: 0,
   chainRevealGoldBonus: 0,
   unusedFlagGoldBonus: 0,
   bombDetonationGoldBonus: 0,
@@ -59,6 +58,7 @@ const SHOP_ITEM_DEFINITIONS = [
     description: "Decreases bomb damage by 50%.",
     rarity: "rare",
     cost: 30,
+    unique: true,
     purchase(context) {
       context.addPassiveItem({
         id: "bomb-shield",
@@ -95,14 +95,14 @@ const SHOP_ITEM_DEFINITIONS = [
   {
     id: "spy-master",
     name: "Spy Master",
-    description: "Automatically marks 3 bombs correctly on the next level.",
+    description: "Automatically marks 3 bombs bordering your first opening on the next level.",
     rarity: "rare",
-    cost: 30,
+    cost: 15,
     purchase(context) {
       context.addPassiveItem({
         id: "spy-master",
         name: "Spy Master",
-        description: "Automatically marks bombs correctly after a level's bombs are placed.",
+        description: "Automatically marks bombs bordering a level's first opening.",
         rarity: "rare",
         pendingAutoFlags: 3,
       });
@@ -133,7 +133,7 @@ const SHOP_ITEM_DEFINITIONS = [
     name: "Scouter",
     description: "One use. Finds the spot that will open the largest reveal on this level.",
     rarity: "common",
-    cost: 5,
+    cost: 8,
     purchase(context) {
       context.addActiveItem({
         id: "scouter",
@@ -178,6 +178,7 @@ const SHOP_ITEM_DEFINITIONS = [
     description: "Rerolls a random remaining shop item after each purchase.",
     rarity: "epic",
     cost: 50,
+    unique: true,
     purchase(context) {
       context.addPassiveItem({
         id: "restocker",
@@ -197,6 +198,7 @@ const SHOP_ITEM_DEFINITIONS = [
     description: "Reduces all shop item prices by 50%.",
     rarity: "epic",
     cost: 50,
+    unique: true,
     purchase(context) {
       context.addPassiveItem({
         id: "discount-card",
@@ -233,9 +235,10 @@ const SHOP_ITEM_DEFINITIONS = [
   {
     id: "t-bomb",
     name: "T-bomb",
-    description: "On each level's first click, marks bombs and opens safe tiles across that row and column.",
+    description: "On each level's first click, marks bombs and opens safe tiles across that row and column. Each opening pays gold.",
     rarity: "epic",
     cost: 50,
+    unique: true,
     purchase(context) {
       context.addPassiveItem({
         id: "t-bomb",
@@ -252,29 +255,33 @@ const SHOP_ITEM_DEFINITIONS = [
   {
     id: "kiko-time-tithe",
     name: "Time Tithe",
-    description: "Unlimited use. Sacrifice 10 seconds for 500 gold.",
+    description: "3 uses per level. Sacrifice 15 seconds for 200 gold.",
     rarity: "epic",
     cost: 100,
+    unique: true,
     purchase(context) {
       context.addActiveItem({
         id: "kiko-time-tithe",
         name: "Time Tithe",
-        description: "Unlimited use. Sacrifice 10 seconds for 500 gold.",
+        description: "3 uses per level. Sacrifice 15 seconds for 200 gold.",
         rarity: "epic",
-        unlimitedUses: true,
+        charges: 3,
+        maxCharges: 3,
+        rechargeEachLevel: true,
         use(activeContext) {
-          return activeContext.sacrificeTimeForGold(10, 5);
+          return activeContext.sacrificeTimeForGold(15, 2);
         },
       });
-      context.setMessage("Bought Time Tithe. Trade 10 seconds for 500 gold whenever you need it.");
+      context.setMessage("Bought Time Tithe. Trade 15 seconds for 200 gold, up to 3 times per level.");
     },
   },
   {
     id: "zen",
     name: "Zen",
-    description: "Timer stops, no gold drops, timer is set to 1, and any detonation ends the run.",
+    description: "Timer stops, no gold drops, timer is set to 1, and any detonation ends the run. Grants a Scouter use every level.",
     rarity: "epic",
     cost: 100,
+    unique: true,
     purchase(context) {
       context.addPassiveItem({
         id: "zen",
@@ -287,7 +294,19 @@ const SHOP_ITEM_DEFINITIONS = [
           bombDetonationEndsRun: true,
         },
       });
-      context.setTime(1, "Bought Zen. The timer is frozen at 1, but any detonation ends the run.");
+      context.addActiveItem({
+        id: "zen-sight",
+        name: "Zen Sight",
+        description: "Once per level. Finds the spot that will open the largest reveal on this level.",
+        rarity: "epic",
+        charges: 1,
+        maxCharges: 1,
+        rechargeEachLevel: true,
+        use(activeContext) {
+          return activeContext.highlightLargestReveal();
+        },
+      });
+      context.setTime(1, "Bought Zen. The timer is frozen at 1, but any detonation ends the run. Zen Sight finds a safe reveal each level.");
     },
   },
 ];
@@ -299,22 +318,32 @@ function createEmptyRunItems() {
   };
 }
 
-function createShopInventory(count) {
+function createShopInventory(count, ownedUniqueItemIds = []) {
+  const isAvailable = (item) => !ownedUniqueItemIds.includes(item.id);
   const guaranteedItem = SHOP_ITEM_DEFINITIONS.find((item) => item.id === "watch-small");
   const items = count > 0 && guaranteedItem
     ? [
       guaranteedItem,
-      ...createRandomShopItems(count - 1, (item) => item.id !== guaranteedItem.id),
+      ...createRandomShopItems(count - 1, (item) => item.id !== guaranteedItem.id && isAvailable(item)),
     ]
-    : createRandomShopItems(count);
+    : createRandomShopItems(count, isAvailable);
 
   return items.map(createShopOffer);
 }
 
-function createRandomShopOffer(index, excludedItemIds = []) {
-  const item = createRandomShopItem((candidate) => !excludedItemIds.includes(candidate.id)) || createRandomShopItem();
+function createRandomShopOffer(index, excludedItemIds = [], ownedUniqueItemIds = []) {
+  const item =
+    createRandomShopItem((candidate) => !excludedItemIds.includes(candidate.id) && !ownedUniqueItemIds.includes(candidate.id))
+    || createRandomShopItem((candidate) => !ownedUniqueItemIds.includes(candidate.id))
+    || createRandomShopItem();
 
   return createShopOffer(item, index);
+}
+
+function getOwnedUniqueItemIds(ownedItemIds) {
+  return SHOP_ITEM_DEFINITIONS
+    .filter((item) => item.unique && ownedItemIds.includes(item.id))
+    .map((item) => item.id);
 }
 
 function createRandomShopItem(filter = () => true) {
@@ -391,7 +420,6 @@ function getRunEffects(passiveItems, temporaryModifiers) {
       shopPriceMultiplier: effects.shopPriceMultiplier * (sourceEffects.shopPriceMultiplier ?? 1),
       goldMultiplier: effects.goldMultiplier * (sourceEffects.goldMultiplier ?? 1),
       lowTimeGoldBonus: effects.lowTimeGoldBonus + (sourceEffects.lowTimeGoldBonus ?? 0),
-      criticalTimeGoldBonus: effects.criticalTimeGoldBonus + (sourceEffects.criticalTimeGoldBonus ?? 0),
       chainRevealGoldBonus: effects.chainRevealGoldBonus + (sourceEffects.chainRevealGoldBonus ?? 0),
       unusedFlagGoldBonus: effects.unusedFlagGoldBonus + (sourceEffects.unusedFlagGoldBonus ?? 0),
       bombDetonationGoldBonus: effects.bombDetonationGoldBonus + (sourceEffects.bombDetonationGoldBonus ?? 0),
@@ -428,6 +456,7 @@ window.MinesweeperItems = {
   createEmptyRunItems,
   createShopInventory,
   createRandomShopOffer,
+  getOwnedUniqueItemIds,
   getShopItemDefinitions,
   getRunEffects,
   purchaseShopItem,
