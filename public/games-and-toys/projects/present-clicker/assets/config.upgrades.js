@@ -87,6 +87,48 @@ window.PRESENT_CLICKER_UPGRADES = [
     effect: { type: "ppcMultiplier", value: 5 },
     unlock: { totalPresents: 15000000 }
   },
+  // Clicks that scale with production: each adds a share of presents/sec to every click.
+  {
+    id: "click_skim",
+    name: "Clicker's Skim",
+    description: "Every click quietly skims off the production line. Clicks also earn 1% of your presents/sec.",
+    cost: 20000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { totalPresents: 10000 }
+  },
+  {
+    id: "click_bonus_scheme",
+    name: "Per-Click Bonus Scheme",
+    description: "HR ties your bonus to click volume. Your bonus is more clicking. Clicks earn another 1% of presents/sec.",
+    dread: { name: "Per-Clik Bonus Sceme" },
+    cost: 2000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { totalPresents: 1000000 }
+  },
+  {
+    id: "click_hellforged_mouse",
+    name: "Hellforged Mouse",
+    description: "Forged in brimstone, double-clicks in two dimensions at once. Clicks earn another 1% of presents/sec.",
+    cost: 5000000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { flag: "satanSummoned", pps: 20000000 }
+  },
+  {
+    id: "click_pitchfork",
+    name: "Ergonomic Pitchfork",
+    description: "Three prongs, three times the clicking surface. Clicks earn another 1% of presents/sec.",
+    cost: 50000000000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { flag: "satanSummoned", pps: 50000000000 }
+  },
+  {
+    id: "click_rsi_settlement",
+    name: "Repetitive Strain Settlement",
+    description: "A class action pays out per click, retroactive to 1823. Clicks earn another 1% of presents/sec.",
+    cost: 500000000000000000,
+    effect: { type: "ppcPpsShare", value: 0.01 },
+    unlock: { flag: "satanSummoned", pps: 50000000000000 }
+  },
 
   // --- Assistants ---------------------------------------------------------
   {
@@ -232,8 +274,8 @@ window.PRESENT_CLICKER_UPGRADES = [
     name: "Summon Santa (Morale Visit)",
     description: "Management has approved one (1) in-person visit from S-A-N-T-A to boost morale. Ritual instructions typed by the intern. Unchecked.",
     dread: {
-      name: "Summon Satna (Morale Visit)",
-      description: "Management has approved one (1) in-perso visit from S-A-T-N-A to boost moral. Ritual instrucitons typed by the intern. Unchecked. Unchekced."
+      name: "Summon Satan (Morale Visit)",
+      description: "Management has approved one (1) in-perso visit from S-A-T-A-N to boost moral. Ritual instrucitons typed by the intern. Unchecked. Unchekced."
     },
     cost: 40000000,
     effect: { type: "setFlag", flag: "satanSummoned", value: true },
@@ -293,40 +335,80 @@ window.PRESENT_CLICKER_UPGRADES = [
     id: "mall_food_court_entity",
     name: "Food Court Entity",
     description: "The Mall's food court wakes up hungry for quotas. Mall Summoning output x2.",
-    cost: 150000000,
+    cost: 80000000000,
     effect: { type: "producerMultiplier", targetId: "abandoned_mall_ritual", value: 2 },
-    unlock: { flag: "satanSummoned", pps: 2500000 }
+    unlock: { flag: "satanSummoned", pps: 120000000 }
   },
   {
     id: "infernal_reindeer_anomaly",
     name: "Reindeer Flight Anomaly",
     description: "The Ranch tears shortcuts through impossible chimneys. Reindeer Ranch output x3.",
-    cost: 2000000000,
+    cost: 2000000000000,
     effect: { type: "producerMultiplier", targetId: "infernal_reindeer_ranch", value: 3 },
-    unlock: { flag: "satanSummoned", pps: 20000000 }
+    unlock: { flag: "satanSummoned", pps: 3000000000 }
   },
   {
     id: "krampus_call_center_anomaly",
     name: "Complaint Echo Anomaly",
     description: "Every unresolved ticket echoes twice as loud. Krampus Call Center output x3.",
-    cost: 9000000000,
+    cost: 200000000000000,
     effect: { type: "producerMultiplier", targetId: "krampus_call_center", value: 3 },
-    unlock: { flag: "satanSummoned", pps: 100000000 }
+    unlock: { flag: "satanSummoned", pps: 300000000000 }
   },
   {
     id: "hellmouth_distribution_anomaly",
     name: "Hellmouth Throughput Anomaly",
     description: "The Distribution Node yawns wider. Hellmouth output x3.",
-    cost: 40000000000,
+    cost: 12000000000000000,
     effect: { type: "producerMultiplier", targetId: "hellmouth_distribution_node", value: 3 },
-    unlock: { flag: "satanSummoned", pps: 500000000 }
+    unlock: { flag: "satanSummoned", pps: 20000000000000 }
   },
   {
     id: "santa_council_anomaly",
     name: "Council Convergence Anomaly",
     description: "The Council of Santas overlaps across realities. Council output x3.",
-    cost: 200000000000,
+    cost: 100000000000000000,
     effect: { type: "producerMultiplier", targetId: "santa_demon_council", value: 3 },
-    unlock: { flag: "satanSummoned", pps: 2000000000 }
+    unlock: { flag: "satanSummoned", pps: 150000000000000 }
+  },
+  {
+    id: "datacenter_omniscience_patch",
+    name: "Omniscience Patch",
+    description: "The Data Center now indexes intentions, not just actions. Naughty List Data Center output x3.",
+    cost: 800000000000000000,
+    effect: { type: "producerMultiplier", targetId: "naughty_list_datacenter", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 1200000000000000 }
+  },
+  {
+    id: "coal_exchange_short_squeeze",
+    name: "Coal Short Squeeze",
+    description: "A suspiciously well-behaved generation sends coal prices to the moon. Coal Futures Exchange output x3.",
+    cost: 2500000000000000000,
+    effect: { type: "producerMultiplier", targetId: "coal_futures_exchange", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 4000000000000000 }
+  },
+  {
+    id: "chimney_flue_merger",
+    name: "Great Flue Merger",
+    description: "All chimneys consolidate into one very long chimney. Chimney Portal Network output x3.",
+    cost: 8000000000000000000,
+    effect: { type: "producerMultiplier", targetId: "chimney_portal_network", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 12000000000000000 }
+  },
+  {
+    id: "nine_circles_tenth_circle",
+    name: "A Tenth Circle (Overflow)",
+    description: "Peak season demands an extra circle. Nobody asks what goes in it. Nine Circles output x3.",
+    cost: 15000000000000000000,
+    effect: { type: "producerMultiplier", targetId: "nine_circles_logistics", value: 3 },
+    unlock: { flag: "satanSummoned", pps: 25000000000000000 }
+  },
+  {
+    id: "union_collective_agreement",
+    name: "Collective Agreement (Ratified)",
+    description: "Paid eternity leave, a four-day week, and a clause banning the word 'jolly'. All production x2.",
+    cost: 25000000000000000000,
+    effect: { type: "globalMultiplier", value: 2 },
+    unlock: { flag: "satanSummoned", pps: 40000000000000000 }
   }
 ];

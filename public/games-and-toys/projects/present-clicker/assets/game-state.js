@@ -16,6 +16,8 @@
     presents: 0,
     totalPresents: 0,
     presentsPerClick: 1,
+    // Fraction of presents/second added to every click (0.01 = 1%).
+    clickPpsShare: 0,
     presentsPerSecond: 0,
     producersOwned: {},
     // Per-producer upgrade levels (1 = base). Upgrades can go as high as you can afford.
@@ -71,11 +73,30 @@
     return Math.ceil(cost);
   }
 
-  // Upgrade cost scales with producer base cost and current level.
-  // Current formula: baseCost * 5 * level^2
+  // Level-up cost: baseCost * 10 * 3^(level - 1).
+  // Each level adds one more basePps per unit owned, so the payoff grows
+  // linearly while the cost grows exponentially. That keeps levels a handful
+  // of meaningful purchases (~10-15 per producer over a full run) instead of
+  // something income outruns until you are clicking "Level up" thousands
+  // of times (the old baseCost * 5 * level^2 curve did exactly that).
+  //
+  // Past LEVEL_COST_SOFTCAP the curve eases from exponential to polynomial
+  // (continuous at the switch) so the price keeps climbing but stays a finite
+  // number. 3^(level-1) alone overflows to Infinity around level 640, which
+  // only old saves from the quadratic era can reach. Nobody can afford a
+  // level that high anyway: level 60 already costs ~1e29 x baseCost.
+  var LEVEL_COST_BASE = 10;
+  var LEVEL_COST_GROWTH = 3;
+  var LEVEL_COST_SOFTCAP = 60;
+  var LEVEL_COST_TAIL_POWER = 8;
+
   function getProducerUpgradeCost(producer) {
     var level = getProducerLevel(producer.id);
-    var cost = producer.baseCost * 5 * Math.pow(level, 2);
+    var expLevel = Math.min(level, LEVEL_COST_SOFTCAP);
+    var cost = producer.baseCost * LEVEL_COST_BASE * Math.pow(LEVEL_COST_GROWTH, expLevel - 1);
+    if (level > LEVEL_COST_SOFTCAP) {
+      cost *= Math.pow(level / LEVEL_COST_SOFTCAP, LEVEL_COST_TAIL_POWER);
+    }
     return Math.ceil(cost);
   }
 
@@ -160,6 +181,12 @@
     return true;
   }
 
+  // What one click earns: the flat per-click value plus a share of
+  // presents/second, so clicking stays worth doing once automation takes over.
+  function getPresentsPerClick() {
+    return state.presentsPerClick + state.presentsPerSecond * state.clickPpsShare;
+  }
+
   function spendPresents(amount) {
     state.presents -= amount;
     if (state.presents < 0) state.presents = 0;
@@ -177,6 +204,8 @@
       state.presentsPerClick *= effect.value;
     } else if (effect.type === "ppcAdd") {
       state.presentsPerClick += effect.value;
+    } else if (effect.type === "ppcPpsShare") {
+      state.clickPpsShare += effect.value;
     } else if (effect.type === "typeMultiplier") {
       var current = state.multipliers.byType[effect.targetType] || 1;
       state.multipliers.byType[effect.targetType] = current * effect.value;
@@ -206,6 +235,7 @@
     state.presents = 0;
     state.totalPresents = 0;
     state.presentsPerClick = 1;
+    state.clickPpsShare = 0;
     state.presentsPerSecond = 0;
     state.multipliers.global = 1;
     state.multipliers.byId = {};
@@ -236,6 +266,7 @@
   PC.recalcPps = recalcPps;
   PC.isProducerUnlocked = isProducerUnlocked;
   PC.isUpgradeUnlocked = isUpgradeUnlocked;
+  PC.getPresentsPerClick = getPresentsPerClick;
   PC.spendPresents = spendPresents;
   PC.earnPresents = earnPresents;
   PC.applyUpgradeEffect = applyUpgradeEffect;

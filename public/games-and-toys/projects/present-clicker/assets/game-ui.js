@@ -92,7 +92,7 @@
     }
 
     // For truly enormous numbers, fall back to compact notation.
-    var units = ["K", "M", "B", "T", "Qa", "Qi"];
+    var units = NUMBER_UNITS;
     var unitIndex = -1;
     var v = value;
 
@@ -100,6 +100,9 @@
       v /= 1000;
       unitIndex += 1;
     }
+
+    // Beyond the named units, switch to scientific notation: 4.56e42.
+    if (v >= 1000) return formatScientific(value, 2);
 
     var decimals;
     if (v < 10) decimals = 2;
@@ -109,16 +112,24 @@
     return v.toFixed(decimals) + units[unitIndex];
   }
 
+  // K through Dc (1e33). Past that, numbers render as scientific notation.
+  var NUMBER_UNITS = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+
+  function formatScientific(value, decimals) {
+    return value.toExponential(decimals).replace("e+", "e");
+  }
+
   // Short form for floating numbers: 1.2K, 3.4M...
   function formatShort(value) {
     if (value < 1000) return String(Math.floor(value));
-    var units = ["K", "M", "B", "T", "Qa", "Qi"];
+    var units = NUMBER_UNITS;
     var i = -1;
     var v = value;
     while (v >= 1000 && i < units.length - 1) {
       v /= 1000;
       i += 1;
     }
+    if (v >= 1000) return formatScientific(value, 1);
     return (v < 10 ? v.toFixed(1) : Math.floor(v)) + units[i];
   }
 
@@ -158,7 +169,7 @@
   function updateStatsUI() {
     kickCounter();
     setText(ppsCountEl, formatNumber(state.presentsPerSecond));
-    if (ppcHintEl) setText(ppcHintEl, "+" + formatNumber(state.presentsPerClick) + " per click");
+    if (ppcHintEl) setText(ppcHintEl, "+" + formatNumber(PC.getPresentsPerClick()) + " per click");
     updateConveyor();
   }
 
@@ -608,7 +619,7 @@
   var lastClickAt = 0;
 
   function registerClick(event) {
-    var gained = state.presentsPerClick;
+    var gained = PC.getPresentsPerClick();
     earnPresents(gained);
 
     var now = performance.now();
