@@ -4,7 +4,9 @@ const {
   createEmptyRunItems,
   createRandomShopOffer,
   createShopInventory,
+  getOwnedUniqueItemIds,
   getShopItemDefinitions,
+  hasNewShopOffer,
   getRunEffects,
   purchaseShopItem,
 } = window.MinesweeperItems;
@@ -44,11 +46,14 @@ const LOW_TIME_FLASH_THRESHOLD = 10;
 const LOW_TIME_FLASH_DURATION = 450;
 const TIMER_TICK_MS = 100;
 const TIME_FREEZE_DURATION = 10;
-const KIKO_BOMB_GOLD_REWARD = 10;
-const SORA_LOW_TIME_THRESHOLD = 100;
-const SORA_CRITICAL_TIME_THRESHOLD = 50;
+const KIKO_BOMB_GOLD_REWARD = 15;
+const KIKO_DEVIL_BOMB_REWARD_MULTIPLIER = 2;
+const SORA_LOW_TIME_THRESHOLD = 60;
 const SORA_LOW_TIME_GOLD_BONUS = 1;
-const SORA_CRITICAL_TIME_GOLD_BONUS = 1;
+const MIDORI_UNUSED_FLAG_GOLD_BONUS = 1.5;
+const OVERCLOCK_TIME_THRESHOLD = 90;
+const DOMINO_MIN_CHAIN_SIZE = 4;
+const PAWN_SHOP_REFUND_RATE = 0.5;
 const DEFAULT_DIALOGUE_ID = "neutral";
 const DIALOGUE_DIRECTORY = "src/dialogue";
 
@@ -121,6 +126,8 @@ const state = {
   scoutedTileIndex: null,
   revealedSafeTiles: 0,
   flagCount: 0,
+  playerFlaggedThisLevel: false,
+  lightningRodUsed: false,
   activeItems: [],
   passiveItems: [],
   selectedCharacter: null,
@@ -164,12 +171,15 @@ const renderer = createGameRenderer({
   getShopItemCost,
   callbacks: {
     applyArmedActiveItem,
+    getPassiveSellPrice,
+    sellPassiveItem,
     buyShopItem,
     openDevmode,
     revealTile,
     selectCharacter,
     shuffleShopItems,
     expandShop,
+    canExpandShop,
     toggleFlag,
     useActiveItem,
   },
@@ -250,7 +260,7 @@ function createCharacterItems(character) {
     items.passiveItems.push({
       id: "kiko-economic-boom",
       name: "Economic Boom",
-      description: `Gain ${formatGold(KIKO_BOMB_GOLD_REWARD)} gold whenever Kiko detonates a bomb.`,
+      description: `Gain ${formatGold(KIKO_BOMB_GOLD_REWARD)} gold whenever Kiko detonates a bomb (${formatGold(KIKO_BOMB_GOLD_REWARD * KIKO_DEVIL_BOMB_REWARD_MULTIPLIER)} for a Devil Bomb).`,
       rarity: "legendary",
       effects: {
         bombDetonationGoldBonus: KIKO_BOMB_GOLD_REWARD,
@@ -274,10 +284,10 @@ function createCharacterItems(character) {
     items.passiveItems.push({
       id: "midori-conservation",
       name: "Conservation",
-      description: `At level end, gain ${formatGold(1)} gold for each unused flag.`,
+      description: `At level end, gain ${formatGold(MIDORI_UNUSED_FLAG_GOLD_BONUS)} gold for each flag you didn't place. Flags placed by items don't count against you.`,
       rarity: "legendary",
       effects: {
-        unusedFlagGoldBonus: 1,
+        unusedFlagGoldBonus: MIDORI_UNUSED_FLAG_GOLD_BONUS,
       },
     });
   }
@@ -286,11 +296,10 @@ function createCharacterItems(character) {
     items.passiveItems.push({
       id: "sora-last-light",
       name: "Last Light",
-      description: `Gain ${formatGold(SORA_LOW_TIME_GOLD_BONUS)} extra gold from reveals below ${SORA_LOW_TIME_THRESHOLD} seconds, plus ${formatGold(SORA_CRITICAL_TIME_GOLD_BONUS)} more below ${SORA_CRITICAL_TIME_THRESHOLD} seconds.`,
+      description: `Gain ${formatGold(SORA_LOW_TIME_GOLD_BONUS)} extra gold from reveals below ${SORA_LOW_TIME_THRESHOLD} seconds.`,
       rarity: "legendary",
       effects: {
         lowTimeGoldBonus: SORA_LOW_TIME_GOLD_BONUS,
-        criticalTimeGoldBonus: SORA_CRITICAL_TIME_GOLD_BONUS,
       },
     });
     items.activeItems.push({
@@ -373,6 +382,8 @@ function startLevel(level) {
   state.timeFreezeRemaining = 0;
   state.revealedSafeTiles = 0;
   state.flagCount = 0;
+  state.playerFlaggedThisLevel = false;
+  state.lightningRodUsed = false;
   rechargeLevelItems();
   nextLevelButton.classList.add("hidden");
 }
@@ -469,10 +480,11 @@ function revealTile(index) {
   startLevelClock();
   awardGold(1);
 
-  if (!state.firstRevealComplete) {
+  const isFirstReveal = !state.firstRevealComplete;
+
+  if (isFirstReveal) {
     generateBombs(state.tiles, state.config, index);
     state.firstRevealComplete = true;
-    applyAutoFlags();
     applyFirstClickCrossReveal(tile);
   }
 
@@ -492,6 +504,10 @@ function revealTile(index) {
         revealedPlural: revealedCount === 1 ? "" : "s",
       }, `Opened ${revealedCount} safe tile${revealedCount === 1 ? "" : "s"}.`);
     }
+  }
+
+  if (isFirstReveal) {
+    applyAutoFlags();
   }
 
   checkLevelComplete();
@@ -520,8 +536,7 @@ function applyFirstClickCrossReveal(centerTile) {
 
     if (tile.bomb) {
       if (!tile.flagged) {
-        tile.flagged = true;
-        state.flagCount += 1;
+        placeItemFlag(tile);
         markedBombCount += 1;
       }
 
@@ -532,6 +547,10 @@ function applyFirstClickCrossReveal(centerTile) {
 
     state.revealedSafeTiles += revealedCount;
     openedSafeCount += revealedCount;
+
+    if (revealedCount > 0) {
+      awardGold(1);
+    }
   }
 
   setDialogueMessage("first_click_cross_reveal", {
@@ -548,13 +567,30 @@ function detonateBomb(tile) {
   tile.revealed = true;
   tile.detonated = true;
   const effects = getRunEffects(state.passiveItems, state.temporaryModifiers);
-  const goldReward = effects.bombDetonationGoldBonus;
+  const goldReward = effects.bombDetonationGoldBonus
+    * (tile.bomb.id === "devil" ? KIKO_DEVIL_BOMB_REWARD_MULTIPLIER : 1);
   const rewardMessage = goldReward > 0
     ? ` Economic Boom paid ${formatGold(goldReward)} gold.`
     : "";
 
   if (goldReward > 0) {
     state.gold += goldReward;
+  }
+
+  const lightningRodReady = effects.firstDetonationShield && !state.lightningRodUsed
+    && (effects.bombDetonationEndsRun || state.timeFreezeRemaining <= 0);
+
+  if (lightningRodReady) {
+    state.lightningRodUsed = true;
+    state.gold += effects.firstDetonationGoldBonus;
+    showBombFeedback(0);
+    setDialogueMessage("found_bomb_lightning_rod", {
+      bombLabel: tile.bomb.label,
+      rewardMessage,
+      rodReward: formatGold(effects.firstDetonationGoldBonus),
+    }, `${tile.bomb.label} detonated.${rewardMessage} Lightning Rod grounded it and paid ${formatGold(effects.firstDetonationGoldBonus)} gold.`);
+    render();
+    return;
   }
 
   if (effects.bombDetonationEndsRun) {
@@ -639,7 +675,12 @@ function toggleFlag(index) {
   startLevelClock();
 
   tile.flagged = !tile.flagged;
+  tile.itemFlagged = false;
   state.flagCount += tile.flagged ? 1 : -1;
+
+  if (tile.flagged) {
+    state.playerFlaggedThisLevel = true;
+  }
   render();
 }
 
@@ -658,8 +699,8 @@ function awardGold(amount) {
     timePressureBonus += effects.lowTimeGoldBonus;
   }
 
-  if (goldAmount > 0 && state.timeRemaining < SORA_CRITICAL_TIME_THRESHOLD) {
-    timePressureBonus += effects.criticalTimeGoldBonus;
+  if (goldAmount > 0 && state.timeRemaining < OVERCLOCK_TIME_THRESHOLD) {
+    timePressureBonus += effects.overclockGoldBonus;
   }
 
   state.gold += goldAmount + timePressureBonus;
@@ -686,12 +727,6 @@ function checkLevelComplete() {
     return;
   }
 
-  const bonus = getRunEffects(state.passiveItems, state.temporaryModifiers).levelCompleteTimeBonus;
-
-  if (bonus > 0) {
-    state.timeRemaining += bonus;
-  }
-
   const levelRewardMessage = applyLevelEndRewards();
   state.timeFreezeRemaining = 0;
 
@@ -716,18 +751,40 @@ function checkLevelComplete() {
 
 function applyLevelEndRewards() {
   const effects = getRunEffects(state.passiveItems, state.temporaryModifiers);
+  let message = "";
 
+  if (effects.levelCompleteTimeBonus > 0) {
+    state.timeRemaining += effects.levelCompleteTimeBonus;
+    message += getDialogueMessage("hourglass_time_bonus", {
+      seconds: effects.levelCompleteTimeBonus,
+    }, ` Hourglass added ${effects.levelCompleteTimeBonus} seconds.`);
+  }
+
+  if (effects.noFlagClearGoldBonus > 0 && !state.playerFlaggedThisLevel) {
+    const goldReward = Math.round(state.config.mineCount * effects.noFlagClearGoldBonus);
+
+    state.gold += goldReward;
+    message += getDialogueMessage("mind_palace_bonus", {
+      goldReward: formatGold(goldReward),
+    }, ` Mind Palace paid ${formatGold(goldReward)} gold for a flagless clear.`);
+  }
+
+  return message + applyUnusedFlagReward(effects);
+}
+
+function applyUnusedFlagReward(effects) {
   if (effects.unusedFlagGoldBonus <= 0) {
     return "";
   }
 
-  const unusedFlagCount = getFlagsRemaining();
+  const playerFlagCount = state.tiles.filter((tile) => tile.flagged && !tile.itemFlagged).length;
+  const unusedFlagCount = Math.max(0, state.config.mineCount - playerFlagCount);
 
   if (unusedFlagCount <= 0) {
     return getDialogueMessage("midori_no_flags", {}, " Midori had no unused flags to cash in.");
   }
 
-  const goldReward = unusedFlagCount * effects.unusedFlagGoldBonus;
+  const goldReward = Math.round(unusedFlagCount * effects.unusedFlagGoldBonus);
 
   state.gold += goldReward;
 
@@ -738,8 +795,15 @@ function applyLevelEndRewards() {
   }, ` Midori saved ${unusedFlagCount} flag${unusedFlagCount === 1 ? "" : "s"} for ${formatGold(goldReward)} gold.`);
 }
 
+function getOwnedUniqueShopItemIds() {
+  return getOwnedUniqueItemIds([
+    ...state.passiveItems.map((item) => item.id),
+    ...state.activeItems.map((item) => item.id),
+  ]);
+}
+
 function openShop() {
-  state.shopItems = createShopInventory(3);
+  state.shopItems = createShopInventory(3, getOwnedUniqueShopItemIds(), state.level);
   state.shopOfferCount = state.shopItems.length;
   state.shopShuffleCost = BASE_SHOP_SHUFFLE_COST;
   state.shopExpandCost = BASE_SHOP_EXPAND_COST;
@@ -814,7 +878,9 @@ function applyArmedActiveItem(tileIndex) {
   }
 
   const result = item.use({
+    coinFlipTile,
     markBombsInArea,
+    measureBombsInArea,
     setMessage,
   }, tileIndex);
 
@@ -881,6 +947,11 @@ function revealMatchingFlagArea(centerTile) {
     row: centerTile.row + 1,
     column: centerTile.col + 1,
   }, `Chain Open opened ${openedCount} tile${openedCount === 1 ? "" : "s"} around row ${centerTile.row + 1}, column ${centerTile.col + 1}.`);
+
+  if (effects.bigChainGoldBonus > 0 && openedCount >= DOMINO_MIN_CHAIN_SIZE) {
+    awardGold(effects.bigChainGoldBonus);
+    setMessage(`${messageElement.textContent} Domino paid ${formatGold(effects.bigChainGoldBonus)} bonus gold.`);
+  }
   checkLevelComplete();
   render();
 }
@@ -1235,13 +1306,15 @@ function shuffleShopItems() {
     .filter((item) => item.sold)
     .map((item) => item.id);
 
+  const ownedUniqueItemIds = getOwnedUniqueShopItemIds();
+
   state.gold -= shuffleCost;
   state.shopItems = state.shopItems.map((item) => {
     if (item.sold) {
       return item;
     }
 
-    const shuffledItem = createRandomShopOffer(state.shopOfferCount, unavailableItemIds);
+    const shuffledItem = createRandomShopOffer(state.shopOfferCount, unavailableItemIds, ownedUniqueItemIds);
 
     unavailableItemIds.push(shuffledItem.id);
     state.shopOfferCount += 1;
@@ -1256,14 +1329,18 @@ function shuffleShopItems() {
   render();
 }
 
+function canExpandShop() {
+  return hasNewShopOffer(state.shopItems.map((item) => item.id), getOwnedUniqueShopItemIds());
+}
+
 function expandShop() {
-  if (state.status !== "level-complete" || state.gold < state.shopExpandCost) {
+  if (state.status !== "level-complete" || state.gold < state.shopExpandCost || !canExpandShop()) {
     return;
   }
 
   const expandCost = state.shopExpandCost;
   const unavailableItemIds = state.shopItems.map((item) => item.id);
-  const expandedItem = createRandomShopOffer(state.shopOfferCount, unavailableItemIds);
+  const expandedItem = createRandomShopOffer(state.shopOfferCount, unavailableItemIds, getOwnedUniqueShopItemIds());
 
   state.gold -= expandCost;
   state.shopItems.push(expandedItem);
@@ -1288,13 +1365,13 @@ function rerollShopItemAfterPurchase() {
 
   const remainingItems = state.shopItems.filter((item) => !item.sold);
 
-  if (remainingItems.length === 0) {
+  if (remainingItems.length === 0 || !canExpandShop()) {
     return;
   }
 
   const itemToReplace = remainingItems[Math.floor(Math.random() * remainingItems.length)];
   const unavailableItemIds = state.shopItems.map((item) => item.id);
-  const replacementItem = createRandomShopOffer(state.shopOfferCount, unavailableItemIds);
+  const replacementItem = createRandomShopOffer(state.shopOfferCount, unavailableItemIds, getOwnedUniqueShopItemIds());
 
   state.shopOfferCount += 1;
   state.shopItems = state.shopItems.map((item) => (
@@ -1305,6 +1382,19 @@ function rerollShopItemAfterPurchase() {
     oldItemName: itemToReplace.name,
     newItemName: replacementItem.name,
   }, `${messageElement.textContent} Restocker rerolled ${itemToReplace.name} into ${replacementItem.name}.`);
+}
+
+function collectShopInterest() {
+  const effects = getRunEffects(state.passiveItems, state.temporaryModifiers);
+
+  if (effects.shopInterestRate <= 0) {
+    return 0;
+  }
+
+  const interest = Math.min(effects.shopInterestCap, Math.floor(state.gold * effects.shopInterestRate));
+
+  state.gold += interest;
+  return interest;
 }
 
 function addActiveItem(item) {
@@ -1332,17 +1422,7 @@ function addPassiveItem(item) {
     return;
   }
 
-  if (existingItem && item.effects) {
-    existingItem.effects = {
-      ...existingItem.effects,
-      ...item.effects,
-      bombDetonationEndsRun: Boolean(existingItem.effects?.bombDetonationEndsRun || item.effects.bombDetonationEndsRun),
-      goldMultiplier: (existingItem.effects?.goldMultiplier ?? 1) * (item.effects.goldMultiplier ?? 1),
-      timeTickMultiplier: (existingItem.effects?.timeTickMultiplier ?? 1) * (item.effects.timeTickMultiplier ?? 1),
-    };
-    return;
-  }
-
+  // Items with effects are kept as separate copies: getRunEffects stacks them, and each can be sold.
   state.passiveItems.push({ ...item });
 }
 
@@ -1354,11 +1434,16 @@ function applyAutoFlags() {
   }
 
   const bombTiles = state.tiles.filter((tile) => tile.bomb && !tile.flagged && !tile.revealed);
-  const flagsToPlace = Math.min(spyMaster.pendingAutoFlags, bombTiles.length);
+  const isFrontierBomb = (tile) => getNeighborIndexes(tile.index, state.tiles, state.config)
+    .some((neighborIndex) => state.tiles[neighborIndex].revealed);
+  const prioritizedBombTiles = [
+    ...shuffleTiles(bombTiles.filter(isFrontierBomb)),
+    ...shuffleTiles(bombTiles.filter((tile) => !isFrontierBomb(tile))),
+  ];
+  const flagsToPlace = Math.min(spyMaster.pendingAutoFlags, prioritizedBombTiles.length);
 
   for (let index = 0; index < flagsToPlace; index += 1) {
-    bombTiles[index].flagged = true;
-    state.flagCount += 1;
+    placeItemFlag(prioritizedBombTiles[index]);
   }
 
   spyMaster.pendingAutoFlags -= flagsToPlace;
@@ -1366,6 +1451,111 @@ function applyAutoFlags() {
   if (spyMaster.pendingAutoFlags <= 0) {
     state.passiveItems = state.passiveItems.filter((item) => item !== spyMaster);
   }
+}
+
+function coinFlipTile(tileIndex) {
+  const tile = state.tiles[tileIndex];
+
+  if (!tile || tile.revealed || tile.flagged) {
+    setDialogueMessage("coin_flip_needs_hidden_tile", {}, "Coin Flip needs a hidden, unflagged tile.");
+    return false;
+  }
+
+  if (Math.random() < 0.5) {
+    if (tile.bomb) {
+      placeItemFlag(tile);
+      setDialogueMessage("coin_flip_heads_bomb", {}, "Heads! That tile was a bomb, so Coin Flip flagged it.");
+      return true;
+    }
+
+    awardGold(1);
+    const revealedCount = revealSafeRegion(state.tiles, state.config, tile.index);
+
+    state.revealedSafeTiles += revealedCount;
+    setDialogueMessage("coin_flip_heads_safe", {}, "Heads! The tile was opened safely.");
+    checkLevelComplete();
+    return true;
+  }
+
+  revealTile(tileIndex);
+  setMessage(`Tails! ${messageElement.textContent}`);
+  return true;
+}
+
+function measureBombsInArea(centerIndex, radius) {
+  const centerTile = state.tiles[centerIndex];
+
+  if (!centerTile) {
+    return false;
+  }
+
+  const bombCount = state.tiles.filter((tile) => (
+    tile.bomb
+    && Math.abs(tile.row - centerTile.row) <= radius
+    && Math.abs(tile.col - centerTile.col) <= radius
+  )).length;
+  const size = radius * 2 + 1;
+
+  setDialogueMessage("seismograph_reading", {
+    bombCount,
+    bombPlural: bombCount === 1 ? "" : "s",
+    row: centerTile.row + 1,
+    column: centerTile.col + 1,
+  }, `Seismograph: ${bombCount} bomb${bombCount === 1 ? "" : "s"} in the ${size} × ${size} area around row ${centerTile.row + 1}, column ${centerTile.col + 1}.`);
+  return true;
+}
+
+function getPassiveSellPrice(item) {
+  if (state.status !== "level-complete" || item.id === "pawn-shop") {
+    return null;
+  }
+
+  const pawnShop = state.passiveItems.find((candidate) => candidate.id === "pawn-shop" && candidate.charges > 0);
+  const definition = getShopItemDefinitions().find((candidate) => candidate.id === item.id);
+
+  if (!pawnShop || !definition) {
+    return null;
+  }
+
+  return Math.floor(definition.cost * PAWN_SHOP_REFUND_RATE);
+}
+
+function sellPassiveItem(item) {
+  const price = getPassiveSellPrice(item);
+
+  if (price === null) {
+    return;
+  }
+
+  const pawnShop = state.passiveItems.find((candidate) => candidate.id === "pawn-shop" && candidate.charges > 0);
+
+  pawnShop.charges -= 1;
+  state.passiveItems = state.passiveItems.filter((candidate) => (
+    candidate !== item && !(candidate === pawnShop && pawnShop.charges <= 0)
+  ));
+  state.gold += price;
+  setDialogueMessage("pawn_shop_sold", {
+    itemName: item.name,
+    price: formatGold(price),
+  }, `Pawn Shop bought your ${item.name} for ${formatGold(price)} gold.`);
+  render();
+}
+
+function placeItemFlag(tile) {
+  tile.flagged = true;
+  tile.itemFlagged = true;
+  state.flagCount += 1;
+}
+
+function shuffleTiles(tiles) {
+  const result = [...tiles];
+
+  for (let index = result.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [result[index], result[swapIndex]] = [result[swapIndex], result[index]];
+  }
+
+  return result;
 }
 
 function markBombsInArea(centerIndex) {
@@ -1388,8 +1578,7 @@ function markBombsInArea(centerIndex) {
     const tile = state.tiles[index];
 
     if (tile.bomb && !tile.flagged && !tile.revealed) {
-      tile.flagged = true;
-      state.flagCount += 1;
+      placeItemFlag(tile);
       markedCount += 1;
     }
   }
@@ -1524,12 +1713,19 @@ nextLevelButton.addEventListener("click", () => {
     return;
   }
 
+  const interest = collectShopInterest();
+
   startLevel(state.level + 1);
   if (getRunMode().isDemo) {
     setDialogueMessage("demo_start_level", {}, "Demo continues. Try the next board and spend gold between rounds.");
   } else {
     setDialogueMessage("start_level", {}, "Let's continue clearing those mines!");
   }
+
+  if (interest > 0) {
+    setMessage(`${messageElement.textContent} Piggy Bank paid ${formatGold(interest)} gold in interest.`);
+  }
+
   render();
 });
 
