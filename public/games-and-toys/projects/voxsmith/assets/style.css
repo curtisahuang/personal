@@ -17,6 +17,9 @@ body {
 
 header {
   position: relative;
+  box-sizing: border-box;
+  width: min(860px, calc(100vw - 32px));
+  margin: 2.2rem auto 0;
   /* Wood signboard background with subtle grain */
   background:
     linear-gradient(180deg, #c8a165 0%, #a4743b 100%),
@@ -51,8 +54,10 @@ header h1 {
   color: #f3e8a1;
   font-weight: 400;
   letter-spacing: 0.04em;
-  font-size: 9rem;
-  line-height: 0.9;
+  font-size: clamp(1.7rem, 7.5vw, 4.25rem);
+  line-height: 1;
+  margin: .4em .6em .3em;
+  white-space: nowrap;
   text-shadow: 0 2px 0 rgba(0,0,0,0.18); /* slight engraved effect */
 }
 /* Iron fasteners on the signboard */
@@ -668,14 +673,8 @@ footer {
 @media (max-width: 850px) {
   /* Shrink header and heading on narrower screens */
   header {
-    max-width: 96vw;
-    margin: 1.0rem auto 0;
+    margin: 2rem auto 0;
     border-width: 6px;
-  }
-  header h1 {
-    font-size: 5rem;
-    letter-spacing: 0.03em;
-    line-height: 0.9;
   }
 
   main {
@@ -703,14 +702,8 @@ footer {
 /* Extra-small phones: shrink the header further */
 @media (max-width: 520px) {
   header {
-    max-width: 96vw;
-    margin: .8rem auto 0;
+    margin: 1.8rem auto 0;
     border-width: 5px;
-  }
-  header h1 {
-    font-size: 3.8rem;
-    letter-spacing: 0.02em;
-    line-height: 0.9;
   }
 }
 
