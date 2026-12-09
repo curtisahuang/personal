@@ -859,3 +859,163 @@ main {
   .shop-item .btn { width: 100%; }
   footer { margin-top: 1.4rem; }
 }
+
+/* ---- Desktop: fit the whole game in one screen ---------------------------
+   Grid on the left (sized from the viewport height), controls + log in a
+   side panel on the right. The log scrolls inside its own box. */
+@media (min-width: 900px) and (min-height: 560px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  header {
+    flex: 0 0 auto;
+    width: min(1280px, calc(100vw - 48px));
+    margin: 1.5rem auto 0;
+    border-width: 6px;
+  }
+  header::before, header::after { top: -22px; height: 28px; }
+  header h1 {
+    font-size: clamp(1.9rem, 5vh, 3rem);
+    margin: .22em .6em .12em;
+  }
+  header h1::before, header h1::after { top: -6px; width: 12px; height: 12px; }
+
+  .content-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: center;
+  }
+
+  main {
+    /* Viewport height left over after the sign, frame, padding and footer */
+    --gap: 12px;
+    --tile: clamp(64px, calc((100dvh - 256px - 3 * var(--gap)) / 4), 120px);
+    --board-h: calc(4 * var(--tile) + 3 * var(--gap));
+    flex: 0 0 auto;
+    width: min(1280px, calc(100vw - 48px));
+    max-width: none;
+    min-height: 0;
+    height: auto;
+    margin: 1.1rem auto 0;
+    padding: 1.1rem 1.4rem;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: auto minmax(360px, 440px);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "board hud"
+      "board word"
+      "board status"
+      "board log";
+    column-gap: 1.6rem;
+    row-gap: .6rem;
+    justify-content: center;
+  }
+
+  .board {
+    grid-area: board;
+    align-self: center;
+    margin: 0;
+    height: var(--board-h);
+    min-height: 0;
+  }
+  .grid {
+    grid-template-columns: repeat(4, var(--tile));
+    grid-auto-rows: var(--tile);
+    gap: var(--gap);
+    height: var(--board-h);
+    min-height: 0;
+  }
+  .tile { font-size: calc(var(--tile) * 0.36); border-radius: calc(var(--tile) * 0.12); }
+
+  .hud { grid-area: hud; margin: 0; padding: .55rem .7rem; }
+  .hud-hint { display: none; }
+  .hud-row { font-size: 1rem; }
+  .hearts { font-size: .95rem; gap: 3px; }
+
+  .wordbar { grid-area: word; margin: 0; flex-direction: column; align-items: stretch; gap: .5rem; }
+  .controls { display: grid; grid-template-columns: auto auto 1fr; gap: .5rem; }
+
+  .statusbar { grid-area: status; margin: 0; min-height: 40px; padding: .25rem .6rem; }
+
+  .log {
+    grid-area: log;
+    margin: 0;
+    padding-top: .3rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .log-header { margin-bottom: .3rem; }
+  #logList {
+    flex: 1 1 auto;
+    min-height: 2.6rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: .88rem;
+  }
+  .log .log-header .btn,
+  .log-header[style] .btn {
+    min-height: 34px;
+    padding: .35rem .65rem;
+    font-size: .82rem;
+  }
+  .log-header[style] { margin-top: .45rem !important; margin-bottom: 0; flex-wrap: wrap; }
+
+  footer {
+    flex: 0 0 auto;
+    margin-top: .9rem;
+    padding: .35rem 0;
+    font-size: .78rem;
+  }
+}
+
+/* Knight video only where there is room beside grid + panel */
+@media (min-width: 900px) and (max-width: 1359px) and (min-height: 560px) {
+  .side-video { display: none; }
+}
+@media (min-width: 1360px) and (min-height: 560px) {
+  .side-video {
+    display: block;
+    width: calc(var(--board-h) * 0.5);
+    max-width: 280px;
+  }
+}
+
+/* ---- Phones: get the grid and Attack on screen without scrolling ------- */
+@media (max-width: 520px) {
+  header { margin-top: 1.1rem; }
+  header::before, header::after { top: -16px; height: 22px; width: 6px; }
+  header h1 { margin: .3em .5em .22em; }
+  header h1::before, header h1::after { top: -5px; width: 10px; height: 10px; }
+  main { margin-top: .9rem; padding: .6rem .6rem .9rem; }
+  .hud { margin-bottom: .4rem; }
+  .hud-hint { display: none; }
+  .board { margin: .45rem 0 .55rem; }
+  .wordbar { margin-top: .5rem; gap: .45rem; }
+  .controls { grid-template-columns: 1fr 1fr 1.5fr; gap: .4rem; }
+  .controls .btn.primary { grid-column: auto; }
+  .controls .btn { font-size: .85rem; padding: .45rem .35rem; line-height: 1.15; }
+  .statusbar { min-height: 40px; margin: .3rem 0 .5rem; }
+}
+@media (max-width: 520px) {
+  .hud { padding: .45rem .5rem; gap: .4rem; }
+  .hud-side { gap: .25rem; }
+  .hud-row.small { font-size: .78rem; }
+  .hud .pill { font-size: .72rem; padding: .2rem .5rem; line-height: 1.25; }
+  .hud-label { font-size: .85rem; }
+  .hud-row.small .hud-label { font-size: .75rem; }
+  /* Shorter phones: let tiles shrink a little with the height as well */
+  .board { --tile: min(80px, calc((100vw - 30px - 64px) / 4), max(56px, calc((100dvh - 395px) / 4))); }
+  .statusbar { margin-top: .4rem; }
+}
+@media (max-width: 520px) {
+  /* The enemy intent pill speaks for itself; dropping its label keeps it to one line */
+  .hud-side.right .hud-row.small .hud-label { display: none; }
+  .hud .pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .statusbar { min-height: 34px; padding: .2rem .5rem; margin-bottom: .4rem; }
+  .board { margin: .35rem 0 .45rem; }
+}
