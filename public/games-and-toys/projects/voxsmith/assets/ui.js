@@ -11,6 +11,10 @@ import {
   attackDisplayEl,
   submitBtn,
   logListEl,
+  logPeekBtn,
+  logPeekTextEl,
+  logOverlay,
+  logSheetListEl,
   enemyNameEl,
   enemyStatusEl,
   equipmentListEl,
@@ -59,19 +63,61 @@ export function floatDamage(targetEl, txt, kind = 'enemy') {
 }
 
 export function renderLog() {
-  if (!logListEl) return;
-  logListEl.innerHTML = '';
-  const arr = state.logCollapsed ? state.logLines.slice(-5) : state.logLines;
-  for (let i = arr.length - 1; i >= 0; i--) {
-    const p = document.createElement('div');
-    p.textContent = arr[i];
-    logListEl.appendChild(p);
+  if (logListEl) {
+    logListEl.innerHTML = '';
+    const arr = state.logCollapsed ? state.logLines.slice(-5) : state.logLines;
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const p = document.createElement('div');
+      p.textContent = arr[i];
+      logListEl.appendChild(p);
+    }
   }
+
+  // Phone log: latest line in the status bar, full history in the sheet
+  const last = state.logLines[state.logLines.length - 1];
+  if (logPeekTextEl) logPeekTextEl.textContent = last || 'Battle log';
+  if (logSheetListEl) {
+    logSheetListEl.innerHTML = '';
+    if (state.logLines.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'muted';
+      empty.textContent = 'Nothing yet. Make a word to start the battle!';
+      logSheetListEl.appendChild(empty);
+    }
+    for (let i = state.logLines.length - 1; i >= 0; i--) {
+      const p = document.createElement('div');
+      p.textContent = state.logLines[i];
+      logSheetListEl.appendChild(p);
+    }
+  }
+}
+
+function flashLogPeek() {
+  if (!logPeekBtn) return;
+  logPeekBtn.classList.remove('fresh');
+  void logPeekBtn.offsetWidth; // restart the animation
+  logPeekBtn.classList.add('fresh');
+}
+
+export function openLogSheet() {
+  if (!logOverlay) return;
+  renderLog();
+  logOverlay.classList.add('show');
+  logOverlay.setAttribute('aria-hidden', 'false');
+  if (logSheetListEl) logSheetListEl.scrollTop = 0;
+}
+
+export function closeLogSheet() {
+  if (!logOverlay) return;
+  logOverlay.classList.remove('show');
+  logOverlay.setAttribute('aria-hidden', 'true');
+  if (logPeekBtn && logPeekBtn.offsetParent) logPeekBtn.focus({ preventScroll: true });
 }
 
 export function log(line) {
   state.logLines.push(line);
   renderLog();
+  flashLogPeek();
 }
 
 export function updateEnemyNameUI() {
