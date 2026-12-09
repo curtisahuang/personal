@@ -1009,7 +1009,7 @@ main {
   .hud-label { font-size: .85rem; }
   .hud-row.small .hud-label { font-size: .75rem; }
   /* Shorter phones: let tiles shrink a little with the height as well */
-  .board { --tile: min(80px, calc((100vw - 30px - 64px) / 4), max(56px, calc((100dvh - 395px) / 4))); }
+  .board { --tile: min(80px, calc((100vw - 30px - 64px) / 4), max(56px, calc((100dvh - 412px) / 4))); }
   .statusbar { margin-top: .4rem; }
 }
 @media (max-width: 520px) {
@@ -1019,3 +1019,143 @@ main {
   .statusbar { min-height: 34px; padding: .2rem .5rem; margin-bottom: .4rem; }
   .board { margin: .35rem 0 .45rem; }
 }
+
+/* ---- Phone battle log: latest line in the status bar, full log in a sheet */
+.log-peek { display: none; }
+.log-overlay .log-sheet { display: flex; flex-direction: column; max-height: min(70dvh, 560px); }
+.log-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid #e0c98f;
+}
+.log-sheet-head .btn { min-height: 38px; padding: .4rem .8rem; }
+.log-sheet-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-top: .4rem;
+  font-size: .95rem;
+  color: #374151;
+}
+.log-sheet-list > div {
+  padding: .45rem .1rem;
+  border-bottom: 1px solid rgba(224, 201, 143, 0.5);
+  line-height: 1.4;
+}
+.log-sheet-list > div:first-child { font-weight: 600; color: #3a2e1a; }
+
+@media (max-width: 899px), (max-height: 559px) {
+  .log-peek {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+    margin: -.2rem -.5rem;
+    padding: .2rem .55rem;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    font: inherit;
+    font-size: .85rem;
+    color: #3a2e1a;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .log-peek:active { background: rgba(224, 201, 143, 0.35); }
+  .log-peek:focus { outline: none; }
+  .log-peek:focus-visible { outline: 3px solid rgba(47,111,62,0.7); outline-offset: 1px; }
+  .log-peek-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .log-peek-more {
+    flex: 0 0 auto;
+    font-weight: 700;
+    font-size: .78rem;
+    color: #2f6f3e;
+    background: #f3e6c4;
+    border: 1px solid #e0c98f;
+    border-radius: 999px;
+    padding: .15rem .55rem;
+  }
+  .log-peek.fresh .log-peek-text { animation: logPeekIn .45s ease; }
+  @keyframes logPeekIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+  }
+  /* A game message takes the bar; otherwise show the latest log line */
+  .statusbar .message:empty { display: none; }
+  .statusbar:has(.message:not(:empty)) .log-peek { display: none; }
+}
+
+/* Phones: the log opens as a bottom sheet */
+@media (max-width: 520px) {
+  .log-overlay.show { align-items: flex-end; padding: 0; }
+  .log-overlay .log-sheet {
+    width: 100%;
+    max-height: 72dvh;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 0 #6b4f2a, 0 -18px 50px rgba(0,0,0,0.35);
+    padding: .9rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  }
+  .log-overlay.show .log-sheet { animation: sheetUp .26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes sheetUp {
+    from { transform: translateY(40%); opacity: .4; }
+    to   { transform: none; opacity: 1; }
+  }
+
+  /* Give the play field a little more room below the HUD */
+  .board { margin: .9rem 0 .45rem; }
+}
+
+/* ---- Long-press tile hint (touch) --------------------------------------- */
+.tile { -webkit-touch-callout: none; }
+.tile.hinting { transform: translateY(-3px) scale(1.04); }
+.tile-tip {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: min(260px, calc(100% - 8px));
+  padding: .5rem .65rem;
+  border-radius: 10px;
+  background: #2b2112;
+  color: #fdf6e3;
+  font-size: .82rem;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.3);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(.97);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.tile-tip.show { opacity: 1; transform: none; }
+.tile-tip::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--arrow-x, 50%) - 7px);
+  bottom: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: #2b2112;
+}
+.tile-tip.below::after {
+  top: -7px;
+  bottom: auto;
+  border: 7px solid transparent;
+  border-top: 0;
+  border-bottom-color: #2b2112;
+}
+.tile-tip-head { font-weight: 700; margin-bottom: .15rem; color: #fcd34d; }
+.tile-tip.type-normal .tile-tip-head { color: #fdf6e3; }

@@ -24,7 +24,8 @@ import {
   itemsListEl,
 } from './dom.js';
 import { state, setDictionarySet, initEnemySpecial } from './state.js';
-import { renderHearts, updateEnemyNameUI, updateEnemyStatusUI, renderEquipment, log, renderLog, message, updateWordUI, attachGridKeyboard } from './ui.js';
+import { renderHearts, updateEnemyNameUI, updateEnemyStatusUI, renderEquipment, log, renderLog, message, updateWordUI, attachGridKeyboard, openLogSheet, closeLogSheet } from './ui.js';
+import { attachTileHints } from './tile-hints.js';
 import { initGrid, renderGrid, onTileClick, clearSelection, refillUsedTiles, shuffleGrid, getCurrentWord } from './grid.js';
 import { enemyAttack, playerAttack } from './combat.js';
 import { computeAttackInfo } from './compute.js';
@@ -218,8 +219,26 @@ if (logToggleBtn) {
   logToggleBtn.textContent = 'Show full log';
 }
 
+// Battle log sheet (phones / narrow screens)
+{
+  const logPeekBtn = document.getElementById('logPeekBtn');
+  const logOverlay = document.getElementById('logOverlay');
+  const logSheetClose = document.getElementById('logSheetClose');
+  if (logPeekBtn) logPeekBtn.addEventListener('click', () => openLogSheet());
+  if (logSheetClose) logSheetClose.addEventListener('click', () => closeLogSheet());
+  if (logOverlay) {
+    logOverlay.addEventListener('click', (e) => {
+      if (e.target === logOverlay) closeLogSheet();
+    });
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && logOverlay && logOverlay.classList.contains('show')) closeLogSheet();
+  });
+}
+
 // Keyboard access + grid click bridge
 attachGridKeyboard();
+attachTileHints();
 window.addEventListener('grid:tile-click', (e) => {
   const { r, c } = e.detail || {};
   if (typeof r === 'number' && typeof c === 'number') onTileClick(r, c);

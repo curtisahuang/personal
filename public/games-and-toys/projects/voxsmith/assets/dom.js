@@ -22,6 +22,11 @@ export const enemyNameEl = document.getElementById('enemyName');
 export const equipmentListEl = document.getElementById('equipmentList');
 export const logToggleBtn = document.getElementById('logToggleBtn');
 export const logListEl = document.getElementById('logList');
+export const logPeekBtn = document.getElementById('logPeekBtn');
+export const logPeekTextEl = document.getElementById('logPeekText');
+export const logOverlay = document.getElementById('logOverlay');
+export const logSheetListEl = document.getElementById('logSheetList');
+export const logSheetCloseBtn = document.getElementById('logSheetClose');
 
 // Shop DOM
 export const shopOverlay = document.getElementById('shopOverlay');

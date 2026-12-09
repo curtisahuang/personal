@@ -84,6 +84,11 @@
     <section class="statusbar">
       <div id="dictStatus" class="pill muted">Loading dictionary…</div>
       <div id="message" class="message"></div>
+      <button id="logPeekBtn" class="log-peek" type="button" aria-haspopup="dialog" aria-controls="logOverlay">
+        <span class="log-peek-icon" aria-hidden="true">📜</span>
+        <span id="logPeekText" class="log-peek-text">Battle log</span>
+        <span class="log-peek-more">Log ›</span>
+      </button>
     </section>
 
     <section id="log" class="log" aria-live="polite">
@@ -98,6 +103,17 @@
         <button id="extremeModeBtn" class="btn danger">Extreme Mode</button>
       </div>
     </section>
+
+    <!-- Battle log sheet (phones / narrow screens) -->
+    <div id="logOverlay" class="shop-overlay log-overlay" aria-hidden="true">
+      <div class="shop-modal log-sheet" role="dialog" aria-labelledby="logSheetTitle" aria-modal="true">
+        <div class="log-sheet-head">
+          <h2 id="logSheetTitle">Battle Log</h2>
+          <button id="logSheetClose" class="btn" type="button">Close</button>
+        </div>
+        <div id="logSheetList" class="log-sheet-list"></div>
+      </div>
+    </div>
 
     <!-- Shop overlay -->
     <div id="shopOverlay" class="shop-overlay" aria-hidden="true">
