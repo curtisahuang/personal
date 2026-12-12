@@ -7,6 +7,9 @@
   <title>Minesweeper</title>
   <link rel="icon" href="/icon" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="/apple-icon" type="image/png" sizes="180x180" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -46,7 +49,7 @@
       <div id="timer-panel" class="timer-panel hud-stat">
         <img src="assets/images/clock.png" alt="" class="hud-stat-icon" aria-hidden="true">
         <div class="hud-stat-copy">
-          <span class="hud-label">Run timer</span>
+          <span class="hud-label">Time</span>
           <strong id="timer-readout">200s</strong>
         </div>
         <span id="time-freeze-readout" class="time-freeze-readout hidden" aria-live="polite"></span>
@@ -69,7 +72,7 @@
       <div class="hud-stat">
         <img src="assets/images/flag.png" alt="" class="hud-stat-icon" aria-hidden="true">
         <div class="hud-stat-copy">
-          <span class="hud-label">Flags Remaining</span>
+          <span class="hud-label">Flags</span>
           <strong id="flag-readout">0</strong>
         </div>
       </div>
@@ -93,14 +96,14 @@
       <aside class="item-column" aria-label="Items">
         <section class="item-panel active-items" aria-labelledby="active-items-title">
           <div class="panel-heading">
-            <h2 id="active-items-title">Active Items</h2>
+            <h2 id="active-items-title">Active <span id="active-items-count" class="item-count">0</span></h2>
           </div>
           <div id="active-items" class="item-list"></div>
         </section>
 
         <section class="item-panel passive-items" aria-labelledby="passive-items-title">
           <div class="panel-heading">
-            <h2 id="passive-items-title">Passive Items</h2>
+            <h2 id="passive-items-title">Passive <span id="passive-items-count" class="item-count">0</span></h2>
           </div>
           <div id="passive-items" class="item-list"></div>
         </section>
