@@ -20,22 +20,71 @@
     resultTotalScore
   } = window.RG.Dom;
 
-  function flash(text, cls) {
-    judgementEl.textContent = text;
-    judgementEl.className = `judgement show ${cls}`;
+  // Beatmania-style judgement: big word with the running combo under it,
+  // re-punched on every hit. Combo shows from 2 up; MISS hides it.
+  const COMBO_MILESTONE = 25;
+  function flash(text, cls, combo) {
+    if (!judgementEl) return;
+    judgementEl.textContent = '';
+    const word = document.createElement('span');
+    word.className = 'j-text';
+    word.textContent = text;
+    judgementEl.appendChild(word);
+    if (combo >= 2) {
+      const num = document.createElement('span');
+      num.className = 'j-combo';
+      num.textContent = String(combo);
+      judgementEl.appendChild(num);
+    }
+    const milestone = combo > 0 && combo % COMBO_MILESTONE === 0;
+    judgementEl.className = 'judgement';
+    void judgementEl.offsetWidth; // restart the pop animation
+    judgementEl.className = `judgement show ${cls}${milestone ? ' milestone' : ''}`;
     clearTimeout(judgementEl._t);
     judgementEl._t = setTimeout(() => {
-      judgementEl.className = 'judgement';
-    }, 420);
+      judgementEl.className = `judgement ${cls}`;
+    }, milestone ? 900 : 650);
   }
 
-  function triggerGlow(lane) {
+  // Per-lane feedback: rising glow, a burst ("bomb") with sparks at the
+  // hit line, and a flash on the key itself. Colour follows the judgement.
+  function triggerGlow(lane, judgement = 'perfect') {
     const laneEl = lanes[lane];
     if (!laneEl) return;
     const glow = document.createElement('div');
     glow.className = 'glow';
     laneEl.appendChild(glow);
     glow.addEventListener('animationend', () => glow.remove(), { once: true });
+
+    if (playfield) {
+      const pfRect = playfield.getBoundingClientRect();
+      const lRect = laneEl.getBoundingClientRect();
+      const hitLine = document.getElementById('hitLine');
+      const hitY = hitLine ? hitLine.getBoundingClientRect().top - pfRect.top : pfRect.height - 130;
+      const bomb = document.createElement('div');
+      bomb.className = `bomb ${judgement}`;
+      bomb.style.left = (lRect.left - pfRect.left + lRect.width / 2) + 'px';
+      bomb.style.top = hitY + 'px';
+      bomb.style.setProperty('--bomb-size', Math.round(lRect.width * 1.1) + 'px');
+      const sparks = judgement === 'perfect' ? 10 : judgement === 'good' ? 6 : 0;
+      for (let i = 0; i < sparks; i++) {
+        const sp = document.createElement('i');
+        const ang = (-170 + Math.random() * 160) * Math.PI / 180; // upward fan
+        const dist = 40 + Math.random() * 60;
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        bomb.appendChild(sp);
+      }
+      playfield.appendChild(bomb);
+      setTimeout(() => bomb.remove(), 450);
+    }
+
+    const cap = keycapByLane && keycapByLane[lane];
+    if (cap) {
+      cap.classList.remove('hit-flash');
+      void cap.offsetWidth;
+      cap.classList.add('hit-flash');
+    }
   }
 
   function screenShake() {
@@ -135,9 +184,8 @@
       const firstShow = !comboEl || !comboEl.classList || !comboEl.classList.contains('show');
       updateComboUI(state, { pop: firstShow, bump: !firstShow || state.combo > 10 });
       // Per-hit combo toast
-      flashComboCount(state);
-      // Burst glow on every combo >= 10
-      comboBurst(state);
+      // Big burst behind the judgement on combo milestones
+      if (state.combo % COMBO_MILESTONE === 0) comboBurst(state);
     } else {
       // Pre-10: keep value in sync (not visible yet)
       updateComboUI(state);

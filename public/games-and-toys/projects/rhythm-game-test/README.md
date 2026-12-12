@@ -11,9 +11,8 @@ A minimal, no-build web game you can run locally or host anywhere that serves st
 
 ## How to play
 
-- Upload an MP3/WAV via the “Choose MP3/WAV” button.
-- Pick a difficulty and click “Generate Chart”.
-- Press Space to start/restart.
+- Choose an MP3/WAV, pick a difficulty and press Start (the chart is generated first, a few seconds per song).
+- Space pauses/resumes.
 - Controls:
   - White lanes: Z X C
   - Black lanes: S D
@@ -26,7 +25,9 @@ A minimal, no-build web game you can run locally or host anywhere that serves st
 
 ## Features
 
-- Client-side audio analysis and automatic chart generation
+- Client-side chart generation: Spotify basic-pitch transcribes the notes, a beat tracker
+  builds a grid, notes snap to it (finer grid on harder difficulties) and lanes follow the
+  melody's pitch. Falls back to a simple loudness-peak detector if the model can't load.
 - Five-lane gameplay with hit judgement and combo tracking
 - Results screen with per-judgement counts, max combo, and total score
 - Key rebinding, difficulty selection, and visual guides
@@ -45,6 +46,8 @@ assets/js/settings.js
 assets/js/state.js
 assets/js/freq.js
 assets/js/algo.js
+assets/js/transcribe.js  # basic-pitch note transcription (lazy-loads assets/vendor/basic-pitch)
+assets/js/mapgen.js      # beat tracking, grid snapping, density, lane assignment
 assets/js/audio.js
 assets/js/chart.js
 assets/js/notes.js

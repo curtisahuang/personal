@@ -4,7 +4,7 @@
   const { getDifficultyParams, getActiveLaneIndices } = window.RG.Difficulty;
   const { computeRmsEnvelope, smoothInPlace, pickPeaks, laneFromBandsAt } = window.RG.Algo;
 
-  async function precomputeChartFromFile(state, file) {
+  async function precomputeChartFromFile(state, file, onProgress) {
     // Ensure an AudioContext for decoding
     if (!state.audioCtx) {
       state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -42,6 +42,34 @@
       mono = ch0;
     }
 
+    const diff = getDifficultyParams();
+    const PAD_MS = (window.RG.Settings && window.RG.Settings.getChartPadMs) ? window.RG.Settings.getChartPadMs() : 3000;
+
+    // Preferred: transcribe notes with basic-pitch and build a beat-snapped chart
+    if (window.RG.Transcribe && window.RG.MapGen) {
+      try {
+        if (statusEl) statusEl.textContent = 'Listening to your song…';
+        const tx = await window.RG.Transcribe.transcribe(audioBuf, onProgress);
+        const built = window.RG.MapGen.buildChart(tx, diff, getActiveLaneIndices(), durationMs, PAD_MS);
+        if (built.notes.length) {
+          state.precomputedChart = {
+            fileName: file.name,
+            durationMs,
+            difficulty: diff.name,
+            notes: built.notes,
+            bpm: built.bpm,
+            beats: built.beats,
+            generator: 'basic-pitch'
+          };
+          if (playChartBtn) playChartBtn.disabled = false;
+          return;
+        }
+      } catch (err) {
+        console.warn('basic-pitch chart failed, using simple detector:', err);
+      }
+    }
+
+    // Fallback: loudness-peak detector
     // Compute RMS envelope
     const { timesMs, rms } = computeRmsEnvelope(mono, sr, CHART_FRAME_SIZE, CHART_HOP_SIZE);
 
@@ -53,8 +81,6 @@
       onset[i] = d > 0 ? d : 0;
     }
 
-    // Difficulty parameters
-    const diff = getDifficultyParams();
 
     // Smooth with small moving average
     smoothInPlace(onset, diff.smoothRadius);
@@ -92,7 +118,6 @@
     const tempo = estimateTempo(peaks);
 
     // Exclude notes near start/end based on settings
-    const PAD_MS = (window.RG.Settings && window.RG.Settings.getChartPadMs) ? window.RG.Settings.getChartPadMs() : 3000;
     const list = peaks.filter(t => t >= PAD_MS && t <= (durationMs - PAD_MS));
 
     // Assign lanes using multi-band energy mapping near each peak (fallback to bounce)
@@ -138,7 +163,8 @@
       difficulty: diff.name,
       notes,
       bpm: tempo ? tempo.bpm : null,
-      beats
+      beats,
+      generator: 'simple'
     };
 
     if (playChartBtn) playChartBtn.disabled = notes.length === 0;

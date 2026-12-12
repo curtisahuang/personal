@@ -2,6 +2,12 @@
   const { statusEl, audioEl, playChartBtn, fileInput } = window.RG.Dom;
   const { measure, clearNotes } = window.RG.State;
 
+  // Keep the top-bar Pause/Play toggle in step with the game state
+  function syncControls() {
+    const f = window.RG.Setup && window.RG.Setup.syncControls;
+    if (f) f();
+  }
+
   function resetForNewRun(state, { keepChart = true, keepSelectedFile = keepChart } = {}) {
     const prevChart = keepChart ? state.precomputedChart : null;
     const prevFile = keepSelectedFile ? state._selectedFile : null;
@@ -10,6 +16,10 @@
     const st = window.RG.State.state;
     st.precomputedChart = prevChart;
     st._selectedFile = prevFile;
+    // The <audio> element can only ever be wired to one source node, so keep
+    // the same AudioContext + source across runs (otherwise replays fail).
+    st.audioCtx = state.audioCtx || null;
+    st.mediaNode = state.mediaNode || null;
     measure(st);
     if (window.RG.Score && window.RG.Score.reset) window.RG.Score.reset(st);
     return st;
@@ -74,6 +84,7 @@
 
     state.running = true;
     state.paused = false;
+    syncControls();
     state.ended = false;
     const bpmText = chart.bpm ? ` • ~${Math.round(chart.bpm)} BPM` : '';
     statusEl.textContent = `Chart mode: playing ${file.name} — ${chart.difficulty || 'Normal'} (${chart.notes.length} notes${bpmText})`;
@@ -121,6 +132,7 @@
       state.audioBaseTime = state.audioCtx.currentTime;
       state.running = true;
       state.paused = false;
+      syncControls();
       state.ended = false;
       statusEl.textContent = `File mode (live analysis): ${file.name} (delay ${window.RG.Const.ANALYSIS_DELAY_MS} ms)`;
 
@@ -144,6 +156,7 @@
 
       state.running = true;
       state.paused = false;
+      syncControls();
       state.ended = false;
       statusEl.textContent = `Live mode: listening (delay ${window.RG.Const.ANALYSIS_DELAY_MS} ms)… clap, snap, or play music nearby`;
 
@@ -157,6 +170,7 @@
 
     state.running = false;
     state.paused = false;
+    syncControls();
     state.ended = true;
     cancelAnimationFrame(state.raf);
     clearInterval(state.analysisTimer);
@@ -172,7 +186,7 @@
       if (state.mediaNode) {
         try { state.mediaNode.disconnect(); } catch {}
       }
-      statusEl.textContent = 'Stopped — use New Song to choose a track or Play to start.';
+      statusEl.textContent = 'Stopped — use New Song to choose a track or Restart to play again.';
       // Show results after finishing a song (file/chart modes) unless suppressed
       if (showResults && window.RG.UI && window.RG.UI.showResults) {
         window.RG.UI.showResults(state);
@@ -194,6 +208,7 @@
     state.pauseStartTs = performance.now();
     state.running = false;
     state.paused = true;
+    syncControls();
     cancelAnimationFrame(state.raf);
     clearInterval(state.analysisTimer);
     state.analysisTimer = 0;
@@ -201,7 +216,7 @@
     if (state.audioCtx) {
       try { state.audioCtx.suspend(); } catch {}
     }
-    statusEl.textContent = 'Paused — press Play to resume.';
+    statusEl.textContent = 'Paused — press Play or Space to resume.';
   }
 
   async function resume(state) {
@@ -228,6 +243,7 @@
 
     state.running = true;
     state.paused = false;
+    syncControls();
 
     if (state.mode === 'file' || state.mode === 'live') {
       state.analysisTimer = setInterval(() => window.RG.Analysis.analyzeStep(state), window.RG.Const.ANALYSIS_HOP_MS);

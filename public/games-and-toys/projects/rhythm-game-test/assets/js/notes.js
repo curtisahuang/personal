@@ -37,7 +37,7 @@
       const center = n.y + (NOTE_H / 2);
       if (!n.judged && center > state.hitY + OKAY_DIST) {
         n.judged = true;
-        window.RG.UI.flash('Miss', 'miss');
+        window.RG.UI.flash('MISS', 'miss');
         state.counts.miss++;
         window.RG.UI.comboMiss(state);
         n.el.classList.add('miss');

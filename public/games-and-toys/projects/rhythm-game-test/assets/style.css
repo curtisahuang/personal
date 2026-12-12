@@ -946,3 +946,147 @@ footer {
   background: linear-gradient(90deg, rgba(200,220,255,0.08), rgba(200,220,255,0.18), rgba(200,220,255,0.08));
   margin: 6px 0 2px;
 }
+/* Song name only shows once a file is picked */
+.setup-body .song-name[hidden] { display: none; }
+
+/* Back to arcade */
+.controls .back-link {
+  margin-left: auto;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.page-footer a {
+  color: #9fb3d9;
+  text-decoration: none;
+}
+.page-footer a:hover { color: #eaf2ff; text-decoration: underline; }
+
+/* ===== Hit feedback (beatmania-style) ===== */
+
+/* Judgement word + combo, stacked, re-punched every hit */
+.judgement {
+  top: 44%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  z-index: 6;
+  transform: translateX(-50%);
+  transition: opacity 180ms ease;
+}
+.judgement .j-text {
+  font-size: 40px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 3px;
+  -webkit-text-stroke: 1px rgba(0,0,0,0.35);
+}
+.judgement .j-combo {
+  margin-top: 4px;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #f2f6ff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(123,207,246,0.6), 0 2px 6px rgba(0,0,0,0.5);
+}
+.judgement.show {
+  opacity: 1;
+  transform: translateX(-50%);
+  animation: judgePunch 160ms cubic-bezier(.2,1.4,.4,1);
+}
+.judgement.show .j-combo { animation: comboPunch 160ms cubic-bezier(.2,1.4,.4,1); }
+@keyframes judgePunch {
+  0%   { transform: translateX(-50%) scale(1.45); filter: brightness(2); }
+  100% { transform: translateX(-50%) scale(1); filter: brightness(1); }
+}
+@keyframes comboPunch {
+  0%   { transform: translateY(-6px) scale(1.3); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* PERFECT flickers through bright colours like a flashing "great" */
+.judgement.perfect .j-text {
+  animation: perfectFlicker 120ms steps(1) infinite;
+  text-shadow: 0 0 18px rgba(124,244,139,0.8), 0 0 4px #fff;
+}
+@keyframes perfectFlicker {
+  0%   { color: #ffffff; }
+  25%  { color: #7cf48b; }
+  50%  { color: #ffe69a; }
+  75%  { color: #7bcff6; }
+}
+.judgement.good .j-text  { color: var(--good);  text-shadow: 0 0 14px rgba(123,207,246,0.7); }
+.judgement.okay .j-text  { color: var(--okay);  text-shadow: 0 0 10px rgba(245,213,101,0.5); }
+.judgement.miss .j-text  { color: var(--miss);  text-shadow: 0 0 10px rgba(255,119,136,0.5); }
+
+/* Combo milestones (every 25): bigger punch */
+.judgement.milestone .j-combo { font-size: 46px; color: #ffe69a; text-shadow: 0 0 20px rgba(255,230,154,0.9); }
+.judgement.milestone .j-combo::after { content: ' COMBO'; font-size: 0.45em; letter-spacing: 3px; }
+
+/* Milestone burst sits behind the judgement */
+.burst { top: 50%; z-index: 5; }
+
+/* Lane "bomb" at the hit line */
+.bomb {
+  position: absolute;
+  width: var(--bomb-size, 110px);
+  height: var(--bomb-size, 110px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+  --bomb-color: 124,244,139;
+}
+.bomb.good { --bomb-color: 123,207,246; }
+.bomb.okay { --bomb-color: 245,213,101; }
+.bomb::before, .bomb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.bomb::before {
+  background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(var(--bomb-color),0.85) 25%, rgba(var(--bomb-color),0) 65%);
+  animation: bombCore 260ms ease-out forwards;
+}
+.bomb::after {
+  border: 3px solid rgba(var(--bomb-color),0.9);
+  box-shadow: 0 0 14px rgba(var(--bomb-color),0.8);
+  animation: bombRing 380ms ease-out forwards;
+}
+.bomb.okay::after { border-width: 2px; }
+.bomb i {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 5px; height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(var(--bomb-color),1);
+  animation: spark 420ms ease-out forwards;
+}
+@keyframes bombCore {
+  0%   { transform: scale(0.3); opacity: 1; }
+  100% { transform: scale(1.1); opacity: 0; }
+}
+@keyframes bombRing {
+  0%   { transform: scale(0.2); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes spark {
+  0%   { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+}
+
+/* Key flashes on a successful hit */
+.keycap.hit-flash { animation: keyFlash 220ms ease-out; }
+@keyframes keyFlash {
+  0%   { box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 0 26px rgba(124,244,139,0.9); filter: brightness(1.6); }
+  100% { box-shadow: none; filter: brightness(1); }
+}
+
+@media (max-width: 520px) {
+  .judgement .j-text { font-size: 30px; }
+  .judgement .j-combo { font-size: 26px; }
+}

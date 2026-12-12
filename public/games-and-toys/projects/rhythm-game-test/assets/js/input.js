@@ -21,16 +21,16 @@
         note.el.classList.add('hit');
         setTimeout(() => note.el && note.el.remove(), 180);
         state.counts[j]++;
-        window.RG.UI.flash(capitalize(j), j);
-        window.RG.UI.triggerGlow(lane);
-        window.RG.UI.screenShake();
         window.RG.UI.comboHit(state);
+        window.RG.UI.flash(j.toUpperCase(), j, state.combo);
+        window.RG.UI.triggerGlow(lane, j);
+        window.RG.UI.screenShake();
         if (window.RG.Score && window.RG.Score.add) {
           window.RG.Score.add(state, j);
         }
       } else {
         // There is a note in this column, but timing was outside windows -> Miss
-        window.RG.UI.flash('Miss', 'miss');
+        window.RG.UI.flash('MISS', 'miss');
         state.counts.miss++;
         window.RG.UI.comboMiss(state);
       }

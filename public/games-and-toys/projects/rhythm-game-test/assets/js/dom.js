@@ -56,7 +56,6 @@
   const setupModal = $('#setupModal');
   const setupFile = $('#setupFile');
   const setupDifficulty = $('#setupDifficulty');
-  const setupGenerate = $('#setupGenerate');
   const setupStart = $('#setupStart');
   const setupOpenSettings = $('#setupOpenSettings');
   const setupSongName = $('#setupSongName');
@@ -123,7 +122,6 @@
     setupModal,
     setupFile,
     setupDifficulty,
-    setupGenerate,
     setupStart,
     newSongBtn,
     pausePlayBtn,
