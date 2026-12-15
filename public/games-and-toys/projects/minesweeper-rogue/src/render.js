@@ -12,6 +12,8 @@ function createGameRenderer({ characters, devItems, state, formatGold, formatTim
     selectedCharacter: document.querySelector("#selected-character"),
     activeItems: document.querySelector("#active-items"),
     passiveItems: document.querySelector("#passive-items"),
+    activeItemsCount: document.querySelector("#active-items-count"),
+    passiveItemsCount: document.querySelector("#passive-items-count"),
     message: document.querySelector("#message"),
     nextLevelButton: document.querySelector("#next-level"),
     newRunButton: document.querySelector("#new-run"),
@@ -307,6 +309,7 @@ function createGameRenderer({ characters, devItems, state, formatGold, formatTim
 
   function renderBoard() {
     elements.board.style.setProperty("--cols", state.config.cols);
+    elements.board.style.setProperty("--rows", state.config.rows);
     elements.board.innerHTML = "";
 
     for (const tile of state.tiles) {
@@ -424,6 +427,8 @@ function createGameRenderer({ characters, devItems, state, formatGold, formatTim
   function renderItems() {
     elements.activeItems.innerHTML = "";
     elements.passiveItems.innerHTML = "";
+    elements.activeItemsCount.textContent = state.activeItems.length;
+    elements.passiveItemsCount.textContent = state.passiveItems.length;
 
     if (state.activeItems.length === 0) {
       const empty = document.createElement("p");
