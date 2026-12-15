@@ -9,7 +9,7 @@
       const kb = Array.isArray(obj.keyBindings) && obj.keyBindings.length === 5 ? obj.keyBindings : ['z','s','x','d','c'];
       return {
         inputOffsetMs: typeof obj.inputOffsetMs === 'number' ? obj.inputOffsetMs : 0,
-        difficulty: (obj.difficulty === 'veryeasy' || obj.difficulty === 'easy' || obj.difficulty === 'hard') ? obj.difficulty : 'normal',
+        difficulty: (obj.difficulty === 'veryeasy' || obj.difficulty === 'easy' || obj.difficulty === 'hard' || obj.difficulty === 'extreme') ? obj.difficulty : 'normal',
         chartPadMs: typeof obj.chartPadMs === 'number' ? obj.chartPadMs : 3000,
         keyBindings: kb.map(k => String(k || '').toLowerCase().slice(0,1)),
         fallSpeedMult: (typeof obj.fallSpeedMult === 'number' && obj.fallSpeedMult > 0) ? obj.fallSpeedMult : 1.0,
@@ -42,7 +42,7 @@
   }
 
   function setDifficulty(d) {
-    const allowed = ['veryeasy','easy','normal','hard'];
+    const allowed = ['veryeasy','easy','normal','hard','extreme'];
     cache.difficulty = allowed.includes(d) ? d : 'normal';
     save(cache);
   }

@@ -210,6 +210,8 @@
 
   function applyKeyLayout() {
     const d = window.RG.Difficulty.getDifficulty();
+    const blackHint = document.getElementById('blackKeysHint');
+    if (blackHint) blackHint.hidden = d === 'veryeasy';
     if (d === 'veryeasy') {
       if (lanesContainer) lanesContainer.classList.add('three');
       if (keycapsContainer) keycapsContainer.classList.add('three');
