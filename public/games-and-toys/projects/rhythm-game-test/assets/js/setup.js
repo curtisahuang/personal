@@ -3,19 +3,17 @@
     setupModal,
     setupFile,
     setupDifficulty,
-    setupGenerate,
     setupStart,
     setupOpenSettings,
     newSongBtn,
-    pauseBtn,
-    playBtn,
-    restartBtn,
+    pausePlayBtn,
     statusEl,
     setupSongName
   } = window.RG.Dom;
 
   // Optional label for file input
   const setupFileLabel = document.getElementById('setupFileLabel');
+  const restartBtn = document.getElementById('restartBtn');
 
   let selectedFile = null;
 
@@ -29,12 +27,9 @@
       }
       if (setupFile) setupFile.value = '';
       if (setupFileLabel) setupFileLabel.textContent = 'Select audio file…';
-      if (setupSongName) {
-        setupSongName.textContent = '';
-        setupSongName.removeAttribute('title');
-      }
-      if (setupStart) setupStart.disabled = true;
+      showSongName('');
     }
+    setStartBusy(false);
 
     if (!setupModal) return;
     // Prefill difficulty from settings
@@ -58,25 +53,59 @@
     setupModal.setAttribute('aria-hidden', 'true');
   }
 
+  function showSongName(name) {
+    if (!setupSongName) return;
+    setupSongName.textContent = name;
+    setupSongName.hidden = !name;
+    if (name) setupSongName.setAttribute('title', name);
+    else setupSongName.removeAttribute('title');
+  }
+
+  function setStartBusy(busy) {
+    if (!setupStart) return;
+    setupStart.textContent = busy ? 'Analyzing…' : 'Start';
+    setupStart.disabled = busy || !selectedFile;
+  }
+
+  // Chart is reusable only for the same file at the same difficulty
+  function chartIsCurrent(state) {
+    const c = state && state.precomputedChart;
+    return !!(c && selectedFile && c.fileName === selectedFile.name &&
+      c.difficulty === window.RG.Difficulty.getDifficultyParams().name &&
+      c.notes && c.notes.length);
+  }
+
+  function syncControls() {
+    if (!pausePlayBtn) return;
+    const state = window.RG.State.state;
+    const active = !!(state && (state.running || state.paused));
+    pausePlayBtn.disabled = !active;
+    pausePlayBtn.textContent = state && state.paused ? 'Play' : 'Pause';
+    pausePlayBtn.classList.toggle('primary', !!(state && state.paused));
+  }
+
   async function generateChart() {
     const state = window.RG.State.state;
     if (!selectedFile) {
       if (statusEl) statusEl.textContent = 'Choose a file first.';
       return;
     }
-    if (setupStart) setupStart.disabled = true;
     try {
-      await window.RG.Chart.precomputeChartFromFile(state, selectedFile);
+      await window.RG.Chart.precomputeChartFromFile(state, selectedFile, (p, label) => {
+        if (setupStart) setupStart.textContent = `Analyzing… ${Math.round(p * 100)}%`;
+        if (statusEl && label) statusEl.textContent = label;
+      });
       // Remember selection on state for replay
       state._selectedFile = selectedFile;
       if (statusEl) {
         const diff = window.RG.Difficulty.getDifficultyParams().name;
         statusEl.textContent = `Chart ready: ${selectedFile.name} — ${diff} (${state.precomputedChart && state.precomputedChart.notes ? state.precomputedChart.notes.length : 0} notes).`;
       }
-      if (setupStart) setupStart.disabled = !(state.precomputedChart && state.precomputedChart.notes && state.precomputedChart.notes.length);
+      return chartIsCurrent(state);
     } catch (e) {
       console.error(e);
-      if (statusEl) statusEl.textContent = 'Chart generation failed.';
+      if (statusEl) statusEl.textContent = 'Could not read that file. Try another MP3 or WAV.';
+      return false;
     }
   }
 
@@ -92,18 +121,11 @@
           state.precomputedChart = null;
           state._selectedFile = selectedFile || null;
         }
-        if (setupStart) setupStart.disabled = true;
-
-        // Keep the file button label constant; show selection in fixed container
         if (setupFileLabel) {
-          setupFileLabel.textContent = 'Select audio file…';
+          setupFileLabel.textContent = selectedFile ? 'Choose a different song…' : 'Select audio file…';
         }
-        if (setupSongName) {
-          const name = selectedFile ? selectedFile.name : '';
-          setupSongName.textContent = name;
-          if (name) setupSongName.setAttribute('title', name);
-          else setupSongName.removeAttribute('title');
-        }
+        showSongName(selectedFile ? selectedFile.name : '');
+        setStartBusy(false);
 
         if (statusEl) {
           if (selectedFile) statusEl.textContent = `Selected: ${selectedFile.name}`;
@@ -120,7 +142,6 @@
         // Invalidate chart on difficulty change
         const state = window.RG.State.state;
         if (state) state.precomputedChart = null;
-        if (setupStart) setupStart.disabled = true;
         if (statusEl && selectedFile) {
           const diff = window.RG.Difficulty.getDifficultyParams().name;
           statusEl.textContent = `Selected: ${selectedFile.name} — Difficulty: ${diff}.`;
@@ -128,18 +149,19 @@
       });
     }
 
-    if (setupGenerate) {
-      setupGenerate.addEventListener('click', async () => {
-        await generateChart();
-      });
-    }
-
     if (setupStart) {
       setupStart.addEventListener('click', async () => {
         let state = window.RG.State.state;
-        if (!selectedFile || !state.precomputedChart) {
-          if (statusEl) statusEl.textContent = 'Generate a chart first.';
+        if (!selectedFile) {
+          if (statusEl) statusEl.textContent = 'Choose a song first.';
           return;
+        }
+        if (!chartIsCurrent(state)) {
+          setStartBusy(true);
+          const ok = await generateChart();
+          setStartBusy(false);
+          if (!ok) return;
+          state = window.RG.State.state;
         }
         // Fully reset to a fresh run (keep the computed chart)
         state = window.RG.Game.resetForNewRun(state, { keepChart: true });
@@ -188,20 +210,13 @@
         openSetup({ reset: true });
       });
     }
-    if (pauseBtn) {
-      pauseBtn.addEventListener('click', () => {
+    if (pausePlayBtn) {
+      pausePlayBtn.addEventListener('click', async () => {
         const state = window.RG.State.state;
-        if (state && state.running) {
-          window.RG.Game.pause(state);
-        }
-      });
-    }
-    if (playBtn) {
-      playBtn.addEventListener('click', async () => {
-        const state = window.RG.State.state;
-        if (state && state.paused) {
-          await window.RG.Game.resume(state);
-        }
+        if (!state) return;
+        if (state.running) window.RG.Game.pause(state);
+        else if (state.paused) await window.RG.Game.resume(state);
+        pausePlayBtn.blur(); // so Space doesn't also "click" the focused button
       });
     }
     if (restartBtn) {
@@ -211,6 +226,11 @@
         if (!file) {
           openSetup();
           return;
+        }
+        restartBtn.blur();
+        // Stop the current run (no results) before starting over
+        if (state.running || state.paused) {
+          window.RG.Game.endGame(state, { showResults: false });
         }
         // Reset to fresh run keeping chart if available
         state = window.RG.Game.resetForNewRun(state, { keepChart: true, keepSelectedFile: true });
@@ -244,7 +264,8 @@
 
   // Expose open so results modal can navigate here
   window.RG.Setup = {
-    open: openSetup
+    open: openSetup,
+    syncControls
   };
 
   // Initialize setup once everything else is ready

@@ -25,10 +25,10 @@
 
       <div class="controls">
         <button id="newSongBtn" class="btn primary">New Song</button>
-        <button id="pauseBtn" class="btn">Pause</button>
-        <button id="playBtn" class="btn">Play</button>
+        <button id="pausePlayBtn" class="btn" disabled>Pause</button>
         <button id="restartBtn" class="btn">Restart</button>
         <button id="openSettingsBtn" class="btn">Settings</button>
+        <a href="/games-and-toys" class="btn back-link">← Arcade</a>
       </div>
 
       <audio id="audioPlayer" preload="auto"></audio>
@@ -57,12 +57,6 @@
 
         <div class="judgement" id="judgement"></div>
 
-        <div class="combo" id="combo">
-          <div class="label">COMBO</div>
-          <div class="value">0</div>
-        </div>
-
-        <div class="combo-toast" id="comboToast"></div>
       </div>
 
       <div class="scoreboard" id="scoreboard">
@@ -71,12 +65,12 @@
       </div>
 
       <footer class="instructions">
-        <p>Controls: White keys Z X C, Black keys S D.</p>
+        <p>Controls: White keys Z X C<span id="blackKeysHint">, Black keys S D</span>. Space pauses.</p>
       </footer>
     </div>
   </main>
-  <footer>
-    <p>&copy; 2025 Your Name</p>
+  <footer class="page-footer">
+    <a href="/games-and-toys">← Back to the arcade</a>
   </footer>
 
   <!-- Settings Modal -->
@@ -94,6 +88,7 @@
             <option value="easy">Easy</option>
             <option value="normal">Normal</option>
             <option value="hard">Hard</option>
+            <option value="extreme">Extreme</option>
           </select>
         </div>
 
@@ -197,7 +192,7 @@
     <div class="modal-panel setup" role="document">
       <header class="modal-header">
         <h2 id="setupTitle">Get Ready</h2>
-        <small class="muted">Pick a song, set difficulty, generate a chart, then start.</small>
+        <small class="muted">Pick a song and a difficulty, then press Start.</small>
       </header>
       <div class="modal-body setup-body">
         <div class="form-row">
@@ -206,23 +201,18 @@
             <input type="file" id="setupFile" accept="audio/*">
             <span id="setupFileLabel">Select audio file…</span>
           </label>
-          <div id="setupSongName" class="song-name" title=""></div>
-          <small class="muted">We’ll analyze your song to create a note chart.</small>
+          <div id="setupSongName" class="song-name" title="" hidden></div>
+          <small class="muted">Notes are generated from your song when you press Start.</small>
         </div>
-        <div class="form-row two-col">
-          <div class="col">
-            <label for="setupDifficulty">Difficulty</label>
-            <select id="setupDifficulty" class="select">
-              <option value="veryeasy">Very Easy</option>
-              <option value="easy">Easy</option>
-              <option value="normal" selected>Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </div>
-          <div class="col align-end">
-            <label>&nbsp;</label>
-            <button id="setupGenerate" class="btn">Generate Chart</button>
-          </div>
+        <div class="form-row">
+          <label for="setupDifficulty">Difficulty</label>
+          <select id="setupDifficulty" class="select">
+            <option value="veryeasy">Very Easy</option>
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+            <option value="extreme">Extreme</option>
+          </select>
         </div>
       </div>
       <footer class="modal-footer">
@@ -241,6 +231,8 @@
   <script src="assets/js/freq.js"></script>
   <script src="assets/js/algo.js"></script>
   <script src="assets/js/audio.js"></script>
+  <script src="assets/js/transcribe.js"></script>
+  <script src="assets/js/mapgen.js"></script>
   <script src="assets/js/chart.js"></script>
   <script src="assets/js/notes.js"></script>
   <script src="assets/js/ui.js"></script>
